@@ -95,11 +95,11 @@ struct VK_MEMORY_DESCRIPTOR
 		vkMapMemory(*this->parent_device, memory_device, 0, VK_WHOLE_SIZE, 0, &mapped_memory);
 	}
 	void unmap() {
-		if (mapped_memory == nullptr)
-			return;
-		ASSERT_PTR(this->parent_device);
-		vkUnmapMemory(*this->parent_device, memory_device);
-		this->mapped_memory = nullptr;
+		if (this->mapped_memory != nullptr) {
+			ASSERT_PTR(this->parent_device);
+			vkUnmapMemory(*this->parent_device, memory_device);
+			this->mapped_memory = nullptr;
+		}
 	}
 	VkDeviceMemory memory_device;
 	RHI_VOID_PTR mapped_memory = nullptr;

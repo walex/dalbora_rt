@@ -55,20 +55,46 @@ static void memory_descriptors_init(RHI_DEVICE* device) {
 		DSV_DESCRIPTORS_COUNT);
 }
 
+static void memory_descriptors_end() {
+
+	buffers_memory_table.reset();
+	samplers_memory_table.reset();
+	rtv_memory_table.reset();
+	dsv_memory_table.reset();
+}
+
 void test_raster_textured_triangle() {
 
 	constexpr size_t MAX_COMMAND_ALLOCATORS = 8;
 
 	std::unique_ptr<RHI_DEVICE> device;
+	RHI_DEVICE_DESC device_desc;
+	device_desc.adapter_id = -1;
+	device_desc.features = device_features_none;
+	device_desc.app_instance = rhi_get_app_instance();
+	device_desc.graphics_queue_count = 1;
+	device_desc.compute_queue_count = 1;
+	device_desc.copy_queue_count = 1;
+	device.reset(rhi_create_device(&device_desc));
+
+	memory_descriptors_init(device.get());
+
+	RHI_COMMAND_ALLOCATOR_POOL* command_allocator_pool[queue_type_count];
+	command_allocator_pool[queue_type_graphics] = rhi_command_allocator_pool_create(device.get(), MAX_COMMAND_ALLOCATORS, queue_type_graphics);
+	command_allocator_pool[queue_type_compute] = rhi_command_allocator_pool_create(device.get(), MAX_COMMAND_ALLOCATORS, queue_type_compute);
+	command_allocator_pool[queue_type_copy] = rhi_command_allocator_pool_create(device.get(), MAX_COMMAND_ALLOCATORS, queue_type_copy);
+	
 	{
+		std::unique_ptr<RHI_COMMAND_QUEUE> copy_command_queue;
+		std::unique_ptr<RHI_COMMAND_BUFFER> copy_command_buffer;
 		std::unique_ptr<RHI_COMMAND_QUEUE> command_queue;
-		std::unique_ptr<RHI_SWAP_CHAIN> swap_chain;
 		std::unique_ptr<RHI_COMMAND_BUFFER> command_buffer;
+
+		std::unique_ptr<RHI_SWAP_CHAIN> swap_chain;
 		std::unique_ptr<RHI_RENDER_PASS> render_pass;
 		std::vector<std::unique_ptr<RHI_VIEW>> views;
 		std::vector<std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT>> views_slots;
-		RHI_COMMAND_ALLOCATOR_POOL* command_allocator_pool[queue_type_count];
-
+		
 		std::unique_ptr<RHI_RASTER_PIPELINE> pipeline;
 		std::unique_ptr<RHI_BUFFER> depth_buffer;
 		std::unique_ptr<RHI_VIEW> depth_buffer_view;
@@ -80,8 +106,6 @@ void test_raster_textured_triangle() {
 		std::unique_ptr<RHI_VIEW> camera_constant_buffer_view;
 		std::unique_ptr<RHI_VIEW> object_constant_buffer_view;
 		std::vector<RHI_BUFFER*> constants_buffer_array;
-		std::unique_ptr<RHI_COMMAND_QUEUE> copy_command_queue;
-		std::unique_ptr<RHI_COMMAND_BUFFER> copy_command_buffer;
 		RHI_VOID_PTR camera_constant_buffer_ptr;
 		RHI_VOID_PTR object_constant_buffer_ptr;
 
@@ -121,24 +145,7 @@ void test_raster_textured_triangle() {
 
 		callbacks.get()->on_init = ([&](RHI_WINDOW* const window) {
 
-			RHI_DEVICE_DESC device_desc;
-			device_desc.adapter_id = -1;
-			device_desc.features = device_features_enable_texture_sampling;
-			device_desc.app_instance = rhi_get_app_instance();
-			device_desc.graphics_queue_count = 1;
-			device_desc.compute_queue_count = 1;
-			device_desc.copy_queue_count = 1;
-			device.reset(rhi_create_device(&device_desc));
-
-			memory_descriptors_init(device.get());
-
-			RhiMemoryDescriptors& resources_memory_descriptor = get_buffers_memory_descriptors();
-			RhiMemoryDescriptors& samplers_memory_descriptor = get_samplers_memory_descriptors();
-
-			command_allocator_pool[queue_type_graphics] = rhi_command_allocator_pool_create(device.get(), MAX_COMMAND_ALLOCATORS, queue_type_graphics);
-			command_allocator_pool[queue_type_compute] = rhi_command_allocator_pool_create(device.get(), MAX_COMMAND_ALLOCATORS, queue_type_compute);
-			command_allocator_pool[queue_type_copy] = rhi_command_allocator_pool_create(device.get(), MAX_COMMAND_ALLOCATORS, queue_type_copy);
-
+			
 			RHI_COMMAND_QUEUE_DESC queue_desc;
 			queue_desc.device = device.get();
 			queue_desc.type = queue_type_graphics;
@@ -168,7 +175,7 @@ void test_raster_textured_triangle() {
 			command_buffer_desc.command_queue = command_queue.get();
 			command_buffer_desc.command_allocator = rhi_command_allocator_pool_acquire(command_allocator_pool[queue_type_graphics]);
 			command_buffer.reset(rhi_command_buffer_create(&command_buffer_desc));
-			command_buffer->buffer_memory_descriptor = resources_memory_descriptor;
+			command_buffer->buffer_memory_descriptor = get_buffers_memory_descriptors();
 
 			RHI_VIEWPORT vp;
 			vp.x = 0;
@@ -371,8 +378,8 @@ void test_raster_textured_triangle() {
 			pipe_desc.depth_buffer_format = resource_format_d24_norm_s8_uint;
 			pipe_desc.vertex_stride = vertex_size;
 			pipe_desc.index_stride = sizeof(uint16_t);
-			pipe_desc.resources_memory_descriptor = memory_descriptor;
-			pipe_desc.sampler_memory_descriptor = samplers_memory_descriptor;
+			pipe_desc.resources_memory_descriptor = get_buffers_memory_descriptors();
+			pipe_desc.sampler_memory_descriptor = get_samplers_memory_descriptors();
 			strcpy(pipe_desc.vertex_shader_entry_point, vs_entry_point);
 			strcpy(pipe_desc.pixel_shader_entry_point, ps_entry_point);
 			pipeline.reset(rhi_raster_pipeline_create(&pipe_desc));
@@ -416,14 +423,14 @@ void test_raster_textured_triangle() {
 						command_buffer_list->push_back(copy_command_buffer.get());
 				});
 
-				command_buffer->sampler_memory_descriptor = samplers_memory_descriptor;
+				command_buffer->sampler_memory_descriptor = get_samplers_memory_descriptors();
 
 				// create sampler
 				RHI_SAMPLER_DESC sampler_desc;
 				sampler_desc.device = device.get();
 
 				slot = nullptr;
-				samplers_memory_descriptor.next_descriptor_ptr(&slot);
+				get_samplers_memory_descriptors().next_descriptor_ptr(&slot);
 				ASSERT_PTR(slot);
 				sampler_memory_descriptor_slot.reset(slot);
 
@@ -454,7 +461,7 @@ void test_raster_textured_triangle() {
 				tex_view_desc.mip_maps_count = texture->mip_maps.size();
 
 				slot = nullptr;
-				resources_memory_descriptor.next_descriptor_ptr(&slot, 1);
+				get_buffers_memory_descriptors().next_descriptor_ptr(&slot, 1);
 				ASSERT_PTR(slot);
 				tview_memory_descriptor_slot.reset(slot);
 
@@ -547,19 +554,14 @@ void test_raster_textured_triangle() {
 
 		// release objects in order
 
-		RHI_COMMAND_ALLOCATOR* command_allocator = command_buffer->command_allocator;
+		rhi_command_allocator_pool_release(command_allocator_pool[command_queue->type], command_buffer->command_allocator);
+		rhi_command_allocator_pool_release(command_allocator_pool[copy_command_queue->type], copy_command_buffer->command_allocator);
 
 		command_buffer.reset();
 		command_queue.reset();
+		copy_command_queue.reset();
+		copy_command_buffer.reset();
 		render_pass.reset();
-
-		rhi_command_allocator_pool_release(command_allocator_pool[queue_type_graphics], command_allocator);
-		rhi_command_allocator_pool_clean(command_allocator_pool[queue_type_graphics]);
-		rhi_command_allocator_pool_clean(command_allocator_pool[queue_type_compute]);
-		rhi_command_allocator_pool_clean(command_allocator_pool[queue_type_copy]);
-		delete command_allocator_pool[queue_type_graphics];
-		delete command_allocator_pool[queue_type_compute];
-		delete command_allocator_pool[queue_type_copy];
 		swap_chain.reset();
 
 		buffers_memory_table.reset();
@@ -567,117 +569,12 @@ void test_raster_textured_triangle() {
 		dsv_memory_table.reset();
 		samplers_memory_table.reset();
 	}
+	rhi_command_allocator_pool_clean(command_allocator_pool[queue_type_graphics]);
+	rhi_command_allocator_pool_clean(command_allocator_pool[queue_type_compute]);
+	rhi_command_allocator_pool_clean(command_allocator_pool[queue_type_copy]);
+	delete command_allocator_pool[queue_type_graphics];
+	delete command_allocator_pool[queue_type_compute];
+	delete command_allocator_pool[queue_type_copy];
+	memory_descriptors_end();
 }
 
-//void test_raster_textured_triangle_obj(RhiUnitTestCallbacks* UNUSED_PARAM(callbacks)) {
-//    
-//    const std::filesystem::path res_path = get_executable_folder("test_3d_models");
-//    const std::filesystem::path texture_file = res_path / "test_texture.dds";
-//    std::string texture_path = texture_file.string();
-//    tinyddsloader::DDSFile dds;
-//    auto ret = dds.Load(texture_path.c_str());
-//    if (tinyddsloader::Result::Success != ret)
-//    {
-//        throw std::exception("Failed to load texture");
-//    }
-//    if (dds.GetTextureDimension() !=
-//        tinyddsloader::DDSFile::TextureDimension::Texture2D)
-//    {
-//        throw std::exception("Failed is not a 2D texture");
-//    }
-//
-//    RhiSampler sampler;
-//    RhiTexture texture;
-//    RhiView texture_view;
-//    RhiSharedBuffer texture_buffer;
-//
-//    RhiUnitTestCallbacks unit_test_callbacks;
-//    unit_test_callbacks.on_device_config = ([&](RHI_DEVICE_DESC& device_desc) {
-//
-//        device_desc.features |= device_features_enable_texture_sampling;
-//    });
-//    unit_test_callbacks.on_init = ([&](RhiUnitTest& unit_test) {
-//
-//        RhiDevice& device = unit_test.device;
-//        RhiGraphicsCommandQueue& command_queue = unit_test.command_queue;
-//        RhiCommandBuffer& command_buffer = unit_test.command_buffer;
-//        RhiPipelineLayout& pipeline_layout = unit_test.pipeline_layout;
-//        RhiRasterPipeline& pipeline = unit_test.raster_pipeline;
-//
-//        set_samplers_memory_table(std::make_unique<RhiMemoryTable>(device, memory_descriptor_type_sampler,
-//            SAMPLER_DESCRIPTORS_COUNT));
-//
-//        sampler.create(device, get_samplers_memory_table().next_descriptor_ptr());
-//        texture.create(device,
-//            dxgi_to_resource(dds.GetFormat()),
-//            static_cast<size_t>(dds.GetWidth()),
-//            static_cast<size_t>(dds.GetHeight()),
-//            dds.IsCubemap(),
-//            static_cast<size_t>(dds.GetDepth()),
-//            static_cast<size_t>(dds.GetTextureDimension()) - 1,
-//            static_cast<size_t>(dds.GetMipCount()));
-//        texture_view = texture.new_read_only_view(device, get_buffers_memory_descriptors().next_descriptor_ptr(1));
-//
-//        // add layout descriptor for texture samplin
-//        pipeline_layout.set_shader_descriptors(shader_view_type_constant_buffer, 0, unit_test.constant_shader_registers_count);
-//        pipeline_layout.set_shader_descriptors(shader_view_type_read_only_texture_buffer, 0, 1);
-//        pipeline_layout.set_shader_sampler_descriptor_offset(0, 1);
-//
-//        // add input descriptors
-//        pipeline.add_input_descriptor("POSITION", 0, resource_format_float3);
-//        pipeline.add_input_descriptor("TEXCOORD", 12, resource_format_float2);
-//
-//        // copy texture data        
-//        texture_buffer.create(device, texture.get_hw_length());
-//        {
-//            auto map_info = texture_buffer.map(0, texture.get_hw_length());
-//            size_t mip_count = texture.get_mips().size();
-//            const RHI_TEXTURE_MIPS* const mips = texture.get_mips().data();
-//            copy_bc1_image_data_with_mips(dds, mips, mip_count, map_info.get_data());
-//        }
-//        // upload texture buffer
-//        // upload vertices e indices data to gpu only memory
-//        command_queue.sync_exec([&](RhiCommandQueueBufferList& list) {
-//
-//            command_buffer.record([&] {
-//
-//                texture.upload(command_buffer, texture_buffer);
-//            });
-//
-//            list.add_command_buffer(command_buffer);
-//        });
-//
-//        // set shader file
-//		std::filesystem::path shaders_path = get_executable_folder("shaders");
-//        unit_test.vertex_shader_file = (shaders_path / "textured_triangle.hlsl").string();
-//        unit_test.pixel_shader_file = (shaders_path / "textured_triangle.hlsl").string();
-//
-//        // update vertex buffer
-//        unit_test.vertices.resize(sizeof(vertices));
-//        memcpy(unit_test.vertices.data(), &vertices[0], sizeof(vertices));
-//        unit_test.vertices_stride = sizeof(vertices[0]);
-//
-//		command_buffer.set_sampler_memory_descriptor(get_samplers_memory_table());
-//
-//    });
-//
-//    unit_test_callbacks.on_memory_descriptor_config = ([&](size_t& constant_shader_registers_count,
-//        size_t& read_only_shader_registers_count, size_t& rw_shader_registers_count) {
-//
-//            read_only_shader_registers_count = 1;
-//            return true;
-//        });
-//
-//    unit_test_callbacks.on_draw = ([&](RhiUnitTest& UNUSED_PARAM(unit_test)) {
-//
-//    
-//    });
-//
-//    unit_test_callbacks.on_end = ([&](RhiUnitTest& UNUSED_PARAM(unit_test)) {
-//
-//
-//    });
-//
-//    test_raster_triangle_obj(&unit_test_callbacks);
-//}
-//

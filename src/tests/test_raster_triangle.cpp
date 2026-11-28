@@ -52,19 +52,44 @@ static void memory_descriptors_init(RHI_DEVICE* device) {
 		DSV_DESCRIPTORS_COUNT);
 }
 
+static void memory_descriptors_end() {
+
+	buffers_memory_table.reset();
+	samplers_memory_table.reset();
+	rtv_memory_table.reset();
+	dsv_memory_table.reset();
+}
+
 void test_raster_triangle() {
 
 	constexpr size_t MAX_COMMAND_ALLOCATORS = 8;
 
 	std::unique_ptr<RHI_DEVICE> device;
+	RHI_DEVICE_DESC device_desc;
+	device_desc.adapter_id = -1;
+	device_desc.features = device_features_none;
+	device_desc.app_instance = rhi_get_app_instance();
+	device_desc.graphics_queue_count = 1;
+	device_desc.compute_queue_count = 1;
+	device_desc.copy_queue_count = 1;
+	device.reset(rhi_create_device(&device_desc));
+
+	memory_descriptors_init(device.get());
+
+	RHI_COMMAND_ALLOCATOR_POOL* command_allocator_pool[queue_type_count];
+	command_allocator_pool[queue_type_graphics] = rhi_command_allocator_pool_create(device.get(), MAX_COMMAND_ALLOCATORS, queue_type_graphics);
+	command_allocator_pool[queue_type_compute] = rhi_command_allocator_pool_create(device.get(), MAX_COMMAND_ALLOCATORS, queue_type_compute);
+	command_allocator_pool[queue_type_copy] = rhi_command_allocator_pool_create(device.get(), MAX_COMMAND_ALLOCATORS, queue_type_copy);
+	
 	{
+		std::unique_ptr<RHI_COMMAND_QUEUE> copy_command_queue;
+		std::unique_ptr<RHI_COMMAND_BUFFER> copy_command_buffer;
 		std::unique_ptr<RHI_COMMAND_QUEUE> command_queue;
-		std::unique_ptr<RHI_SWAP_CHAIN> swap_chain;
 		std::unique_ptr<RHI_COMMAND_BUFFER> command_buffer;
+		std::unique_ptr<RHI_SWAP_CHAIN> swap_chain;
 		std::unique_ptr<RHI_RENDER_PASS> render_pass;
 		std::vector<std::unique_ptr<RHI_VIEW>> views;
 		std::vector<std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT>> views_slots;
-		RHI_COMMAND_ALLOCATOR_POOL* command_allocator_pool[queue_type_count];
 
 		std::unique_ptr<RHI_RASTER_PIPELINE> pipeline;
 		std::unique_ptr<RHI_BUFFER> depth_buffer;
@@ -77,8 +102,7 @@ void test_raster_triangle() {
 		std::unique_ptr<RHI_VIEW> camera_constant_buffer_view;
 		std::unique_ptr<RHI_VIEW> object_constant_buffer_view;
 		std::vector<RHI_BUFFER*> constants_buffer_array;
-		std::unique_ptr<RHI_COMMAND_QUEUE> copy_command_queue;
-		std::unique_ptr<RHI_COMMAND_BUFFER> copy_command_buffer;
+		
 		RHI_VOID_PTR camera_constant_buffer_ptr;
 		RHI_VOID_PTR object_constant_buffer_ptr;
 
@@ -95,21 +119,6 @@ void test_raster_triangle() {
 		std::shared_ptr<RHI_WINDOW_CALLBACKS> callbacks = std::make_shared<RHI_WINDOW_CALLBACKS>();
 
 		callbacks.get()->on_init = ([&](RHI_WINDOW* const window) {
-
-			RHI_DEVICE_DESC device_desc;
-			device_desc.adapter_id = -1;
-			device_desc.features = device_features_none;
-			device_desc.app_instance = rhi_get_app_instance();
-			device_desc.graphics_queue_count = 1;
-			device_desc.compute_queue_count = 1;
-			device_desc.copy_queue_count = 1;
-			device.reset(rhi_create_device(&device_desc));
-
-			memory_descriptors_init(device.get());
-
-			command_allocator_pool[queue_type_graphics] = rhi_command_allocator_pool_create(device.get(), MAX_COMMAND_ALLOCATORS, queue_type_graphics);
-			command_allocator_pool[queue_type_compute] = rhi_command_allocator_pool_create(device.get(), MAX_COMMAND_ALLOCATORS, queue_type_compute);
-			command_allocator_pool[queue_type_copy] = rhi_command_allocator_pool_create(device.get(), MAX_COMMAND_ALLOCATORS, queue_type_copy);
 
 			RHI_COMMAND_QUEUE_DESC queue_desc;
 			queue_desc.device = device.get();
@@ -428,19 +437,14 @@ void test_raster_triangle() {
 
 		// release objects in order
 
-		RHI_COMMAND_ALLOCATOR* command_allocator = command_buffer->command_allocator;
+		rhi_command_allocator_pool_release(command_allocator_pool[command_queue->type], command_buffer->command_allocator);
+		rhi_command_allocator_pool_release(command_allocator_pool[copy_command_queue->type], copy_command_buffer->command_allocator);
 
 		command_buffer.reset();
 		command_queue.reset();
-		render_pass.reset();
-
-		rhi_command_allocator_pool_release(command_allocator_pool[queue_type_graphics], command_allocator);
-		rhi_command_allocator_pool_clean(command_allocator_pool[queue_type_graphics]);
-		rhi_command_allocator_pool_clean(command_allocator_pool[queue_type_compute]);
-		rhi_command_allocator_pool_clean(command_allocator_pool[queue_type_copy]);
-		delete command_allocator_pool[queue_type_graphics];
-		delete command_allocator_pool[queue_type_compute];
-		delete command_allocator_pool[queue_type_copy];
+		copy_command_queue.reset();
+		copy_command_buffer.reset();
+		render_pass.reset();		
 		swap_chain.reset();
 
 		buffers_memory_table.reset();
@@ -448,4 +452,12 @@ void test_raster_triangle() {
 		dsv_memory_table.reset();
 		samplers_memory_table.reset();
 	}
+
+	rhi_command_allocator_pool_clean(command_allocator_pool[queue_type_graphics]);
+	rhi_command_allocator_pool_clean(command_allocator_pool[queue_type_compute]);
+	rhi_command_allocator_pool_clean(command_allocator_pool[queue_type_copy]);
+	delete command_allocator_pool[queue_type_graphics];
+	delete command_allocator_pool[queue_type_compute];
+	delete command_allocator_pool[queue_type_copy];
+	memory_descriptors_end();
 }

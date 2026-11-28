@@ -1,12 +1,13 @@
 #include "rhi_raster_pipeline.hpp"
+#include "rhi_memory_table.hpp"
 #include "rhi.hpp"
 
 RhiRasterPipeline::RhiRasterPipeline(RHI_RASTER_PIPELINE* handle)
 : RhiPipeline<RHI_RASTER_PIPELINE>(handle){}
 
 void RhiRasterPipeline::create(const RhiDevice& device, const RhiPipelineLayout& layout,
-	const RhiRasterPipelineShaderPrograms& shader_programs, RHI_MEMORY_DESCRIPTOR& memory_descriptor,
-	RHI_MEMORY_DESCRIPTOR* sampler_memory_descriptor) {
+	const RhiRasterPipelineShaderPrograms& shader_programs, RhiMemoryDescriptors& memory_descriptor,
+	RhiMemoryDescriptors* sampler_memory_descriptor) {
 		
 	RHI_RASTER_PIPELINE_DESC desc;
 	desc.device = device;
@@ -26,8 +27,8 @@ void RhiRasterPipeline::create(const RhiDevice& device, const RhiPipelineLayout&
 	desc.depth_buffer_format = layout.get_depth_buffer_format();
 	desc.vertex_stride = shader_programs.vertex_stride;
 	desc.index_stride = shader_programs.index_stride;
-	desc.resources_memory_descriptor = &memory_descriptor;
-	desc.sampler_memory_descriptor = sampler_memory_descriptor;
+	desc.resources_memory_descriptor = memory_descriptor;
+	desc.sampler_memory_descriptor = sampler_memory_descriptor ? *sampler_memory_descriptor : nullptr;
 	this->set_handle(rhi_raster_pipeline_create(&desc));
 	
 	

@@ -8,11 +8,10 @@ void test_rt_triangle_obj();
 void test_rt_mesh_obj();
 void test_rt_scene_obj();
 
-void test_api()
+void test_api(rhi_device_type device_type)
 {
 	// init rhi
-	rhi_init(rhi_device_type_dx12);
-	//rhi_init(rhi_device_type_vulkan);
+	rhi_init(device_type);
 	
 	// simple platform windows creation
 	//test_create_window();
@@ -21,10 +20,10 @@ void test_api()
 	//test_swap_chain();
 
 	// raster triangle
-	//test_raster_triangle();
+	 test_raster_triangle();
 
 	// raster textured triangle
-    // test_raster_textured_triangle();
+     test_raster_textured_triangle();
 
 	// rt triangle
 	test_rt_triangle();
@@ -34,25 +33,20 @@ void test_api()
 }
 
 
-void test_objects() {
+void test_objects(rhi_device_type device_type) {
 
 	// init rhi
-	//rhi_init(rhi_device_type_dx12);
-	rhi_init(rhi_device_type_vulkan);
-
-	//test_create_window_obj();
-
-	// test_create_swap_chain_obj();
-
-	 test_raster_triangle_obj();
-
-	//test_raster_textured_triangle_obj();
-
-	//test_rt_triangle_obj();
+	rhi_init(device_type);
 	
-	// test_rt_mesh_obj();
+	test_raster_triangle_obj();
 
-	// test_rt_scene_obj();
+	test_raster_textured_triangle_obj();
+
+	test_rt_triangle_obj();
+	
+	test_rt_mesh_obj();
+
+	 test_rt_scene_obj();
 
 	// end rhi
 	rhi_end();
@@ -61,8 +55,9 @@ void test_objects() {
 int main(int UNUSED_PARAM(argc), char *UNUSED_PARAM(argv[]))
 {
 
-	//test_api();
-	test_objects();
-
+	test_api(rhi_device_type_vulkan);
+	test_objects(rhi_device_type_dx12);
+	test_objects(rhi_device_type_vulkan);
+	test_api(rhi_device_type_dx12);
 	return 0;
 }

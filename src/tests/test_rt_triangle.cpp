@@ -52,6 +52,14 @@ static void memory_descriptors_init(RHI_DEVICE* device) {
 		DSV_DESCRIPTORS_COUNT);
 }
 
+static void memory_descriptors_end() {
+
+	buffers_memory_table.reset();
+	samplers_memory_table.reset();
+	rtv_memory_table.reset();
+	dsv_memory_table.reset();
+}
+
 void test_rt_triangle() {
 
 	constexpr size_t MAX_COMMAND_ALLOCATORS = 8;
