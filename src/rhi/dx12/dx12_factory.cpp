@@ -1,9 +1,9 @@
 #include "dx12_factory.hpp"
 
-static DX_FACTORY g_dx12_factory;
+static std::unique_ptr<DX_FACTORY> g_dx12_factory;
 
 IDXGIFactory6* dx12_factory_get() {
-	return g_dx12_factory;
+	return *g_dx12_factory;
 }
 
 void dx12_factory_create() {
@@ -24,10 +24,16 @@ void dx12_factory_create() {
 	IDXGIFactory6* i_factory = nullptr;
 	ASSERT_HRESULT_SUCCESS(CreateDXGIFactory2(dxgiFactoryFlags, IID_PPV_ARGS(&i_factory)));
 	ASSERT_PTR(i_factory);
-	g_dx12_factory.set_handle(i_factory);
+	g_dx12_factory = std::make_unique<DX_FACTORY>();
+	g_dx12_factory->set_handle(i_factory);
 }
 
 void dx12_factory_destroy() {
+
+	if (g_dx12_factory) {
+		g_dx12_factory.reset();
+	}
+
 #if defined(_DEBUG)
 	Microsoft::WRL::ComPtr<IDXGIDebug1> dxgiDebug;
 	if (SUCCEEDED(DXGIGetDebugInterface1(0, IID_PPV_ARGS(&dxgiDebug))))

@@ -17,7 +17,7 @@ RHI_SWAP_CHAIN* dx12_swap_chain_create(const RHI_SWAP_CHAIN_DESC* const desc) {
 	ID3D12CommandQueue* i_command_queue = *static_cast<DX_COMMAND_QUEUE*>(desc->command_queue);
 	ASSERT_PTR(i_command_queue);
 
-	IDXGIFactory5* i_factory = dx12_factory_get();
+	IDXGIFactory6* i_factory = dx12_factory_get();
 	ASSERT_PTR(i_factory);
 
 	HWND hwnd = static_cast<HWND>(desc->window->handle);
@@ -79,6 +79,7 @@ RHI_SWAP_CHAIN* dx12_swap_chain_create(const RHI_SWAP_CHAIN_DESC* const desc) {
 	// Query for IDXGISwapChain3
 	IDXGISwapChain3* i_swap_chain_3 = nullptr;
 	ASSERT_HRESULT_SUCCESS(i_swap_chain_1->QueryInterface(IID_PPV_ARGS(&i_swap_chain_3)));
+	i_swap_chain_1->Release();
 	ASSERT_PTR(i_swap_chain_3);
 
 	DX_SWAP_CHAIN* result = new DX_SWAP_CHAIN();
@@ -153,7 +154,6 @@ RHI_VIEW* dx12_swap_chain_create_view(const RHI_DEVICE* const device, const RHI_
 
 	DX_TEXTURE_2D* texture = new DX_TEXTURE_2D();
 	ASSERT_PTR(texture);
-	i_buffer->AddRef();
 	texture->set_handle(i_buffer);
 	texture->hw_format = format;
 	texture->width = desc.BufferDesc.Width;

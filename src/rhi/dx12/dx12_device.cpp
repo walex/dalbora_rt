@@ -62,12 +62,12 @@ static IDXGIAdapter1* pick_best_device_adapter_dx12(__int64 features, hlsl_shade
 	for (UINT adapterIndex = 0;; ++adapterIndex) {
 		IDXGIAdapter1* adapter = nullptr;
 		HRESULT hr = dx12_factory_get()->EnumAdapterByGpuPreference(adapterIndex, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE,
-			IID_PPV_ARGS(&adapter));
-		if (hr == DXGI_ERROR_NOT_FOUND) {
-			break;
-		}
+			IID_PPV_ARGS(&adapter));		
 		if (FAILED(hr)) {
-			if (adapter) adapter->Release();
+			if (adapter) 
+				adapter->Release();
+			if (hr == DXGI_ERROR_NOT_FOUND)
+				break;
 			continue;
 		}
 		DXGI_ADAPTER_DESC1 adapterDesc;
@@ -91,12 +91,13 @@ static IDXGIAdapter1* pick_best_device_adapter_dx12(__int64 features, hlsl_shade
 					
 			}
 			if (testDevice) testDevice->Release();
-			if (use_it == false)
+			if (use_it == false) {
+				if (adapter) adapter->Release();
 				continue;
+			}
 			chosenAdapter = adapter; // keep reference (don't release)
 			break;
 		}
-		if (adapter) adapter->Release();
 	}
 	return chosenAdapter;
 }
@@ -128,6 +129,7 @@ RHI_DEVICE* dx12_device_create(const RHI_DEVICE_DESC* const desc) {
 			check_device_features_dx12(i_device, desc->features, desc->shader_model);
 		}
 		catch (std::exception& ex) {
+			if ( i_device) i_device->Release();
 			throw ex;
 		}
 	}
