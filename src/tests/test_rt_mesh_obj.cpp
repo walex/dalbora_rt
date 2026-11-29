@@ -3,7 +3,7 @@
 #include "RayTraceScene.hpp"
 #include "ResourceManager.hpp"
 
-struct alignas(256) _CameraData
+struct ALIGN_AS_BEGIN(256) _CameraData
 {
 	float4 camera_pos;
 	float4 camera_forward;
@@ -14,15 +14,15 @@ struct alignas(256) _CameraData
 	float aspect;
 	float pad0;
 	float pad1;
-};
+}ALIGN_AS_END;
 
-struct alignas(256) GeomrtryInstance {
+struct ALIGN_AS_BEGIN(256) GeomrtryInstance {
 
-	uint vertex_resource_id;
-	uint index_resource_id;
-	uint material_id;
+	size_t vertex_resource_id;
+	size_t index_resource_id;
+	size_t material_id;
 	float4x4 world;
-};
+}ALIGN_AS_END;
 
 void cull_geometries(SceneNode& node, std::vector<GeomrtryInstance>& visible_geometries) {
 	GeometryNode* geometry_node = dynamic_cast<GeometryNode*>(&node);
@@ -84,7 +84,7 @@ void test_rt_mesh_obj() {
 		size_t constant_shaders = 1;
 
 		RHI_WINDOW_CALLBACKS window_callbacks;
-		window_callbacks.on_init = [&](RHI_WINDOW* hwindow) {
+		window_callbacks.on_init = [&](RHI_WINDOW* const UNUSED_PARAM(hwindow)) {
 
 			// create resource manager
 			resources_manager = std::make_unique<ResourceManager>(device);
@@ -165,7 +165,7 @@ void test_rt_mesh_obj() {
 
 		};
 
-		window_callbacks.on_idle = [&](RHI_WINDOW* hwindow) {
+		window_callbacks.on_idle = [&](RHI_WINDOW* const UNUSED_PARAM(hwindow)) {
 
 			rt_render_pass.set_pipeline(scene->get_pipeline());
 
@@ -192,7 +192,7 @@ void test_rt_mesh_obj() {
 			print_fps();
 		};
 
-		window_callbacks.on_end = [&](RHI_WINDOW* hwindow) {
+		window_callbacks.on_end = [&](RHI_WINDOW* const UNUSED_PARAM(hwindow)) {
 
 			
 		};

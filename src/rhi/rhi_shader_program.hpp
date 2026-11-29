@@ -13,7 +13,7 @@ public:
 	RhiShaderProgramHLSL(RHI_COMPILED_SHADER_BUFFER* handle = nullptr);
 	virtual ~RhiShaderProgramHLSL() = default;
 	void create(const std::string& file_path, const std::string& entry_point,
-		const std::string& library_name, byte_code_format format = byte_code_format_input_hlsl);
+		const std::string& library_name, const byte_code_format format = byte_code_format_input_hlsl);
 	void from_bytecode(const uint8_t* const bytecode, const size_t size, const std::string& entry_point);
 	void from_binary_file(const std::string& file_path, const std::string& entry_point);
 	void to_binary_file(const std::string& file_path) const;

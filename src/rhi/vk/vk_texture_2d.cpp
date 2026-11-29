@@ -35,6 +35,10 @@ void transition_image_layout_vk(
         source_stage = VK_PIPELINE_STAGE_TRANSFER_BIT;
         destination_stage = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
     }
+    else {
+        source_stage = VK_PIPELINE_STAGE_NONE;
+        destination_stage = VK_PIPELINE_STAGE_NONE;
+    }
 
     vkCmdPipelineBarrier(
         cmd,
@@ -100,8 +104,8 @@ RHI_TEXTURE_2D* vk_texture_2d_create(const RHI_TEXTURE_2D_DESC* const desc) {
     get_texture_format_vk(vk_resource_format_type[desc->format], block_width, block_height, bytes_perBlock);
 
     size_t offset_accum = 0;
-    uint32_t current_width = desc->width;
-    uint32_t current_height = desc->height;
+    uint32_t current_width = static_cast<uint32_t>(desc->width);
+    uint32_t current_height = static_cast<uint32_t>(desc->height);
     uint32_t current_depth = 1;
 
     for (uint32_t i = 0; i < desc->mips; i++) {

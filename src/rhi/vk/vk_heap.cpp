@@ -37,9 +37,6 @@ void vk_calculate_max_descriptor_layout_properties(VkPhysicalDevice physical_dev
 	// 4. La alineación requerida para el offset/stride dentro del buffer
 	size_t alignment = static_cast<size_t>(desc_buffer_props.descriptorBufferOffsetAlignment);
 
-	// 5. Redondear max_size al múltiplo más cercano de la alineación
-	size_t slots_stride = (max_size + alignment - 1) & ~(alignment - 1);
-
 	// 7. Calcular el Stride redondeando max_size al múltiplo más cercano de max_alignment
 	*slots_stride_out = (max_size + alignment - 1) & ~(alignment - 1);
 	*slot_alignment_out = alignment;
@@ -61,8 +58,7 @@ int32_t vk_memory_resource_find_memory_type(VkPhysicalDevice physical_device, ui
 
 RHI_MEMORY_DESCRIPTOR* memory_resource_descriptor_table_vk(const VK_DEVICE* const device_impl,
 	const memory_descriptor_type heap_type,
-	const size_t slots_count,
-	const bool shader_visible) {
+	const size_t slots_count) {
 
 	ASSERT_PTR(device_impl);
 	
@@ -161,7 +157,7 @@ RHI_MEMORY_DESCRIPTOR* vk_memory_resource_create(const RHI_MEMORY_RESOURCE_DESC*
 	switch (desc->type) {
 	case memory_resource_type_descriptor_table:
 		return memory_resource_descriptor_table_vk(static_cast<const VK_DEVICE*>(desc->device), desc->descriptor_desc.type,
-			desc->descriptor_desc.count, desc->descriptor_desc.shader_visible);
+			desc->descriptor_desc.count);
 	case memory_resource_type_pool:
 		throw std::exception("memory resource type pool not implemented");
 	default:

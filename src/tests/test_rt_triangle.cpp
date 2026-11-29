@@ -33,9 +33,6 @@ static RhiMemoryDescriptors& get_rtv_memory_descriptors() {
 static RhiMemoryDescriptors& get_dsv_memory_descriptors() {
 	return *dsv_memory_table;
 }
-static RhiMemoryDescriptors& get_samplers_memory_descriptors() {
-	return *samplers_memory_table;
-}
 
 static void memory_descriptors_init(RHI_DEVICE* device) {
 
@@ -65,6 +62,16 @@ void test_rt_triangle() {
 	constexpr size_t MAX_COMMAND_ALLOCATORS = 8;
 
 	std::unique_ptr<RHI_DEVICE> device;
+	RHI_DEVICE_DESC device_desc;
+	device_desc.adapter_id = -1;
+	device_desc.features = device_features_raytracing;
+	device_desc.app_instance = rhi_get_app_instance();
+	device_desc.graphics_queue_count = 1;
+	device_desc.compute_queue_count = 1;
+	device_desc.copy_queue_count = 1;
+	device_desc.shader_model = hlsl_shader_model_6_8;
+	device.reset(rhi_create_device(&device_desc));
+	memory_descriptors_init(device.get());
 	{
 		std::unique_ptr<RHI_COMMAND_QUEUE> command_queue;
 		std::unique_ptr<RHI_SWAP_CHAIN> swap_chain;
@@ -120,17 +127,7 @@ void test_rt_triangle() {
 		std::shared_ptr<RHI_WINDOW_CALLBACKS> callbacks = std::make_shared<RHI_WINDOW_CALLBACKS>();
 
 		callbacks.get()->on_init = ([&](RHI_WINDOW* const window) {
-			RHI_DEVICE_DESC device_desc;
-			device_desc.adapter_id = -1;
-			device_desc.features = device_features_raytracing;
-			device_desc.app_instance = rhi_get_app_instance();
-			device_desc.graphics_queue_count = 1;
-			device_desc.compute_queue_count = 1;
-			device_desc.copy_queue_count = 1;
-			device_desc.shader_model = hlsl_shader_model_6_8;
-			device.reset(rhi_create_device(&device_desc));
-
-			memory_descriptors_init(device.get());
+			
 
 			command_allocator_pool[queue_type_graphics] = rhi_command_allocator_pool_create(device.get(), MAX_COMMAND_ALLOCATORS, queue_type_graphics);
 			command_allocator_pool[queue_type_compute] = rhi_command_allocator_pool_create(device.get(), MAX_COMMAND_ALLOCATORS, queue_type_compute);
@@ -170,8 +167,8 @@ void test_rt_triangle() {
 			RHI_VIEWPORT vp;
 			vp.x = 0;
 			vp.y = 0;
-			vp.width = swap_chain->buffer_width;
-			vp.height = swap_chain->buffer_height;
+			vp.width = static_cast<float>(swap_chain->buffer_width);
+			vp.height = static_cast<float>(swap_chain->buffer_height);
 			vp.min_z = 0.0f;
 			vp.max_z = 1.0f;
 
@@ -514,5 +511,6 @@ void test_rt_triangle() {
 		dsv_memory_table.reset();
 		samplers_memory_table.reset();
 	}
+	memory_descriptors_end();
 }
 

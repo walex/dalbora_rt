@@ -6,8 +6,6 @@
 #include "Camera.hpp"
 #include "ResourceManager.hpp"
 
-#define DEGREE_TO_RADIAN(x) ((x) * 3.14159265358979323846 / 180.0)
-
 std::unique_ptr<BaseCamera> create_camera(ResourceManager& resource_manager, float3 bb_min,
 	float3 bb_max, float aspect) {
 
@@ -30,7 +28,7 @@ std::unique_ptr<BaseCamera> create_camera(ResourceManager& resource_manager, flo
 	camera->set_position(camera_pos);
 	camera->set_up(float3(0.0f, 1.0f, 0.0f));
 	camera->set_right(float3(1.0f, 0.0f, 0.0f));
-	camera->set_fov(DEGREE_TO_RADIAN(45.0f));
+	camera->set_fov(DEGREE_TO_RADIAN_F(45.0f));
 	camera->set_aspect(aspect);
 	return camera;
 }
@@ -70,9 +68,7 @@ void test_rt_scene_obj() {
 
 		// windows callbacks
 		RHI_WINDOW_CALLBACKS window_callbacks;
-		window_callbacks.on_init = ([&](RHI_WINDOW* const wnd) {
-
-			
+		window_callbacks.on_init = ([&](RHI_WINDOW* const UNUSED_PARAM(wnd)) {
 
 			// create resource manager
 			resources_manager = std::make_unique<ResourceManager>(device);
@@ -125,10 +121,10 @@ void test_rt_scene_obj() {
 			scene->set_camera(camera.get());
 			});
 
-		window_callbacks.on_end = ([&](RHI_WINDOW* const wnd) {
+		window_callbacks.on_end = ([&](RHI_WINDOW* const UNUSED_PARAM(wnd)) {
 			});
 
-		window_callbacks.on_idle = ([&](RHI_WINDOW* const wnd) {
+		window_callbacks.on_idle = ([&](RHI_WINDOW* const UNUSED_PARAM(wnd)) {
 
 			// get elapsed time
 			float dt = get_delta_time();

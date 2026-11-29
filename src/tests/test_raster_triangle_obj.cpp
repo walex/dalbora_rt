@@ -110,7 +110,7 @@ void test_raster_triangle_obj() {
 			RhiRasterPipeline pipeline;
 			RHI_VIEWPORT vp;
 
-			window_callbacks.on_init = [&](RHI_WINDOW* hwindow) {
+			window_callbacks.on_init = [&](RHI_WINDOW* UNUSED_PARAM(hwindow)) {
 
 				command_queue.create(device);
 				command_buffer.create(device, command_queue);
@@ -120,16 +120,15 @@ void test_raster_triangle_obj() {
 
 				vp.x = 0;
 				vp.y = 0;
-				vp.width = swap_chain.get_width();
-				vp.height = swap_chain.get_height();
+				vp.width = static_cast<float>(swap_chain.get_width());
+				vp.height = static_cast<float>(swap_chain.get_height());
 				vp.min_z = 0.0f;
 				vp.max_z = 1.0f;
 
 				constexpr size_t constant_shader_registers_count = 2;
 				constexpr size_t read_only_shader_registers_count = 0;
 				constexpr size_t rw_shader_registers_count = 0;
-				constexpr size_t resources_count = constant_shader_registers_count + read_only_shader_registers_count + rw_shader_registers_count;
-
+				
 				std::vector<size_t> slot_group_start_indices = { constant_shader_registers_count,
 					read_only_shader_registers_count, rw_shader_registers_count };
 				command_buffer.set_buffers_memory_descriptor(get_buffers_memory_descriptors());

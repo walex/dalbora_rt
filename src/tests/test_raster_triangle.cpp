@@ -33,9 +33,6 @@ static RhiMemoryDescriptors& get_rtv_memory_descriptors() {
 static RhiMemoryDescriptors& get_dsv_memory_descriptors() {
 	return *dsv_memory_table;
 }
-static RhiMemoryDescriptors& get_samplers_memory_descriptors() {
-	return *samplers_memory_table;
-}
 
 static void memory_descriptors_init(RHI_DEVICE* device) {
 
@@ -154,8 +151,8 @@ void test_raster_triangle() {
 			RHI_VIEWPORT vp;
 			vp.x = 0;
 			vp.y = 0;
-			vp.width = swap_chain->buffer_width;
-			vp.height = swap_chain->buffer_height;
+			vp.width = static_cast<float>(swap_chain->buffer_width);
+			vp.height = static_cast<float>(swap_chain->buffer_height);
 			vp.min_z = 0.0f;
 			vp.max_z = 1.0f;
 
@@ -336,8 +333,8 @@ void test_raster_triangle() {
 			pipe_desc.vertex_stride = vertex_size;
 			pipe_desc.index_stride = sizeof(uint16_t);
 			pipe_desc.resources_memory_descriptor = memory_descriptor;
-			strcpy(pipe_desc.vertex_shader_entry_point, vs_entry_point);
-			strcpy(pipe_desc.pixel_shader_entry_point, ps_entry_point);
+			strcpy_s(pipe_desc.vertex_shader_entry_point, vs_entry_point);
+			strcpy_s(pipe_desc.pixel_shader_entry_point, ps_entry_point);
 			pipe_desc.sampler_memory_descriptor.reset(command_buffer->sampler_memory_descriptor.get());
 			pipeline.reset(rhi_raster_pipeline_create(&pipe_desc));
 

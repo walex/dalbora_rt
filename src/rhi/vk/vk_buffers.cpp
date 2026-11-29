@@ -391,7 +391,6 @@ static RHI_VIEW* buffers_create_cbv_srv_uav_from_handle_vk(
     const RHI_BUFFER* const buffer,
     const shader_view_type type,
     const size_t buffer_length,
-    const size_t buffer_stride,
     const resource_format format,
     const size_t mip_maps_count,
     const RHI_MEMORY_DESCRIPTOR_SLOT* const slot) {
@@ -543,7 +542,6 @@ static RHI_VIEW* buffers_create_cbv_srv_uav_vk(const RHI_VIEW_DESC* const desc) 
         desc->buffer,
         desc->type,
         desc->buffer->length,
-        desc->buffer->stride,
         desc->format,
         desc->mip_maps_count,
         desc->memory_descriptor

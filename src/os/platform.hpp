@@ -186,8 +186,8 @@ inline void _assert_fail(const char* expr, const char* file, int line, const cha
     do { \
         if (!(expr)) _assert_fail(#expr, __FILE__, __LINE__, __func__, ""##__VA_ARGS__); \
     } while(0)
-#define ASSERT_PTR(expr) ASSERT_EXPR(expr != nullptr, "Pointer is null")
-#define ASSERT_NULL(expr) ASSERT_EXPR(expr == nullptr, "Pointer is not null")
+#define ASSERT_PTR(expr, ...) ASSERT_EXPR(expr != nullptr, __VA_ARGS__)
+#define ASSERT_NULL(expr, ...) ASSERT_EXPR(expr == nullptr, __VA_ARGS__)
 
 #define ASSERT_HRESULT_SUCCESS(expr) ASSERT_EXPR(expr == S_OK)
 
@@ -334,7 +334,7 @@ void save_binary_to_file(const char* const path, const uint8_t* const content, s
     class_name& operator=(class_name&&) noexcept = default;
 
 
-#define DEGREE_TO_RADIAN(x) ((x) * 3.14159265358979323846 / 180.0)
+#define DEGREE_TO_RADIAN_F(x) ((x) * 3.14159265358979323846f / 180.0f)
 
 template<typename T>
 struct observer_ptr_deleter {
@@ -344,7 +344,7 @@ struct observer_ptr_deleter {
 		fn = !f ? &empty_deleter : f;
 	}
 	void operator()(T* p) const { fn(p); }
-	static void empty_deleter(T* p) {}
+	static void empty_deleter(T*) {}
 	static void release_deleter(T* p) { printf("Deleting pointer: %p\n", p); delete p; }
 };
 
@@ -365,5 +365,23 @@ observer_ptr<T> make_observer_ptr(U* ptr) {
 	return observer_ptr<T>(ptr, nullptr);
 }
 
+
+#if defined(_MSC_VER)
+#define ALIGN_AS(x) __pragma(warning(suppress : 4324)) alignas(x)
+#else
+#define ALIGN_AS(x) alignas(x)
+#endif
+
+#if defined(_MSC_VER)
+#define ALIGN_AS_BEGIN(x) \
+        __pragma(warning(push)) \
+        __pragma(warning(disable : 4324)) \
+        alignas(x)
+#define ALIGN_AS_END \
+        __pragma(warning(pop))
+#else
+#define ALIGN_AS_BEGIN(x) alignas(x)
+#define ALIGN_AS_END
+#endif
 
 #endif

@@ -16,11 +16,11 @@ void RhiRasterPipeline::create(const RhiDevice& device, const RhiPipelineLayout&
 	memcpy(&desc.input_layouts_desc[0], m_input_descriptors.data(), m_input_descriptors.size() * sizeof(RHI_INPUT_LAYOUT_DESC));
 	if (shader_programs.vertex_shader) {
 		desc.vertex_shader = static_cast<RHI_COMPILED_SHADER_BUFFER*>(*shader_programs.vertex_shader);
-		strcpy(desc.vertex_shader_entry_point, shader_programs.vertex_shader->get_entry_point());
+		strcpy_s(desc.vertex_shader_entry_point, shader_programs.vertex_shader->get_entry_point());
 	}
 	if (shader_programs.pixel_shader) {
 		desc.pixel_shader = static_cast<RHI_COMPILED_SHADER_BUFFER*>(*shader_programs.pixel_shader);
-		strcpy(desc.pixel_shader_entry_point, shader_programs.pixel_shader->get_entry_point());
+		strcpy_s(desc.pixel_shader_entry_point, shader_programs.pixel_shader->get_entry_point());
 	}
 	desc.topology = layout.get_topology();
 	desc.format = layout.get_format();

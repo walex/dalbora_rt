@@ -180,8 +180,8 @@ void test_raster_textured_triangle() {
 			RHI_VIEWPORT vp;
 			vp.x = 0;
 			vp.y = 0;
-			vp.width = swap_chain->buffer_width;
-			vp.height = swap_chain->buffer_height;
+			vp.width = static_cast<float>(swap_chain->buffer_width);
+			vp.height = static_cast<float>(swap_chain->buffer_height);
 			vp.min_z = 0.0f;
 			vp.max_z = 1.0f;
 
@@ -380,8 +380,8 @@ void test_raster_textured_triangle() {
 			pipe_desc.index_stride = sizeof(uint16_t);
 			pipe_desc.resources_memory_descriptor = get_buffers_memory_descriptors();
 			pipe_desc.sampler_memory_descriptor = get_samplers_memory_descriptors();
-			strcpy(pipe_desc.vertex_shader_entry_point, vs_entry_point);
-			strcpy(pipe_desc.pixel_shader_entry_point, ps_entry_point);
+			strcpy_s(pipe_desc.vertex_shader_entry_point, vs_entry_point);
+			strcpy_s(pipe_desc.pixel_shader_entry_point, ps_entry_point);
 			pipeline.reset(rhi_raster_pipeline_create(&pipe_desc));
 
 			// upload buffers		

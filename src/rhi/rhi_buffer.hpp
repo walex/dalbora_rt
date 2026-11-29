@@ -16,9 +16,9 @@ public:
 
 	RhiBuffer(RHI_BUFFER* handle = nullptr) : RhiImpl<RHI_BUFFER>(handle) {}
 	virtual ~RhiBuffer() = default;
-	virtual void create(const RhiDevice& device, const size_t length,
-		const size_t stride, const resource_format format = resource_format_none, 
-		const resource_flags resource_flags = resource_flags_none) {}
+	virtual void create(const RhiDevice& UNUSED_PARAM(device), const size_t UNUSED_PARAM(length),
+		const size_t UNUSED_PARAM(stride), const resource_format UNUSED_PARAM(format), 
+		const resource_flags UNUSED_PARAM(resource_flags)) {}
 	resource_format get_format() const  { return static_cast<RHI_BUFFER*>(*this)->format; }
 	buffer_type get_type() const { return static_cast<RHI_BUFFER*>(*this)->type; }
 	size_t get_length() const { return static_cast<RHI_BUFFER*>(*this)->length; }

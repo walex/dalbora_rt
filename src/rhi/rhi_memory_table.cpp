@@ -17,7 +17,9 @@ RhiMemoryDescriptors::RhiMemoryDescriptors(const RhiDevice& device, const memory
 	}
 	else {
 		size_t last_offset = 0;
-		ASSERT_EXPR(descriptors_count >= std::accumulate(slot_group_group_offsets.begin(), slot_group_group_offsets.end(), 0), "Descriptors count does not match the sum of slot group offsets");
+		ASSERT_EXPR(descriptors_count >= std::accumulate(slot_group_group_offsets.begin(), 
+			slot_group_group_offsets.end(), size_t{ 0 }),
+			"Descriptors count does not match the sum of slot group offsets");
 		m_descriptor_group_offsets.resize(slots_group_count);
 		for (size_t i = 0; i < slots_group_count; ++i) {
 			size_t elements = slot_group_group_offsets[i];

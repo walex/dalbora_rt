@@ -221,7 +221,7 @@ RHI_RASTER_PIPELINE* vk_raster_pipeline_create(const RHI_RASTER_PIPELINE_DESC* c
 
     binding.binding = 0;
 
-    binding.stride = desc->vertex_stride;
+    binding.stride = static_cast<uint32_t>(desc->vertex_stride);
 
     binding.inputRate =
         VK_VERTEX_INPUT_RATE_VERTEX;

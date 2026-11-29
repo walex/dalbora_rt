@@ -25,9 +25,9 @@ public:
 		RhiRayTraceGeometryBuffer& geometry_buffer, const std::vector<float*>& instance_transforms);
 	RhiView new_view(const RhiDevice& device, const RhiMemoryDescriptorSlot* memory_descriptor_slot);
 private:
-	void create(const RhiDevice& device, const size_t length,
-		const size_t stride, const resource_format format = resource_format_none,
-		const resource_flags resource_flags = resource_flags_none) override {}
+	void create(const RhiDevice& UNUSED_PARAM(device), const size_t UNUSED_PARAM(length),
+		const size_t UNUSED_PARAM(stride), const resource_format UNUSED_PARAM(format),
+		const resource_flags UNUSED_PARAM(resource_flags)) override {}
 };
 
 class RhiRayTraceGeometryBuffer 

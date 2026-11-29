@@ -13,8 +13,8 @@ public:
 	RhiSwapChain create_swap_chain(const RhiWindow& window, const uint32_t buffer_count,
 		const resource_format surface_format, const bool enable_vertical_sync);
 	RhiGraphicsCommandQueue& get_command_queue() { return m_command_queue; }
-	virtual void set_rt_pipeline(RhiRayTracePipeline& pipeline) {}
-	virtual void set_bindig_table(RhiShaderBindingTable& sbt) {}
+	virtual void set_rt_pipeline(RhiRayTracePipeline& UNUSED_PARAM(pipeline)) {}
+	virtual void set_bindig_table(RhiShaderBindingTable& UNUSED_PARAM(sbt)) {}
 
 	RhiCommandBuffer& get_command_buffer() { return m_command_buffer; }
 protected:

@@ -4,7 +4,7 @@
 
 #include "Common.hpp"
 
-struct alignas(256) CameraBuffer
+struct ALIGN_AS_BEGIN(256) CameraBuffer
 {
 	float4 camera_pos;
 	float4 camera_forward;
@@ -15,7 +15,7 @@ struct alignas(256) CameraBuffer
 	float aspect;
 	float pad0;
 	float pad1;
-};
+}ALIGN_AS_END;
 
 class ResourceManager;
 class BaseCamera: public CameraBuffer {

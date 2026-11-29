@@ -66,7 +66,7 @@ size_t vk_bytes_per_pixel_from_format(VkFormat format)
 typedef VkSurfaceKHR(*create_surface_func_ptr)(const RHI_WINDOW* const window, const RHI_VOID_PTR* const param);
 
 #ifdef WINDOWS_PLATFORM
-VkSurfaceKHR create_surface_win32(const RHI_WINDOW* const window, const RHI_VOID_PTR* const param) {
+VkSurfaceKHR create_surface_win32(const RHI_WINDOW* const window, const RHI_VOID_PTR* const UNUSED_PARAM(param)) {
 
     VkInstance instance = static_cast<VkInstance>(rhi_get_app_instance());
 
@@ -98,12 +98,12 @@ VkSurfaceKHR create_surface_win32(const RHI_WINDOW* const window, const RHI_VOID
 
 	// FIXMe: use vkCreateWin32SurfaceKHR directly
     // for some reason Volker returns an incorrect pointer
-    static PFN_vkCreateWin32SurfaceKHR vkCreateWin32SurfaceKHR = reinterpret_cast<PFN_vkCreateWin32SurfaceKHR>(
+    static PFN_vkCreateWin32SurfaceKHR vkCreateWin32SurfaceKHRAlt = reinterpret_cast<PFN_vkCreateWin32SurfaceKHR>(
         vkGetInstanceProcAddr(instance, "vkCreateWin32SurfaceKHR")
         );
 
     VkSurfaceKHR surface = VK_NULL_HANDLE;
-    VkResult result = vkCreateWin32SurfaceKHR(instance, &createInfo, nullptr, &surface);
+    VkResult result = vkCreateWin32SurfaceKHRAlt(instance, &createInfo, nullptr, &surface);
 
     if (result != VK_SUCCESS) {
         return VK_NULL_HANDLE;
@@ -219,7 +219,7 @@ RHI_SWAP_CHAIN* vk_swap_chain_create(const RHI_SWAP_CHAIN_DESC* const desc) {
     create_info.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
     create_info.surface = surface;
 
-    create_info.minImageCount = desc->buffer_count;
+    create_info.minImageCount = static_cast<uint32_t>(desc->buffer_count) ;
     create_info.imageFormat = (desc->color_format != resource_format_none)
         ? vk_resource_format_type[desc->color_format]
         : VK_FORMAT_B8G8R8A8_SRGB;;
@@ -281,8 +281,6 @@ void vk_swap_chain_present(const RHI_SWAP_CHAIN* const swap_chain) {
 	VK_SWAP_CHAIN* swap_chain_impl = static_cast<VK_SWAP_CHAIN*>(const_cast<RHI_SWAP_CHAIN*>(swap_chain));
 	ASSERT_PTR(swap_chain_impl);
 
-    uint32_t sem_index = swap_chain->frames_count % swap_chain->buffers_count;
-
     VkPresentInfoKHR present_info{};
     present_info.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
     present_info.pNext = nullptr;
@@ -305,7 +303,7 @@ void vk_swap_chain_present(const RHI_SWAP_CHAIN* const swap_chain) {
 
 uint32_t vk_swap_chain_get_current_buffer_id(const RHI_SWAP_CHAIN* const swap_chain) {
 
-    uint32_t sem_index = swap_chain->frames_count % swap_chain->buffers_count;
+    uint32_t sem_index = static_cast<uint32_t>(swap_chain->frames_count % swap_chain->buffers_count);
 
 	VK_SWAP_CHAIN* swap_chain_impl = static_cast<VK_SWAP_CHAIN*>(const_cast<RHI_SWAP_CHAIN*>(swap_chain));
     ASSERT_PTR(swap_chain_impl);

@@ -30,12 +30,7 @@ static RhiMemoryDescriptors& get_buffers_memory_descriptors() {
 static RhiMemoryDescriptors& get_rtv_memory_descriptors() {
 	return *rtv_memory_table;
 }
-static RhiMemoryDescriptors& get_dsv_memory_descriptors() {
-	return *dsv_memory_table;
-}
-static RhiMemoryDescriptors& get_samplers_memory_descriptors() {
-	return *samplers_memory_table;
-}
+
 
 static void memory_descriptors_init(RHI_DEVICE* device) {
 
@@ -123,9 +118,7 @@ void test_rt_triangle_obj() {
 		RhiRayTracePipeline ray_trace_pipeline;
 		RHI_VIEWPORT vp;
 
-		window_callbacks.on_init = [&](RHI_WINDOW* hwindow) {
-
-
+		window_callbacks.on_init = [&](RHI_WINDOW* UNUSED_PARAM(hwindow)) {
 
 			command_queue.create(device);
 			command_buffer.create(device, command_queue);
@@ -135,8 +128,8 @@ void test_rt_triangle_obj() {
 
 			vp.x = 0;
 			vp.y = 0;
-			vp.width = swap_chain.get_width();
-			vp.height = swap_chain.get_height();
+			vp.width = static_cast<float>(swap_chain.get_width());
+			vp.height = static_cast<float>(swap_chain.get_height());
 			vp.min_z = 0.0f;
 			vp.max_z = 1.0f;
 

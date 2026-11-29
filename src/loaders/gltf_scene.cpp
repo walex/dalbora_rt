@@ -298,7 +298,7 @@ void process_node(const RhiDevice& device, RhiCommandBuffer& command_buffer,
 	parent_node.add_child(std::move(scene_node));
 }
 
-void load_geometries(const RhiDevice& device, RhiCommandBuffer& command_buffer,
+void load_geometries(RhiCommandBuffer& command_buffer,
 	const tinygltf::Model& gltf_model, SCENE_LOAD_CALLBACKS& scene_callbacks) {
 
 	for (size_t i = 0; i < gltf_model.meshes.size(); i++) {
@@ -335,7 +335,7 @@ void load_geometries(const RhiDevice& device, RhiCommandBuffer& command_buffer,
 	}
 }
 
-void load_materials(const RhiDevice& device, RhiCommandBuffer& command_buffer,
+void load_materials(RhiCommandBuffer& command_buffer,
 	const tinygltf::Model& gltf_model, SCENE_LOAD_CALLBACKS& scene_callbacks) {
 	
 	for (size_t i = 0; i < gltf_model.materials.size(); i++) {
@@ -380,10 +380,10 @@ void load_gltf_scene(const RhiDevice& device, RhiCommandBuffer& command_buffer,
 	model_3d_from_file(file_path, gltf_model);
 
 	// load geometries
-	load_geometries(device, command_buffer, gltf_model, scene_callbacks);
+	load_geometries(command_buffer, gltf_model, scene_callbacks);
 	
 	// load materials
-	load_materials(device, command_buffer, gltf_model, scene_callbacks);
+	load_materials(command_buffer, gltf_model, scene_callbacks);
 
 	const tinygltf::Scene& gltf_scene =
 		gltf_model.scenes[scene_index];

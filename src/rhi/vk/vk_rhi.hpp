@@ -3,7 +3,6 @@
 
 #include "rhi.hpp"
 
-#define VK_KHR_swapchain
 #ifdef WINDOWS_PLATFORM
 	//#define VOLK_IMPLEMENTATION
 	#define VK_USE_PLATFORM_WIN32_KHR

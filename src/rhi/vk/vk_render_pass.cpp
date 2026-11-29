@@ -83,8 +83,7 @@ void vk_render_pass_execute_raster_mode(const RHI_RENDER_PASS* const render_pass
 	if (command_buffer_impl->buffer_memory_descriptor) {
 
 		VK_MEMORY_DESCRIPTOR* buffer_memory_descriptor = static_cast<VK_MEMORY_DESCRIPTOR*>(command_buffer_impl->buffer_memory_descriptor.get());
-		VkDescriptorBufferBindingInfoEXT& bindingInfo = command_buffer_impl->heaps[heap_count];
-
+		
 		// 1. Configurar la información de enlace para el Heap de Recursos
 		VkBindHeapInfoEXT resourceBindInfo{};
 		resourceBindInfo.sType = VK_STRUCTURE_TYPE_BIND_HEAP_INFO_EXT;

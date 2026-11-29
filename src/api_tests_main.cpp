@@ -55,9 +55,9 @@ void test_objects(rhi_device_type device_type) {
 int main(int UNUSED_PARAM(argc), char *UNUSED_PARAM(argv[]))
 {
 
-	//test_api(rhi_device_type_vulkan);
+	test_api(rhi_device_type_vulkan);
 	//test_objects(rhi_device_type_vulkan);
-	//test_api(rhi_device_type_dx12);
-	test_objects(rhi_device_type_dx12);
+	test_api(rhi_device_type_dx12);
+	//test_objects(rhi_device_type_dx12);
 	return 0;
 }

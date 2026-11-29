@@ -40,7 +40,7 @@ static void check_device_features_dx12(ID3D12Device* i_device, const __int64 fea
 			D3D12_FEATURE_ARCHITECTURE,
 			&archCaps,
 			sizeof(archCaps)));
-		result &= ~(archCaps.UMA);
+		result &= static_cast<bool>(~(archCaps.UMA));
 	}
 
 	if (result == false) {

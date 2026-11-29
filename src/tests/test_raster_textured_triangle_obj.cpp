@@ -121,11 +121,7 @@ void test_raster_textured_triangle_obj() {
 		RhiView texture_view;
 		RhiSharedBuffer texture_buffer;
 
-		window_callbacks.on_init = [&](RHI_WINDOW* hwindow) {
-
-			
-
-			
+		window_callbacks.on_init = [&](RHI_WINDOW* const UNUSED_PARAM(hwindow)) {			
 
 			command_queue.create(device);
 			command_buffer.create(device, command_queue);
@@ -135,8 +131,8 @@ void test_raster_textured_triangle_obj() {
 
 			vp.x = 0;
 			vp.y = 0;
-			vp.width = swap_chain.get_width();
-			vp.height = swap_chain.get_height();
+			vp.width = static_cast<float>(swap_chain.get_width());
+			vp.height = static_cast<float>(swap_chain.get_height());
 			vp.min_z = 0.0f;
 			vp.max_z = 1.0f;
 

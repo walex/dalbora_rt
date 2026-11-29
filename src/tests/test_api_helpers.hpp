@@ -18,16 +18,18 @@ struct VertexUV
 	float u, v;
 };
 
-struct alignas(256) CameraCB
+struct ALIGN_AS_BEGIN(256) CameraCB
 {
 	float4x4 view;
 	float4x4 projection;
-};
-struct alignas(256) ObjectCB
+}ALIGN_AS_END;
+
+struct ALIGN_AS_BEGIN(256) ObjectCB
 {
 	float4x4 world = float4x4::Identity();
-};
-struct alignas(256) CameraCBRT
+}ALIGN_AS_END;
+
+struct ALIGN_AS_BEGIN(256) CameraCBRT
 {
 	float4 camera_pos;
 	float4 camera_forward;
@@ -38,7 +40,7 @@ struct alignas(256) CameraCBRT
 	float aspect;    
 	float pad0;      
 	float pad1;      
-};
+} ALIGN_AS_END;
 
 inline void get_transforms(const float aspect, float4x4& world, float4x4& view, float4x4& projection)
 {

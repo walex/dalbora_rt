@@ -54,8 +54,6 @@ enum shader_view_type
 	shader_view_type_count
 };
 
-constexpr size_t resources_count = static_cast<size_t>(shader_view_type_count);
-
 enum buffer_type
 {
 

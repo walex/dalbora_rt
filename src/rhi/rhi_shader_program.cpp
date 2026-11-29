@@ -7,7 +7,7 @@ RhiShaderProgramHLSL::RhiShaderProgramHLSL(RHI_COMPILED_SHADER_BUFFER* handle)
 
 void RhiShaderProgramHLSL::create(const std::string& file_path,
 	const std::string& entry_point, const std::string& library_name,
-	byte_code_format format) {
+	const byte_code_format format) {
 
 	if (std::filesystem::exists(file_path) == false) {
 		throw std::runtime_error("Shader file not found at path: " + file_path);

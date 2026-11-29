@@ -4,12 +4,12 @@
 
 #include "Common.hpp"
 
-struct alignas(16) _SamplerConfig
+struct ALIGN_AS_BEGIN(16) _SamplerConfig
 {
     uint depth;
     float2 jitter;
     float padding; // 16 bytes alignment
-};
+} ALIGN_AS_END;
 
 class Sampler
 {

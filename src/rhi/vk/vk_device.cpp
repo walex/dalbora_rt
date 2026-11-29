@@ -146,9 +146,9 @@ static bool device_check_device_features_vk(const VkPhysicalDevice physical_devi
 static void device_get_command_queue_family_indices_vk(const VkPhysicalDevice physical_device, uint32_t& graphics_family_index,
     uint32_t& compute_family_index, uint32_t& copy_family_index) {
 
-	graphics_family_index = -1;
-	compute_family_index = -1;
-	copy_family_index = -1;
+	graphics_family_index = UINT32_MAX;
+	compute_family_index = UINT32_MAX;
+	copy_family_index = UINT32_MAX;
 
     uint32_t queueFamilyCount = 0;
     vkGetPhysicalDeviceQueueFamilyProperties(physical_device, &queueFamilyCount, nullptr);
@@ -196,9 +196,9 @@ static VkDevice device_create_logical_device_vk(const VkInstance instance, const
 
     VkPhysicalDevice physical_device = VK_NULL_HANDLE;
     std::vector<const char*> device_extensions;
-    uint32_t graphics_queue_family_index = -1;
-    uint32_t compute_queue_family_index = -1;
-    uint32_t copy_family_index = -1;
+    uint32_t graphics_queue_family_index = UINT32_MAX;
+    uint32_t compute_queue_family_index = UINT32_MAX;
+    uint32_t copy_family_index = UINT32_MAX;
     for (const auto& pdev : devices) {
 
         device_extensions.clear();
@@ -341,12 +341,12 @@ RHI_DEVICE* vk_device_create(const RHI_DEVICE_DESC* const desc) {
     ASSERT_PTR(desc->app_instance);
     
 	VkPhysicalDevice physical_device = VK_NULL_HANDLE;
-	uint32_t graphics_queue_family_index = -1;
-	uint32_t compute_queue_family_index = -1;
-    uint32_t copy_queue_family_index = -1;
+	uint32_t graphics_queue_family_index = UINT32_MAX;
+	uint32_t compute_queue_family_index = UINT32_MAX;
+    uint32_t copy_queue_family_index = UINT32_MAX;
 
-    VkDevice device = device_create_logical_device_vk(static_cast<VkInstance>(desc->app_instance), desc->graphics_queue_count,
-        desc->compute_queue_count, desc->copy_queue_count, desc->features, 
+    VkDevice device = device_create_logical_device_vk(static_cast<VkInstance>(desc->app_instance), static_cast<uint32_t>(desc->graphics_queue_count),
+        static_cast<uint32_t>(desc->compute_queue_count), static_cast<uint32_t>(desc->copy_queue_count), desc->features, 
         &physical_device, &graphics_queue_family_index,
         &compute_queue_family_index, &copy_queue_family_index);
     ASSERT_PTR(device);
