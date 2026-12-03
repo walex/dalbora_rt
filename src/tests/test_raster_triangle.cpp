@@ -57,7 +57,7 @@ static void memory_descriptors_end() {
 	dsv_memory_table.reset();
 }
 
-void group_buffer_barrier_add(RHI_BARRIER_GROUP* group,
+static void group_buffer_barrier_add(RHI_BARRIER_GROUP* group,
 	RHI_BUFFER* buffer,
 	barrier_sync_stage sync_before, barrier_access access_before,
 	barrier_sync_stage sync_after, barrier_access access_after, 
@@ -74,7 +74,7 @@ void group_buffer_barrier_add(RHI_BARRIER_GROUP* group,
 	rhi_barrier_group_add(group, &barrier_desc);
 }
 
-void group_texture_barrier_add(RHI_BARRIER_GROUP* group,
+static void group_texture_barrier_add(RHI_BARRIER_GROUP* group,
 	RHI_BUFFER* buffer,
 	barrier_sync_stage sync_before, barrier_access access_before,
 	barrier_sync_stage sync_after, barrier_access access_after,
@@ -382,8 +382,7 @@ void test_raster_triangle() {
 			pipeline.reset(rhi_raster_pipeline_create(&pipe_desc));
 
 
-			// barrier config for copy commands
-			
+			// barrier config
 			copy_buffer_barrier_sync_before.reset(rhi_barrier_group_create(barrier_type_buffer, 2));
 			copy_buffer_barrier_sync_after.reset(rhi_barrier_group_create(barrier_type_buffer, 2));
 			buffer_barrier_sync_before.reset(rhi_barrier_group_create(barrier_type_buffer, 2));
@@ -429,7 +428,6 @@ void test_raster_triangle() {
 				barrier_texture_layout_render_target, barrier_texture_layout_present,
 				0);
 
-
 			group_buffer_barrier_add(buffer_barrier_sync_before.get(),
 				vertex_buffer.get(),
 				barrier_sync_stage_none, barrier_access_none,
@@ -462,7 +460,6 @@ void test_raster_triangle() {
 						rhi_command_buffer_record(copy_command_buffer.get(),
 							[&](RHI_VOID_PTR UNUSED_PARAM(native_command_buffer_impl)) {
 								
-
 								// cpu bridge buffer uploading
 								{
 									RHI_BUFFER_DESC shared_buffer_desc;
@@ -489,10 +486,8 @@ void test_raster_triangle() {
 								}								
 
 								rhi_barrier_group_emit(copy_command_buffer.get(), copy_buffer_barrier_sync_before.get());
-
-								rhi_buffers_gpu_upload(copy_command_buffer.get(), shared_index_buffer.get(), index_buffer.get());
 								rhi_buffers_gpu_upload(copy_command_buffer.get(), shared_vertex_buffer.get(), vertex_buffer.get());
-
+								rhi_buffers_gpu_upload(copy_command_buffer.get(), shared_index_buffer.get(), index_buffer.get());
 								rhi_barrier_group_emit(copy_command_buffer.get(), copy_buffer_barrier_sync_after.get());
 							});
 
@@ -519,9 +514,8 @@ void test_raster_triangle() {
 					rhi_command_buffer_record(command_buffer.get(),
 						[&](RHI_VOID_PTR UNUSED_PARAM(native_command_buffer_impl)) {
 
-							rhi_barrier_update_resource(texture_barrier_sync_before.get(), 0, render_pass->render_target_view->buffer);
-							rhi_barrier_update_resource(texture_barrier_sync_after.get(), 0, render_pass->render_target_view->buffer);
-
+							rhi_barrier_update_buffer(texture_barrier_sync_before.get(), 0, render_pass->render_target_view->buffer);
+							rhi_barrier_update_buffer(texture_barrier_sync_after.get(), 0, render_pass->render_target_view->buffer);
 							rhi_barrier_group_emit(command_buffer.get(), texture_barrier_sync_before.get());
 
 							// begin pass
@@ -536,15 +530,8 @@ void test_raster_triangle() {
 								memcpy(camera_constant_buffer_ptr, &camera, sizeof(CameraCB));
 								memcpy(object_constant_buffer_ptr, &triangle_transforms, sizeof(ObjectCB));
 								
-								
-
 								rhi_barrier_group_emit(command_buffer.get(), buffer_barrier_sync_before.get());
-
 								rhi_command_buffer_draw_triangle_list(command_buffer.get(), vertex_buffer.get(), index_buffer.get());
-
-
-								
-
 								rhi_barrier_group_emit(command_buffer.get(), buffer_barrier_sync_after.get());
 
 							});

@@ -185,7 +185,7 @@ void dx12_barrier_group_add(const RHI_BARRIER_GROUP* group, const RHI_BARRIER_DE
 	
 }
 
-void dx12_barrier_update_resource(const RHI_BARRIER_GROUP* group, const size_t group_position,
+void dx12_barrier_update_buffer(const RHI_BARRIER_GROUP* group, const size_t group_position,
     const RHI_BUFFER* const buffer) {
 
     ASSERT_PTR(group);

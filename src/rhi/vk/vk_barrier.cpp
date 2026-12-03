@@ -201,7 +201,7 @@ void vk_barrier_group_add(const RHI_BARRIER_GROUP* group, const RHI_BARRIER_DESC
     }
 }
 
-void vk_barrier_update_resource(const RHI_BARRIER_GROUP* group, const size_t group_position,
+void vk_barrier_update_buffer(const RHI_BARRIER_GROUP* group, const size_t group_position,
     const RHI_BUFFER* const buffer) {
 
     ASSERT_PTR(group);

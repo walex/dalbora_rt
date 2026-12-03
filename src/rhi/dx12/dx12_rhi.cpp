@@ -99,7 +99,7 @@ void dx12_rhi_init()
 	// barriers
 	rhi_barrier_group_create = &dx12_barrier_group_create;
 	rhi_barrier_group_add = &dx12_barrier_group_add;
-	rhi_barrier_update_resource = &dx12_barrier_update_resource;
+	rhi_barrier_update_buffer = &dx12_barrier_update_buffer;
 	rhi_barrier_group_emit = &dx12_barrier_emit;
 }
 

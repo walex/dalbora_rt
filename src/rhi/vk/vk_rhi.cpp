@@ -133,7 +133,7 @@ void vk_rhi_init() {
     // barriers
     rhi_barrier_group_create = &vk_barrier_group_create;
     rhi_barrier_group_add = &vk_barrier_group_add;
-    rhi_barrier_update_resource = &vk_barrier_update_resource;
+    rhi_barrier_update_buffer = &vk_barrier_update_buffer;
     rhi_barrier_group_emit = &vk_barrier_emit;
     
 }

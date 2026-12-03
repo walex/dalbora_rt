@@ -107,7 +107,7 @@ inline RHI_MEMORY_DESCRIPTOR_SLOT* (*rhi_memory_resource_get_descriptor)(const R
 // barriers
 inline RHI_BARRIER_GROUP* (*rhi_barrier_group_create)(barrier_type type, const size_t max_elements);
 inline void (*rhi_barrier_group_add)(const RHI_BARRIER_GROUP* group, const RHI_BARRIER_DESC* const desc);
-inline void (*rhi_barrier_update_resource)(const RHI_BARRIER_GROUP* group, const size_t group_position,
+inline void (*rhi_barrier_update_buffer)(const RHI_BARRIER_GROUP* group, const size_t group_position,
 	const RHI_BUFFER* const buffer);
 inline void (*rhi_barrier_group_emit)(RHI_COMMAND_BUFFER* const command_buffer, const RHI_BARRIER_GROUP* const barrier_group);
 
