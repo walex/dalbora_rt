@@ -24,10 +24,7 @@ RHI_RT_BVH* dx12_rt_bvh_create(const RHI_RT_BVH_DESC* const desc)
 	ASSERT_PTR(i_command_buffer);
 
 	std::vector<D3D12_RAYTRACING_GEOMETRY_DESC> geoemtries_desc(desc->count);
-	std::vector<DX_RESOURCE*> resources;
-	std::vector<D3D12_RESOURCE_STATES> resources_states;
-	resources_states.reserve(desc->count * 2);
-	resources.reserve(desc->count*2);
+	
 	for (size_t i = 0; i < geoemtries_desc.size(); i++) {
 
 		D3D12_RAYTRACING_GEOMETRY_DESC& geom_desc = geoemtries_desc.at(i);
@@ -49,8 +46,9 @@ RHI_RT_BVH* dx12_rt_bvh_create(const RHI_RT_BVH_DESC* const desc)
 		geom_desc.Triangles.VertexCount = static_cast<UINT>(vb_impl->length / vb_impl->stride);
 		geom_desc.Triangles.VertexFormat = dx12_resource_format_type[vb_impl->format];
 
-		resources.push_back(vb_impl);
-		resources_states.push_back(D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
+		//resources.push_back(vb_impl);
+		//resources_states.push_back(D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
+
 		if (ib_impl)
 		{
 			ID3D12Resource* i_ib = *ib_impl;
@@ -59,8 +57,8 @@ RHI_RT_BVH* dx12_rt_bvh_create(const RHI_RT_BVH_DESC* const desc)
 				i_ib->GetGPUVirtualAddress();
 			geom_desc.Triangles.IndexCount = static_cast<UINT>(ib_impl->length / ib_impl->stride);
 			geom_desc.Triangles.IndexFormat = dx12_resource_format_type[ib_impl->format];
-			resources.push_back(ib_impl);
-			resources_states.push_back(D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
+			//  resources.push_back(ib_impl);
+			// resources_states.push_back(D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
 		}
 	}
 
@@ -101,20 +99,7 @@ RHI_RT_BVH* dx12_rt_bvh_create(const RHI_RT_BVH_DESC* const desc)
 	build_desc.Inputs = inputs;
 	build_desc.DestAccelerationStructureData = i_blas_buffer->GetGPUVirtualAddress();
 	build_desc.ScratchAccelerationStructureData = i_scratch_buffer->GetGPUVirtualAddress();
-	
-	dx12_command_buffer_resource_barrier_transition_and_restore(*static_cast<DX_COMMAND_BUFFER*>(desc->command_buffer),
-		resources,
-		resources_states,
-		[&]() {
-			i_command_buffer->BuildRaytracingAccelerationStructure(&build_desc, 0, nullptr);
-	});
 
-	// UAV barrier BLAS
-	D3D12_RESOURCE_BARRIER blas_barrier = {};
-	blas_barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
-	blas_barrier.UAV.pResource = i_blas_buffer;
-
-	i_command_buffer->ResourceBarrier(1, &blas_barrier);
 	DX_RT_BVH* result = new DX_RT_BVH();
 	ASSERT_PTR(result);
 	
@@ -122,6 +107,24 @@ RHI_RT_BVH* dx12_rt_bvh_create(const RHI_RT_BVH_DESC* const desc)
 	i_scratch_buffer->AddRef();
 	result->set_handle(i_blas_buffer);
 	result->scratch_handle.set_handle(i_scratch_buffer);
+
+
+	///---------------------------------------------------------------
+
+	//dx12_command_buffer_resource_barrier_transition_and_restore(*static_cast<DX_COMMAND_BUFFER*>(desc->command_buffer),
+	//	resources,
+	//	resources_states,
+	//	[&]() {
+	//		i_command_buffer->BuildRaytracingAccelerationStructure(&build_desc, 0, nullptr);
+	//	});
+
+	// UAV barrier BLAS
+	//D3D12_RESOURCE_BARRIER blas_barrier = {};
+	//blas_barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
+	//blas_barrier.UAV.pResource = i_blas_buffer;
+
+	//i_command_buffer->ResourceBarrier(1, &blas_barrier);
+
 	return result;
 }
 
@@ -211,11 +214,11 @@ RHI_BUFFER* dx12_rt_bvh_build_geometry_instances(const RHI_RT_BVH_GEOMETRY_DESC*
 
 	i_command_buffer->BuildRaytracingAccelerationStructure(&tlasBuild, 0, nullptr);
 
-	// UAV barrier TLAS
-	D3D12_RESOURCE_BARRIER tlas_barrier = {};
-	tlas_barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
-	tlas_barrier.UAV.pResource = i_tlas_buffer;
-	i_command_buffer->ResourceBarrier(1, &tlas_barrier);
+	//// UAV barrier TLAS
+	//D3D12_RESOURCE_BARRIER tlas_barrier = {};
+	//tlas_barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
+	//tlas_barrier.UAV.pResource = i_tlas_buffer;
+	//i_command_buffer->ResourceBarrier(1, &tlas_barrier);
 
 	DX_BVH_BUFFER* result = new DX_BVH_BUFFER();
 	ASSERT_PTR(result);
@@ -302,10 +305,10 @@ void dx12_rt_bvh_update_geometry_instances(const RHI_RT_BVH_GEOMETRY_DESC* const
 		0,
 		nullptr);
 
-	// UAV barrier TLAS
-	D3D12_RESOURCE_BARRIER tlas_barrier = {};
-	tlas_barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
-	tlas_barrier.UAV.pResource = i_tlas_buffer;
-	i_command_buffer->ResourceBarrier(1, &tlas_barrier);
+	//// UAV barrier TLAS
+	//D3D12_RESOURCE_BARRIER tlas_barrier = {};
+	//tlas_barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
+	//tlas_barrier.UAV.pResource = i_tlas_buffer;
+	//i_command_buffer->ResourceBarrier(1, &tlas_barrier);
 
 }

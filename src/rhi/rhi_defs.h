@@ -194,6 +194,66 @@ enum byte_code_format {
 	byte_code_format_output_spirv = 0x8
 };
 
+enum barrier_sync_stage {
+	barrier_sync_stage_none = 0,
+	barrier_sync_stage_top_of_pipe = 1 << 0,
+	barrier_sync_stage_draw_indirect = 1 << 1,
+	barrier_sync_stage_vertex_input = 1 << 2,
+	barrier_sync_stage_vertex_shader = 1 << 3,
+	barrier_sync_stage_pixel_shader = 1 << 4,
+	barrier_sync_stage_compute_shader = 1 << 5,
+	barrier_sync_stage_ray_tracing = 1 << 6,
+	barrier_sync_stage_render_target = 1 << 7,
+	barrier_sync_stage_depth_stencil = 1 << 8,
+	barrier_sync_stage_copy = 1 << 9,
+	barrier_sync_stage_resolve = 1 << 10,
+	barrier_sync_stage_bottom_of_pipe = 1 << 11,
+	barrier_sync_stage_all_graphics = 1 << 12,
+	barrier_sync_stage_all_commands = 1 << 13,
+};
+
+enum barrier_access {
+	barrier_access_generic = 0,
+	barrier_access_common_read = 1 << 0,
+	barrier_access_indirect_argument_read = 1 << 1,
+	barrier_access_index_buffer_read = 1 << 2,
+	barrier_access_vertex_buffer_read = 1 << 3,
+	barrier_access_shader_resource_read = 1 << 4,
+	barrier_access_unordered_access_read = 1 << 5,
+	barrier_access_unordered_access_write = 1 << 6,
+	barrier_access_render_target_read = 1 << 7,
+	barrier_access_render_target_write = 1 << 8,
+	barrier_access_depth_stencil_read = 1 << 9,
+	barrier_access_depth_stencil_write = 1 << 10,
+	barrier_access_copy_source = 1 << 11,
+	barrier_access_copy_dest = 1 << 12,
+	barrier_access_resolve_source = 1 << 13,
+	barrier_access_resolve_dest = 1 << 14,
+	barrier_access_none = 1 << 15,
+};
+
+enum barrier_texture_layout {
+	barrier_texture_layout_undefined,
+	barrier_texture_layout_common,
+	barrier_texture_layout_present,
+	barrier_texture_layout_render_target,
+	barrier_texture_layout_depth_stencil_read,
+	barrier_texture_layout_depth_stencil_write,
+	barrier_texture_layout_shader_resource,
+	barrier_texture_layout_unordered_access,
+	barrier_texture_layout_copy_source,
+	barrier_texture_layout_copy_dest,
+	barrier_texture_layout_resolve_source,
+	barrier_texture_layout_resolve_dest,
+};
+
+enum barrier_type {
+	barrier_type_global,
+	barrier_type_buffer,
+	barrier_type_texture,
+	barrier_type_count
+};
+
 constexpr __int64 device_features_none = 0x0;
 constexpr __int64 device_features_raytracing = 0x1;
 constexpr __int64 device_features_variable_rate_shading = 0x2;

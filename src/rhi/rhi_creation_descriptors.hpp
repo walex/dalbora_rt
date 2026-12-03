@@ -227,4 +227,18 @@ struct RHI_VIEW_DESC  {
 	RHI_BUFFER* buffer = nullptr;
 	const RHI_MEMORY_DESCRIPTOR_SLOT* memory_descriptor = nullptr;
 };
+
+struct RHI_BARRIER_DESC {
+	barrier_type type;
+	RHI_BUFFER* buffer = nullptr;
+	barrier_sync_stage sync_before = barrier_sync_stage_none;
+	barrier_sync_stage sync_after = barrier_sync_stage_none;
+	barrier_access access_before = barrier_access_generic;
+	barrier_access access_after = barrier_access_generic;
+	barrier_texture_layout layout_before = barrier_texture_layout_undefined;
+	barrier_texture_layout layout_after = barrier_texture_layout_undefined;
+	RHI_SUBRESOURCE_RANGE subresources = {};
+	size_t group_position = 0;
+};
+
 #endif

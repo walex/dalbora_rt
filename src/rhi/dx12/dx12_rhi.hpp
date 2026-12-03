@@ -162,6 +162,11 @@ struct DX_SBT_TABLE
 	virtual ~DX_SBT_TABLE() = default;
 };
 
+struct DX_BARRIER_GROUP :
+	public RHI_BARRIER_GROUP,
+	public D3D12_BARRIER_GROUP {
+};
+
 typedef DX_HANDLE<IDXGIFactory5> DX_FACTORY;
 
 constexpr DXGI_FORMAT dx12_resource_format_type[resource_format_count] = {
@@ -236,5 +241,13 @@ constexpr D3D12_RESOURCE_DIMENSION dx12_buffer_type[buffer_type_count] = {
 	D3D12_RESOURCE_DIMENSION_TEXTURE3D, // buffer_type_image_3d
 	D3D12_RESOURCE_DIMENSION_TEXTURE2D,	// buffer_type_depth_stencil
 };
+
+constexpr D3D12_BARRIER_TYPE dx12_barrier_type[barrier_type_count] = {
+	D3D12_BARRIER_TYPE_GLOBAL, // barrier_type_global
+	D3D12_BARRIER_TYPE_BUFFER, // barrier_type_buffer
+	D3D12_BARRIER_TYPE_TEXTURE // barrier_type_texture
+};
+
+
 
 #endif

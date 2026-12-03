@@ -13,6 +13,7 @@
 #include  "vk_sampler.hpp"
 #include "vk_rt_pipeline.hpp"
 #include "vk_rt_bvh.hpp"
+#include "vk_barrier.hpp"
 
 VkInstance create_vk_instance() {
 
@@ -128,7 +129,9 @@ void vk_rhi_init() {
     rhi_rt_bvh_update_geometry_instances = &vk_rt_bvh_update_geometry_instances;
     rhi_rt_pipeline_create_sbt = &vk_rt_pipeline_create_sbt;
     rhi_rt_pipeline_create = &vk_rt_pipeline_create;
-    
+ 
+    // barriers
+    //rhi_create_barrier = &vk_create_barrier;
 }
 
 void vk_rhi_end() {

@@ -338,13 +338,20 @@ void test_raster_triangle() {
 			pipe_desc.sampler_memory_descriptor.reset(command_buffer->sampler_memory_descriptor.get());
 			pipeline.reset(rhi_raster_pipeline_create(&pipe_desc));
 
+			std::unique_ptr<RHI_BARRIER_GROUP> sync_before, sync_after;
+			sync_before.reset(rhi_barrier_group_create(barrier_type_buffer, 2));
+			sync_after.reset(rhi_barrier_group_create(barrier_type_buffer, 2));
+
 			// upload buffers
 			rhi_command_queue_execute(copy_command_queue.get(), true,
 				[&](RHI_VOID_PTR UNUSED_PARAM(native_command_queue_impl),
 					std::vector<RHI_COMMAND_BUFFER*>* command_buffer_list) {
 
+						
+
 						rhi_command_buffer_record(copy_command_buffer.get(),
 							[&](RHI_VOID_PTR UNUSED_PARAM(native_command_buffer_impl)) {
+								
 
 								// cpu bridge buffer uploading
 								{
@@ -356,7 +363,6 @@ void test_raster_triangle() {
 									shared_buffer_desc.mips = 1;
 									shared_vertex_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));
 									rhi_buffers_map_write(shared_vertex_buffer.get(), vertices_ptr, 0, shared_buffer_desc.length);
-									rhi_buffers_gpu_upload(copy_command_buffer.get(), shared_vertex_buffer.get(), vertex_buffer.get());
 								}
 
 								// cpu bridge buffer uploading
@@ -369,9 +375,41 @@ void test_raster_triangle() {
 									shared_buffer_desc.mips = 1;
 									shared_index_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));
 									rhi_buffers_map_write(shared_index_buffer.get(), &indices[0], 0, shared_buffer_desc.length);
-									rhi_buffers_gpu_upload(copy_command_buffer.get(), shared_index_buffer.get(), index_buffer.get());
+									
 								}
 
+								RHI_BARRIER_DESC desc;
+								desc.type = barrier_type_buffer;
+								desc.sync_before = barrier_sync_stage_none;
+								desc.sync_after = barrier_sync_stage_copy;
+								desc.access_before = barrier_access_none;
+								desc.access_after = barrier_access_copy_dest;
+								desc.buffer = vertex_buffer.get();
+								desc.group_position = 0;
+								rhi_barrier_group_add(sync_before.get(), &desc);
+
+								desc.buffer = index_buffer.get();
+								desc.group_position = 1;
+								rhi_barrier_group_add(sync_before.get(), &desc);
+
+								desc.sync_before = barrier_sync_stage_copy;
+								desc.sync_after = barrier_sync_stage_none;
+								desc.access_before = barrier_access_copy_dest;
+								desc.access_after = barrier_access_none;
+								desc.buffer = vertex_buffer.get();
+								desc.group_position = 0;
+								rhi_barrier_group_add(sync_after.get(), &desc);
+
+								desc.buffer = index_buffer.get();
+								desc.group_position = 1;
+								rhi_barrier_group_add(sync_after.get(), &desc);
+
+								rhi_barrier_group_emit(copy_command_buffer.get(), sync_before.get());
+
+								rhi_buffers_gpu_upload(copy_command_buffer.get(), shared_index_buffer.get(), index_buffer.get());
+								rhi_buffers_gpu_upload(copy_command_buffer.get(), shared_vertex_buffer.get(), vertex_buffer.get());
+
+								rhi_barrier_group_emit(copy_command_buffer.get(), sync_after.get());
 							});
 
 						command_buffer_list->push_back(copy_command_buffer.get());

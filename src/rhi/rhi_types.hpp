@@ -117,13 +117,17 @@ struct RHI_BUFFER {
 };
 
 #define MAX_TEXTURE_MIP_LEVELS 16
-struct RHI_TEXTURE_2D {
-	virtual ~RHI_TEXTURE_2D() = default;
-	size_t width = 0;
-	size_t height = 0;
+struct RHI_TEXTURE {
+	virtual ~RHI_TEXTURE() = default;
 	size_t hw_length = 0;
 	resource_format hw_format = resource_format_none;
 	std::vector<RHI_TEXTURE_MIPS> mip_maps;
+};
+
+struct RHI_TEXTURE_2D: public RHI_TEXTURE {
+	virtual ~RHI_TEXTURE_2D() = default;
+	size_t width = 0;
+	size_t height = 0;
 };
 
 struct RHI_VIEW {
@@ -134,7 +138,6 @@ struct RHI_VIEW {
 	size_t mip_map_count = 0;
 	const RHI_MEMORY_DESCRIPTOR_SLOT* memory_descriptor = nullptr;
 };
-
 
 struct RHI_COMPILED_SHADER_BUFFER {
 	virtual ~RHI_COMPILED_SHADER_BUFFER() {
@@ -240,6 +243,21 @@ struct RHI_COMMAND_ALLOCATOR_POOL {
 			});
 	}
 	stdext::Queue<RHI_COMMAND_ALLOCATOR*> allocators;
+};
+
+struct RHI_SUBRESOURCE_RANGE {
+	uint32_t base_mip_level = 0;
+	uint32_t level_count = 1; // ~0u para todos
+	uint32_t base_array_layer = 0;
+	uint32_t layer_count = 1; // ~0u para todos
+	uint32_t first_plane = 0;
+	uint32_t plane_count = 1;
+};
+
+struct RHI_BARRIER_GROUP {
+	virtual ~RHI_BARRIER_GROUP() = default;
+	barrier_type type = barrier_type_global;
+	size_t count = 0;
 };
 
 #endif

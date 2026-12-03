@@ -104,4 +104,9 @@ inline void (*rhi_rt_bvh_update_geometry_instances)(const RHI_RT_BVH_GEOMETRY_DE
 inline RHI_MEMORY_DESCRIPTOR* (*rhi_memory_resource_create)(const RHI_MEMORY_RESOURCE_DESC* const desc);
 inline RHI_MEMORY_DESCRIPTOR_SLOT* (*rhi_memory_resource_get_descriptor)(const RHI_MEMORY_DESCRIPTOR* const heap, const size_t index);
 
+// barriers
+inline RHI_BARRIER_GROUP* (*rhi_barrier_group_create)(barrier_type type, const size_t max_elements);
+inline void (*rhi_barrier_group_add)(const RHI_BARRIER_GROUP* group, const RHI_BARRIER_DESC* const desc);
+inline void (*rhi_barrier_group_emit)(RHI_COMMAND_BUFFER* const command_buffer, const RHI_BARRIER_GROUP* const barrier_group);
+
 #endif // __rhi_c_h__

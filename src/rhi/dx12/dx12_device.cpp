@@ -34,6 +34,13 @@ static void check_device_features_dx12(ID3D12Device* i_device, const __int64 fea
 		feats ^= device_features_mappeable_gpu_memory;
 	}
 
+	D3D12_FEATURE_DATA_D3D12_OPTIONS12 options12 = {};
+	if (SUCCEEDED(i_device->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS12, &options12, sizeof(options12)))) {
+		if (options12.EnhancedBarriersSupported == FALSE) {
+			throw std::exception("Enhaced barrier model not supported!\n\n");
+		}
+	}
+
 	if (feats & device_features_dedicated_gpu) {
 		D3D12_FEATURE_DATA_ARCHITECTURE archCaps = {};
 		ASSERT_HRESULT_SUCCESS(i_device->CheckFeatureSupport(

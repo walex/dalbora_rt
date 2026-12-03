@@ -12,13 +12,4 @@ void dx12_command_buffer_ray_trace(RHI_COMMAND_BUFFER* const command_buffer, RHI
 void dx12_command_buffer_copy_texture(RHI_COMMAND_BUFFER* const command_buffer, RHI_TEXTURE_2D* const dest_texture, 
 	const RHI_TEXTURE_2D* const src_texture);
 
-void dx12_command_buffer_resource_barrier_transition(ID3D12GraphicsCommandList* const i_command_buffer,
-	const std::vector<DX_RESOURCE*>& resources_impl,
-	const std::vector<D3D12_RESOURCE_STATES>& states,
-	std::function<void()> cb);
-void dx12_command_buffer_resource_barrier_transition_and_restore(ID3D12GraphicsCommandList* const i_command_buffer,
-	const std::vector<DX_RESOURCE*>& resources_impl,
-	const std::vector<D3D12_RESOURCE_STATES>& states,
-	std::function<void()> cb);
-
 #endif

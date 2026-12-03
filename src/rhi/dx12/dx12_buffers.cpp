@@ -392,13 +392,17 @@ void dx12_buffers_gpu_upload_region(RHI_COMMAND_BUFFER* const command_buffer, co
 	ID3D12GraphicsCommandList* i_command_buffer = static_cast<ID3D12GraphicsCommandList*>(*static_cast<DX_COMMAND_BUFFER*>(command_buffer));
 	DX_BUFFER* dest = static_cast<DX_BUFFER*>(dest_buffer);
 
-	dx12_command_buffer_resource_barrier_transition_and_restore(i_command_buffer,
-		{ dest },
-		{ D3D12_RESOURCE_STATE_COPY_DEST },
-		[&]() {
-			dx12_buffers_copy_buffer_region(command_buffer, src_buffer,
-				offset_src, dest_buffer, offset_dest, length);
-		});
+	dx12_buffers_copy_buffer_region(command_buffer, src_buffer,
+		offset_src, dest_buffer, offset_dest, length);
+
+	///---------------------------------------------------------------
+
+	//dx12_command_buffer_resource_barrier_transition_and_restore(i_command_buffer,
+	//	{ dest },
+	//	{ D3D12_RESOURCE_STATE_COPY_DEST },
+	//	[&]() {
+	//		
+	//	});
 }
 
 
@@ -414,13 +418,17 @@ void dx12_buffers_gpu_upload(RHI_COMMAND_BUFFER* const command_buffer, const RHI
 	const DX_BUFFER* src = static_cast<const DX_BUFFER*>(src_buffer);
 	DX_BUFFER* dest = static_cast<DX_BUFFER*>(dest_buffer);
 
-	dx12_command_buffer_resource_barrier_transition_and_restore(i_command_buffer,
-		{ dest },
-		{ D3D12_RESOURCE_STATE_COPY_DEST },
-		[&]() {
-			dx12_buffers_copy_buffer(command_buffer, src,
-				dest);
-		});
+	dx12_buffers_copy_buffer(command_buffer, src,
+		dest);
+
+	///---------------------------------------------------------------
+
+	//dx12_command_buffer_resource_barrier_transition_and_restore(i_command_buffer,
+	//	{ dest },
+	//	{ D3D12_RESOURCE_STATE_COPY_DEST },
+	//	[&]() {
+	//		
+	//	});
 }
 
 void dx12_buffers_gpu_download_region(RHI_COMMAND_BUFFER* const command_buffer, const RHI_BUFFER* const src_buffer,
@@ -436,13 +444,17 @@ void dx12_buffers_gpu_download_region(RHI_COMMAND_BUFFER* const command_buffer, 
 	DX_BUFFER* src = const_cast<DX_BUFFER*>(static_cast<const DX_BUFFER*>(src_buffer));
 	DX_BUFFER* dest = static_cast<DX_BUFFER*>(dest_buffer);
 
-	dx12_command_buffer_resource_barrier_transition_and_restore(i_command_buffer,
-		{ src },
-		{ D3D12_RESOURCE_STATE_COPY_SOURCE },
-		[&]() {
-			dx12_buffers_copy_buffer_region(command_buffer, *src,
-				offset_src, *dest, offset_dest, length);
-		});
+	dx12_buffers_copy_buffer_region(command_buffer, *src,
+		offset_src, *dest, offset_dest, length);
+
+	///---------------------------------------------------------------
+
+	//dx12_command_buffer_resource_barrier_transition_and_restore(i_command_buffer,
+	//	{ src },
+	//	{ D3D12_RESOURCE_STATE_COPY_SOURCE },
+	//	[&]() {
+	//		
+	//	});
 }
 
 void dx12_buffers_gpu_download(RHI_COMMAND_BUFFER* const command_buffer, const RHI_BUFFER* const src_buffer,
@@ -457,12 +469,16 @@ void dx12_buffers_gpu_download(RHI_COMMAND_BUFFER* const command_buffer, const R
 	DX_BUFFER* src = const_cast<DX_BUFFER*>(static_cast<const DX_BUFFER*>(src_buffer));
 	DX_BUFFER* dest = static_cast<DX_BUFFER*>(dest_buffer);
 
-	dx12_command_buffer_resource_barrier_transition_and_restore(i_command_buffer,
-		{ src },
-		{ D3D12_RESOURCE_STATE_COPY_SOURCE },
-		[&]() {
-			dx12_buffers_copy_buffer(command_buffer, *src, *dest);
-		});
+	dx12_buffers_copy_buffer(command_buffer, *src, *dest);
+
+	///---------------------------------------------------------------
+
+	//dx12_command_buffer_resource_barrier_transition_and_restore(i_command_buffer,
+	//	{ src },
+	//	{ D3D12_RESOURCE_STATE_COPY_SOURCE },
+	//	[&]() {
+	//		
+	//	});
 }
 
 RHI_VOID_PTR dx12_buffers_map_open(RHI_BUFFER* const buffer, const size_t offset,
