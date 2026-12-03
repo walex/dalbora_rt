@@ -246,11 +246,11 @@ struct RHI_COMMAND_ALLOCATOR_POOL {
 };
 
 struct RHI_SUBRESOURCE_RANGE {
-	uint32_t base_mip_level = 0;
-	uint32_t level_count = 1; // ~0u para todos
-	uint32_t base_array_layer = 0;
-	uint32_t layer_count = 1; // ~0u para todos
-	uint32_t first_plane = 0;
+	uint32_t mip_level_offset = 0;
+	uint32_t mip_level_count = 1; // ~0u para todos
+	uint32_t array_layer_offset = 0;
+	uint32_t array_layer_count = 1; // ~0u para todos
+	uint32_t plane_offset = 0;
 	uint32_t plane_count = 1;
 };
 

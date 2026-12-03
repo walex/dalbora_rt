@@ -145,13 +145,14 @@ void vk_command_buffer_ray_trace(RHI_COMMAND_BUFFER* const command_buffer, RHI_T
     vkCmdTraceRaysKHR(*command_buffer_impl, &ray_gen, &miss, &hit_group, &callable,
         static_cast<uint32_t>(render_target->width), static_cast<uint32_t>(render_target->height), 1);
 
-    image_barrier.srcStageMask = VK_PIPELINE_STAGE_2_RAY_TRACING_SHADER_BIT_KHR;
-    image_barrier.srcAccessMask = VK_ACCESS_2_SHADER_READ_BIT | VK_ACCESS_2_SHADER_WRITE_BIT;
-    image_barrier.dstStageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
-    image_barrier.dstAccessMask = VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT;
-    image_barrier.oldLayout = VK_IMAGE_LAYOUT_GENERAL;
-    image_barrier.newLayout = previous_layout == VK_IMAGE_LAYOUT_UNDEFINED ? VK_IMAGE_LAYOUT_GENERAL : previous_layout;
-    vkCmdPipelineBarrier2(*command_buffer_impl, &dependency);
+    //image_barrier.srcStageMask = VK_PIPELINE_STAGE_2_RAY_TRACING_SHADER_BIT_KHR;
+    //image_barrier.srcAccessMask = VK_ACCESS_2_SHADER_READ_BIT | VK_ACCESS_2_SHADER_WRITE_BIT;
+    //image_barrier.dstStageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+    //image_barrier.dstAccessMask = VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT;
+    //image_barrier.oldLayout = VK_IMAGE_LAYOUT_GENERAL;
+    //image_barrier.newLayout = previous_layout == VK_IMAGE_LAYOUT_UNDEFINED ? VK_IMAGE_LAYOUT_GENERAL : previous_layout;
+    //vkCmdPipelineBarrier2(*command_buffer_impl, &dependency);
+
     render_target_impl->mip_zero_layout = image_barrier.newLayout;
 }	
 
@@ -225,11 +226,12 @@ void vk_command_buffer_copy_texture(RHI_COMMAND_BUFFER* const command_buffer, RH
         }
     }
 
-    VkDependencyInfo dependency{};
-    dependency.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
-    dependency.imageMemoryBarrierCount = static_cast<uint32_t>(barriers.size());
-    dependency.pImageMemoryBarriers = barriers.data();
-    vkCmdPipelineBarrier2(*command_buffer_impl, &dependency);
+    //VkDependencyInfo dependency{};
+    //dependency.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+    //dependency.imageMemoryBarrierCount = static_cast<uint32_t>(barriers.size());
+    //dependency.pImageMemoryBarriers = barriers.data();
+    //vkCmdPipelineBarrier2(*command_buffer_impl, &dependency);
+
     vkCmdCopyImage(*command_buffer_impl, src_image->handle, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
         dest_image->handle, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, static_cast<uint32_t>(regions.size()), regions.data());
 
@@ -249,5 +251,5 @@ void vk_command_buffer_copy_texture(RHI_COMMAND_BUFFER* const command_buffer, RH
             layout = barrier.newLayout;
         }
     }
-    vkCmdPipelineBarrier2(*command_buffer_impl, &dependency);
+    //vkCmdPipelineBarrier2(*command_buffer_impl, &dependency);
 }

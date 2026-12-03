@@ -165,6 +165,18 @@ struct DX_SBT_TABLE
 struct DX_BARRIER_GROUP :
 	public RHI_BARRIER_GROUP,
 	public D3D12_BARRIER_GROUP {
+
+	~DX_BARRIER_GROUP() {
+		if (this->pGlobalBarriers) {
+			delete[] this->pGlobalBarriers;
+		}
+		else if (this->pBufferBarriers) {
+			delete[] this->pGlobalBarriers;
+		}
+		else if (this->pTextureBarriers) {
+			delete[] this->pGlobalBarriers;
+		}
+	}
 };
 
 typedef DX_HANDLE<IDXGIFactory5> DX_FACTORY;

@@ -670,15 +670,15 @@ void vk_buffers_gpu_upload_region(RHI_COMMAND_BUFFER* const command_buffer, cons
 	buffer_barrier.offset = offset_dest;
 	buffer_barrier.size = length;
 
-	// 3. Vincular la barrera al Command Buffer
-	VkDependencyInfo dependency_info{};
-	dependency_info.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
-	dependency_info.pNext = nullptr;
-	dependency_info.dependencyFlags = 0;
-	dependency_info.bufferMemoryBarrierCount = 1;
-	dependency_info.pBufferMemoryBarriers = &buffer_barrier;
+	//// 3. Vincular la barrera al Command Buffer
+	//VkDependencyInfo dependency_info{};
+	//dependency_info.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+	//dependency_info.pNext = nullptr;
+	//dependency_info.dependencyFlags = 0;
+	//dependency_info.bufferMemoryBarrierCount = 1;
+	//dependency_info.pBufferMemoryBarriers = &buffer_barrier;
 
-	vkCmdPipelineBarrier2(*command_buffer_impl, &dependency_info);
+	//vkCmdPipelineBarrier2(*command_buffer_impl, &dependency_info);
 }
 
 void vk_buffers_gpu_upload(RHI_COMMAND_BUFFER* const command_buffer, const RHI_BUFFER* const src_buffer,

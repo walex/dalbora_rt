@@ -150,15 +150,15 @@ void vk_render_pass_execute_raster_mode(const RHI_RENDER_PASS* const render_pass
 		image_barrier.subresourceRange.baseArrayLayer = 0;
 		image_barrier.subresourceRange.layerCount = 1;
 
-		// 2. Agrupar la barrera en la estructura de dependencia
-		VkDependencyInfo dependency_info{};
-		dependency_info.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
-		dependency_info.pNext = nullptr;
-		dependency_info.imageMemoryBarrierCount = 1;
-		dependency_info.pImageMemoryBarriers = &image_barrier;
+		//// 2. Agrupar la barrera en la estructura de dependencia
+		//VkDependencyInfo dependency_info{};
+		//dependency_info.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+		//dependency_info.pNext = nullptr;
+		//dependency_info.imageMemoryBarrierCount = 1;
+		//dependency_info.pImageMemoryBarriers = &image_barrier;
 
-		// 3. Grabar la barrera en tu Command Buffer moderno justo antes del renderizado
-		vkCmdPipelineBarrier2(*command_buffer_impl, &dependency_info);
+		//// 3. Grabar la barrera en tu Command Buffer moderno justo antes del renderizado
+		//vkCmdPipelineBarrier2(*command_buffer_impl, &dependency_info);
 
 	}
 
@@ -223,15 +223,16 @@ void vk_render_pass_execute_raster_mode(const RHI_RENDER_PASS* const render_pass
 		present_barrier.subresourceRange.baseArrayLayer = 0;
 		present_barrier.subresourceRange.layerCount = 1;
 
-		// 2. Agrupar la barrera en la información de dependencias
-		VkDependencyInfo dependency_info{};
-		dependency_info.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
-		dependency_info.pNext = nullptr;
-		dependency_info.imageMemoryBarrierCount = 1;
-		dependency_info.pImageMemoryBarriers = &present_barrier;
+		//// 2. Agrupar la barrera en la información de dependencias
+		//VkDependencyInfo dependency_info{};
+		//dependency_info.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+		//dependency_info.pNext = nullptr;
+		//dependency_info.imageMemoryBarrierCount = 1;
+		//dependency_info.pImageMemoryBarriers = &present_barrier;
 
-		// 3. Grabar de forma segura en tu Command Buffer
-		vkCmdPipelineBarrier2(*command_buffer_impl, &dependency_info);
+		//// 3. Grabar de forma segura en tu Command Buffer
+		//vkCmdPipelineBarrier2(*command_buffer_impl, &dependency_info);
+
 		VK_TEXTURE_2D* texture = dynamic_cast<VK_TEXTURE_2D*>(render_target_view->buffer.get());
 		if (texture)
 			texture->mip_zero_layout = present_barrier.newLayout;

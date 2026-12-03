@@ -131,7 +131,11 @@ void vk_rhi_init() {
     rhi_rt_pipeline_create = &vk_rt_pipeline_create;
  
     // barriers
-    //rhi_create_barrier = &vk_create_barrier;
+    rhi_barrier_group_create = &vk_barrier_group_create;
+    rhi_barrier_group_add = &vk_barrier_group_add;
+    rhi_barrier_update_resource = &vk_barrier_update_resource;
+    rhi_barrier_group_emit = &vk_barrier_emit;
+    
 }
 
 void vk_rhi_end() {

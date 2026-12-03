@@ -122,9 +122,14 @@ void dx12_barrier_group_add(const RHI_BARRIER_GROUP* group, const RHI_BARRIER_DE
 
         case barrier_type_buffer: {
 
-            ASSERT_PTR(desc->buffer);
-            ID3D12Resource* resource = *reinterpret_cast<DX_BUFFER*>(desc->buffer);
-            ASSERT_PTR(resource);
+            ID3D12Resource* resource;
+            if (desc->buffer) {
+                resource = *reinterpret_cast<DX_BUFFER*>(desc->buffer);
+                ASSERT_PTR(resource);
+            }
+            else {
+                resource = nullptr;
+            }
 
             D3D12_BUFFER_BARRIER* result = const_cast<D3D12_BUFFER_BARRIER*>(group_impl->pBufferBarriers);
             ASSERT_PTR(result);
@@ -141,10 +146,14 @@ void dx12_barrier_group_add(const RHI_BARRIER_GROUP* group, const RHI_BARRIER_DE
 
         case barrier_type_texture: {
 
-            ASSERT_PTR(desc->buffer);
-            ID3D12Resource* resource = *reinterpret_cast<DX_BUFFER*>(desc->buffer);
-            ASSERT_PTR(resource);
-
+            ID3D12Resource* resource;
+            if (desc->buffer) {
+                resource = *reinterpret_cast<DX_BUFFER*>(desc->buffer);
+                ASSERT_PTR(resource);
+            }
+            else {
+                resource = nullptr;
+            }
             D3D12_TEXTURE_BARRIER* result = const_cast<D3D12_TEXTURE_BARRIER*>(group_impl->pTextureBarriers);
             ASSERT_PTR(result);
             result += desc->group_position;
@@ -158,15 +167,15 @@ void dx12_barrier_group_add(const RHI_BARRIER_GROUP* group, const RHI_BARRIER_DE
             result->Flags = D3D12_TEXTURE_BARRIER_FLAG_NONE;
 
             // Si mipCount == 0 o ~0u, 0xffffffff indica "todos los mips" en Enhanced Barriers
-            result->Subresources.IndexOrFirstMipLevel = (desc->subresources.level_count == 0)
+            result->Subresources.IndexOrFirstMipLevel = (desc->subresources.mip_level_count == 0)
                 ? 0xffffffffu
-                : desc->subresources.base_mip_level;
-            result->Subresources.NumMipLevels = (desc->subresources.level_count == 0)
+                : desc->subresources.mip_level_offset;
+            result->Subresources.NumMipLevels = (desc->subresources.mip_level_count == 0)
                 ? 0u
-                : desc->subresources.level_count;
-            result->Subresources.FirstArraySlice = desc->subresources.base_array_layer;
-            result->Subresources.NumArraySlices = desc->subresources.layer_count;
-            result->Subresources.FirstPlane = desc->subresources.first_plane;
+                : desc->subresources.mip_level_count;
+            result->Subresources.FirstArraySlice = desc->subresources.array_layer_offset;
+            result->Subresources.NumArraySlices = desc->subresources.array_layer_count;
+            result->Subresources.FirstPlane = desc->subresources.plane_offset;
             result->Subresources.NumPlanes = desc->subresources.plane_count;
             break;
         }
@@ -174,6 +183,41 @@ void dx12_barrier_group_add(const RHI_BARRIER_GROUP* group, const RHI_BARRIER_DE
             ASSERT_EXPR(false, "Unknown barrier type");
     }
 	
+}
+
+void dx12_barrier_update_resource(const RHI_BARRIER_GROUP* group, const size_t group_position,
+    const RHI_BUFFER* const buffer) {
+
+    ASSERT_PTR(group);
+    ASSERT_PTR(buffer);
+    ASSERT_EXPR(group->count > group_position, "Invalid barrier index");
+
+    DX_BARRIER_GROUP* group_impl = static_cast<DX_BARRIER_GROUP*>(const_cast<RHI_BARRIER_GROUP*>(group));
+    ASSERT_PTR(group_impl);
+
+    ID3D12Resource* resource = *reinterpret_cast<const DX_BUFFER*>(buffer);
+    ASSERT_PTR(resource);
+
+    switch (group->type) {
+    case barrier_type_buffer: {
+        D3D12_BUFFER_BARRIER* result = const_cast<D3D12_BUFFER_BARRIER*>(group_impl->pBufferBarriers);
+        ASSERT_PTR(result);
+        result += group_position;
+        result->pResource = resource;
+    }
+        break;
+    case barrier_type_texture: {
+        D3D12_TEXTURE_BARRIER* result = const_cast<D3D12_TEXTURE_BARRIER*>(group_impl->pTextureBarriers);
+        ASSERT_PTR(result);
+        result += group_position;
+        result->pResource = resource;
+    }
+        break;
+    default:
+        ASSERT_EXPR(false, "No matching barrier type");
+        break;
+    }
+    
 }
 
 void dx12_barrier_emit(RHI_COMMAND_BUFFER* const command_buffer, const RHI_BARRIER_GROUP* const barrier_group) {

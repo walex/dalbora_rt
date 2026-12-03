@@ -63,23 +63,23 @@ static VkAccelerationStructureKHR create_acceleration_structure(const VK_DEVICE*
 	return handle;
 }
 
-static void build_barrier(VkCommandBuffer command_buffer, bool before_build) {
-	VkMemoryBarrier2 barrier{};
-	barrier.sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER_2;
-	barrier.srcStageMask = before_build ? VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT | VK_PIPELINE_STAGE_2_HOST_BIT
-		: VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR;
-	barrier.srcAccessMask = before_build ? VK_ACCESS_2_MEMORY_WRITE_BIT | VK_ACCESS_2_HOST_WRITE_BIT
-		: VK_ACCESS_2_ACCELERATION_STRUCTURE_WRITE_BIT_KHR;
-	barrier.dstStageMask = before_build ? VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR
-		: VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
-	barrier.dstAccessMask = before_build ? VK_ACCESS_2_ACCELERATION_STRUCTURE_READ_BIT_KHR | VK_ACCESS_2_ACCELERATION_STRUCTURE_WRITE_BIT_KHR
-		: VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT;
-	VkDependencyInfo dependency{};
-	dependency.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
-	dependency.memoryBarrierCount = 1;
-	dependency.pMemoryBarriers = &barrier;
-	vkCmdPipelineBarrier2(command_buffer, &dependency);
-}
+//static void build_barrier(VkCommandBuffer command_buffer, bool before_build) {
+//	VkMemoryBarrier2 barrier{};
+//	barrier.sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER_2;
+//	barrier.srcStageMask = before_build ? VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT | VK_PIPELINE_STAGE_2_HOST_BIT
+//		: VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR;
+//	barrier.srcAccessMask = before_build ? VK_ACCESS_2_MEMORY_WRITE_BIT | VK_ACCESS_2_HOST_WRITE_BIT
+//		: VK_ACCESS_2_ACCELERATION_STRUCTURE_WRITE_BIT_KHR;
+//	barrier.dstStageMask = before_build ? VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR
+//		: VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+//	barrier.dstAccessMask = before_build ? VK_ACCESS_2_ACCELERATION_STRUCTURE_READ_BIT_KHR | VK_ACCESS_2_ACCELERATION_STRUCTURE_WRITE_BIT_KHR
+//		: VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT;
+//	VkDependencyInfo dependency{};
+//	dependency.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+//	dependency.memoryBarrierCount = 1;
+//	dependency.pMemoryBarriers = &barrier;
+//	vkCmdPipelineBarrier2(command_buffer, &dependency);
+//}
 
 static void write_instances(const RHI_RT_BVH_GEOMETRY_DESC* desc, VK_BVH_BUFFER* tlas, bool update) {
 	VK_DEVICE* device = static_cast<VK_DEVICE*>(desc->device);
@@ -186,9 +186,9 @@ RHI_RT_BVH* vk_rt_bvh_create(const RHI_RT_BVH_DESC* const desc) {
 	build.dstAccelerationStructure = *result;
 	build.scratchData.deviceAddress = scratch_address(device, result->scratch.get(), alignment);
 	const VkAccelerationStructureBuildRangeInfoKHR* range = ranges.data();
-	build_barrier(command_buffer, true);
+	//build_barrier(command_buffer, true);
 	vkCmdBuildAccelerationStructuresKHR(command_buffer, 1, &build, &range);
-	build_barrier(command_buffer, false);
+	//build_barrier(command_buffer, false);
 	return result.release();
 }
 
@@ -235,9 +235,9 @@ RHI_BUFFER* vk_rt_bvh_build_geometry_instances(const RHI_RT_BVH_GEOMETRY_DESC* c
 	VkAccelerationStructureBuildRangeInfoKHR range{};
 	range.primitiveCount = result->instance_count;
 	const VkAccelerationStructureBuildRangeInfoKHR* range_ptr = &range;
-	build_barrier(command_buffer, true);
+	//build_barrier(command_buffer, true);
 	vkCmdBuildAccelerationStructuresKHR(command_buffer, 1, &build, &range_ptr);
-	build_barrier(command_buffer, false);
+	//build_barrier(command_buffer, false);
 	return result.release();
 }
 

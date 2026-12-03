@@ -145,8 +145,10 @@ void test_raster_triangle() {
 		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT> object_descriptor_slot;
 		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT> depth_descriptor_slot;
 
+		std::unique_ptr<RHI_BARRIER_GROUP> copy_buffer_barrier_sync_before, copy_buffer_barrier_sync_after;
 		std::unique_ptr<RHI_BARRIER_GROUP> buffer_barrier_sync_before, buffer_barrier_sync_after;
 		std::unique_ptr<RHI_BARRIER_GROUP> texture_barrier_sync_before, texture_barrier_sync_after;
+		
 
 		CameraCB camera;
 		ObjectCB triangle_transforms;
@@ -382,32 +384,73 @@ void test_raster_triangle() {
 
 			// barrier config for copy commands
 			
+			copy_buffer_barrier_sync_before.reset(rhi_barrier_group_create(barrier_type_buffer, 2));
+			copy_buffer_barrier_sync_after.reset(rhi_barrier_group_create(barrier_type_buffer, 2));
 			buffer_barrier_sync_before.reset(rhi_barrier_group_create(barrier_type_buffer, 2));
 			buffer_barrier_sync_after.reset(rhi_barrier_group_create(barrier_type_buffer, 2));
 			texture_barrier_sync_before.reset(rhi_barrier_group_create(barrier_type_texture, 1));
 			texture_barrier_sync_after.reset(rhi_barrier_group_create(barrier_type_texture, 1));
 
-			group_buffer_barrier_add(buffer_barrier_sync_before.get(),
+			group_buffer_barrier_add(copy_buffer_barrier_sync_before.get(),
 				vertex_buffer.get(),
 				barrier_sync_stage_none, barrier_access_none,
 				barrier_sync_stage_copy, barrier_access_copy_dest,
 				0);
 
-			group_buffer_barrier_add(buffer_barrier_sync_before.get(),
+			group_buffer_barrier_add(copy_buffer_barrier_sync_before.get(),
 				index_buffer.get(),
 				barrier_sync_stage_none, barrier_access_none,
 				barrier_sync_stage_copy, barrier_access_copy_dest,
 				1);
 
-			group_buffer_barrier_add(buffer_barrier_sync_after.get(),
+			group_buffer_barrier_add(copy_buffer_barrier_sync_after.get(),
 				vertex_buffer.get(),
 				barrier_sync_stage_copy, barrier_access_copy_dest,
 				barrier_sync_stage_none, barrier_access_none,
 				0);
 
-			group_buffer_barrier_add(buffer_barrier_sync_after.get(),
+			group_buffer_barrier_add(copy_buffer_barrier_sync_after.get(),
 				index_buffer.get(),
 				barrier_sync_stage_copy, barrier_access_copy_dest,
+				barrier_sync_stage_none, barrier_access_none,
+				1);
+
+			group_texture_barrier_add(texture_barrier_sync_before.get(),
+				nullptr,
+				barrier_sync_stage_none, barrier_access_none,
+				barrier_sync_stage_render_target, barrier_access_render_target_write,
+				barrier_texture_layout_undefined, barrier_texture_layout_render_target,
+				0);
+			
+			group_texture_barrier_add(texture_barrier_sync_after.get(),
+				nullptr,
+				barrier_sync_stage_render_target, barrier_access_render_target_write,
+				barrier_sync_stage_none, barrier_access_none,
+				barrier_texture_layout_render_target, barrier_texture_layout_present,
+				0);
+
+
+			group_buffer_barrier_add(buffer_barrier_sync_before.get(),
+				vertex_buffer.get(),
+				barrier_sync_stage_none, barrier_access_none,
+				barrier_sync_stage_all_graphics, barrier_access_shader_resource_read,
+				0);
+
+			group_buffer_barrier_add(buffer_barrier_sync_before.get(),
+				index_buffer.get(),
+				barrier_sync_stage_none, barrier_access_none,
+				barrier_sync_stage_all_graphics, barrier_access_shader_resource_read,
+				1);
+
+			group_buffer_barrier_add(buffer_barrier_sync_after.get(),
+				vertex_buffer.get(),
+				barrier_sync_stage_all_graphics, barrier_access_shader_resource_read,
+				barrier_sync_stage_none, barrier_access_none,
+				0);
+
+			group_buffer_barrier_add(buffer_barrier_sync_after.get(),
+				index_buffer.get(),
+				barrier_sync_stage_all_graphics, barrier_access_shader_resource_read,
 				barrier_sync_stage_none, barrier_access_none,
 				1);
 
@@ -415,8 +458,6 @@ void test_raster_triangle() {
 			rhi_command_queue_execute(copy_command_queue.get(), true,
 				[&](RHI_VOID_PTR UNUSED_PARAM(native_command_queue_impl),
 					std::vector<RHI_COMMAND_BUFFER*>* command_buffer_list) {
-
-						
 
 						rhi_command_buffer_record(copy_command_buffer.get(),
 							[&](RHI_VOID_PTR UNUSED_PARAM(native_command_buffer_impl)) {
@@ -447,12 +488,12 @@ void test_raster_triangle() {
 									
 								}								
 
-								rhi_barrier_group_emit(copy_command_buffer.get(), buffer_barrier_sync_before.get());
+								rhi_barrier_group_emit(copy_command_buffer.get(), copy_buffer_barrier_sync_before.get());
 
 								rhi_buffers_gpu_upload(copy_command_buffer.get(), shared_index_buffer.get(), index_buffer.get());
 								rhi_buffers_gpu_upload(copy_command_buffer.get(), shared_vertex_buffer.get(), vertex_buffer.get());
 
-								rhi_barrier_group_emit(copy_command_buffer.get(), buffer_barrier_sync_after.get());
+								rhi_barrier_group_emit(copy_command_buffer.get(), copy_buffer_barrier_sync_after.get());
 							});
 
 						command_buffer_list->push_back(copy_command_buffer.get());
@@ -478,12 +519,8 @@ void test_raster_triangle() {
 					rhi_command_buffer_record(command_buffer.get(),
 						[&](RHI_VOID_PTR UNUSED_PARAM(native_command_buffer_impl)) {
 
-							group_texture_barrier_add(texture_barrier_sync_before.get(),
-								views[swap_chain->current_image_index].get()->buffer,
-								barrier_sync_stage_none, barrier_access_none,
-								barrier_sync_stage_render_target, barrier_access_render_target_write,
-								barrier_texture_layout_undefined, barrier_texture_layout_render_target,
-								0);
+							rhi_barrier_update_resource(texture_barrier_sync_before.get(), 0, render_pass->render_target_view->buffer);
+							rhi_barrier_update_resource(texture_barrier_sync_after.get(), 0, render_pass->render_target_view->buffer);
 
 							rhi_barrier_group_emit(command_buffer.get(), texture_barrier_sync_before.get());
 
@@ -499,45 +536,18 @@ void test_raster_triangle() {
 								memcpy(camera_constant_buffer_ptr, &camera, sizeof(CameraCB));
 								memcpy(object_constant_buffer_ptr, &triangle_transforms, sizeof(ObjectCB));
 								
-								group_buffer_barrier_add(buffer_barrier_sync_before.get(),
-									vertex_buffer.get(),
-									barrier_sync_stage_none, barrier_access_none,
-									barrier_sync_stage_all_graphics, barrier_access_shader_resource_read,
-									0);
-
-								group_buffer_barrier_add(buffer_barrier_sync_before.get(),
-									index_buffer.get(),
-									barrier_sync_stage_none, barrier_access_none,
-									barrier_sync_stage_all_graphics, barrier_access_shader_resource_read,
-									1);
+								
 
 								rhi_barrier_group_emit(command_buffer.get(), buffer_barrier_sync_before.get());
 
 								rhi_command_buffer_draw_triangle_list(command_buffer.get(), vertex_buffer.get(), index_buffer.get());
 
 
-								group_buffer_barrier_add(buffer_barrier_sync_after.get(),
-									vertex_buffer.get(),
-									barrier_sync_stage_all_graphics, barrier_access_shader_resource_read,
-									barrier_sync_stage_none, barrier_access_none,
-									0);
-
-								group_buffer_barrier_add(buffer_barrier_sync_after.get(),
-									index_buffer.get(),
-									barrier_sync_stage_all_graphics, barrier_access_shader_resource_read,
-									barrier_sync_stage_none, barrier_access_none,
-									1);
+								
 
 								rhi_barrier_group_emit(command_buffer.get(), buffer_barrier_sync_after.get());
 
 							});
-
-							group_texture_barrier_add(texture_barrier_sync_after.get(),
-								views[swap_chain->current_image_index].get()->buffer,
-								barrier_sync_stage_render_target, barrier_access_render_target_write,
-								barrier_sync_stage_none, barrier_access_none,
-								barrier_texture_layout_render_target, barrier_texture_layout_present,
-								0);
 
 							rhi_barrier_group_emit(command_buffer.get(), texture_barrier_sync_after.get());
 						});

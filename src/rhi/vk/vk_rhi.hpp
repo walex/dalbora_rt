@@ -252,9 +252,9 @@ struct VK_SAMPLER
 
 // FixME: should inherit from VK_TEXTURE_2D but blocks destructor
 struct VK_SWAP_CHAIN_TEXTURE_2D
-	: public VK_NON_DISPATCHABLE_HANDLE<VkImage>
-	, public RHI_TEXTURE_2D
-	, public RHI_BUFFER {
+	: public VK_TEXTURE_2D {
+	//, public RHI_TEXTURE_2D
+//	, public RHI_BUFFER {
 
 	~VK_SWAP_CHAIN_TEXTURE_2D() = default;
 	VkImageLayout mip_zero_layout = VK_IMAGE_LAYOUT_UNDEFINED;
@@ -351,6 +351,30 @@ struct VK_SBT_TABLE
 	std::unique_ptr<RHI_BUFFER> storage;
 };
 
+struct VK_BARRIER_GROUP : public RHI_BARRIER_GROUP {
+
+	~VK_BARRIER_GROUP() {
+		if (this->pGlobalBarriers) {
+			delete[] this->pGlobalBarriers;
+		}
+		else if (this->pBufferBarriers) {
+			delete[] this->pGlobalBarriers;
+		}
+		else if (this->pTextureBarriers) {
+			delete[] this->pGlobalBarriers;
+		}
+	}
+
+	VkMemoryBarrier2* pGlobalBarriers = nullptr;
+	VkBufferMemoryBarrier2* pBufferBarriers = nullptr;
+	VkImageMemoryBarrier2* pTextureBarriers = nullptr;
+	VkDependencyInfo depInfo{};
+
+	VkStructureType Type = VK_STRUCTURE_TYPE_MEMORY_BARRIER_2;
+	uint32_t NumBarriers = 0;
+};
+
+
 const VkFormat vk_resource_format_type[resource_format_count] = {
 	VK_FORMAT_UNDEFINED,                // resource_format_none
 	VK_FORMAT_R8_UINT,                  // resource_format_uint18
@@ -425,6 +449,12 @@ const VkImageType vulkan_buffer_type[buffer_type_count] = {
 	VK_IMAGE_TYPE_2D,       // buffer_type_image_2d
 	VK_IMAGE_TYPE_3D,       // buffer_type_image_3d
 	VK_IMAGE_TYPE_2D,       // buffer_type_depth_stencil
+};
+
+constexpr VkStructureType vk_barrier_type[barrier_type_count] = {
+	VK_STRUCTURE_TYPE_MEMORY_BARRIER_2, // barrier_type_global
+	VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER_2, // barrier_type_buffer
+	VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2 // barrier_type_texture
 };
 
 #ifdef DEBUG
