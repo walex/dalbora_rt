@@ -99,12 +99,12 @@ void dx12_command_buffer_draw_triangle_list(
 
 ///---------------------------------------------------------------
 
-	std::vector<DX_RESOURCE*> resources;
-	resources.reserve(2);
-	resources.push_back(vb_impl);
-	if (ib_impl != nullptr) {
-		resources.push_back(ib_impl);
-	}
+	//std::vector<DX_RESOURCE*> resources;
+	//resources.reserve(2);
+	//resources.push_back(vb_impl);
+	//if (ib_impl != nullptr) {
+	//	resources.push_back(ib_impl);
+	//}
 
 	//dx12_command_buffer_resource_barrier_transition(i_command_buffer,
 	//	resources,
