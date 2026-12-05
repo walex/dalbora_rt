@@ -21,6 +21,7 @@ protected:
 	virtual void on_render(RhiView& surface) = 0;
 
 	ResourceManager& m_resource_manager;
+	std::unique_ptr<RhiMemoryDescriptors> m_rtv_memory_descriptors;
 private:
 	RhiGraphicsCommandQueue m_command_queue;
 	RhiCommandBuffer m_command_buffer;

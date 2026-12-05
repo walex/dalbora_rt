@@ -19,6 +19,7 @@ VkPipelineStageFlags2 to_barrier_sync_stage_vk(barrier_sync_stage stage) {
     if (has(barrier_sync_stage_bottom_of_pipe)) out |= VK_PIPELINE_STAGE_2_BOTTOM_OF_PIPE_BIT;
     if (has(barrier_sync_stage_all_graphics))   out |= VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT;
     if (has(barrier_sync_stage_all_commands))   out |= VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+    if (has(barrier_sync_stage_bvh))            out |= VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR;
     return out;
 }
 
@@ -43,6 +44,8 @@ VkAccessFlags2 to_barrier_access_vk(barrier_access access) {
     if (has(barrier_access_resolve_source))         out |= VK_ACCESS_2_TRANSFER_READ_BIT;
     if (has(barrier_access_resolve_dest))           out |= VK_ACCESS_2_TRANSFER_WRITE_BIT;
     if (has(barrier_access_none))                   out |= VK_ACCESS_2_NONE;
+    if (has(barrier_access_bvh_read))               out |= VK_ACCESS_2_ACCELERATION_STRUCTURE_READ_BIT_KHR;
+    if (has(barrier_access_bvh_write))              out |= VK_ACCESS_2_ACCELERATION_STRUCTURE_WRITE_BIT_KHR;
     return out;
 }
 
@@ -132,7 +135,12 @@ void vk_barrier_group_add(const RHI_BARRIER_GROUP* group, const RHI_BARRIER_DESC
 
         VkBuffer resource;
         if (desc->buffer) {
-            resource = *dynamic_cast<VK_BUFFER*>(desc->buffer);
+			if (desc->buffer->type == buffer_type_bvh) {
+				resource = *reinterpret_cast<VK_BVH_BUFFER*>(desc->buffer);
+			}
+			else {
+				resource = *reinterpret_cast<VK_BUFFER*>(desc->buffer);
+			}
             ASSERT_PTR(resource);
         }
         else {

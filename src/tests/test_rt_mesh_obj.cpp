@@ -2,6 +2,7 @@
 #include "gltf_scene.hpp"
 #include "RayTraceScene.hpp"
 #include "ResourceManager.hpp"
+#include "test_api_helpers.hpp"
 
 struct ALIGN_AS_BEGIN(256) _CameraData
 {
@@ -91,7 +92,7 @@ void test_rt_mesh_obj() {
 			resources_manager->create_descriptor_tables(constant_shaders, read_only_shaders, rw_shaders);
 			
 			rtv_memory_descriptors = std::make_unique<RhiMemoryDescriptors>(device, memory_descriptor_type_rtv,
-				RTV_HEAP_DESCRIPTORS_COUNT);
+				RTV_HEAP_DESCRIPTORS_COUNT_DEFAULT);
 
 			command_queue.create(device);
 			command_buffer.create(device, command_queue);
@@ -185,9 +186,7 @@ void test_rt_mesh_obj() {
 				});
 				list.add_command_buffer(command_buffer);
 			});
-
-
-			
+						
 			swap_chain.present();
 			print_fps();
 		};

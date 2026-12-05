@@ -80,22 +80,22 @@ void dx12_command_buffer_draw_triangle_list(
 	i_command_buffer->IASetVertexBuffers(0, 1, &vb_view);
 	
 	
-
-	if (ib_impl != nullptr) {
-
-		ID3D12Resource* i_ib = *ib_impl;
-		ASSERT_PTR(i_ib);
-		D3D12_INDEX_BUFFER_VIEW ib_view;
-		ib_view.BufferLocation = i_ib->GetGPUVirtualAddress();
-		ib_view.SizeInBytes = static_cast<UINT>(ib_impl->length);
-		ib_view.Format = dx12_resource_format_type[ib_impl->format];
-		i_command_buffer->IASetIndexBuffer(&ib_view);
-		UINT index_count = static_cast<UINT>(ib_view.SizeInBytes / ib->stride);
-		i_command_buffer->DrawIndexedInstanced(index_count, 1, 0, 0, 0);
-	}
-	else {
-		i_command_buffer->DrawInstanced(vb_view.SizeInBytes / vb_view.StrideInBytes, 1, 0, 0);
-	}
+		
+			if (ib_impl != nullptr) {
+				
+				ID3D12Resource* i_ib = *ib_impl;
+				ASSERT_PTR(i_ib);
+				D3D12_INDEX_BUFFER_VIEW ib_view;
+				ib_view.BufferLocation = i_ib->GetGPUVirtualAddress();
+				ib_view.SizeInBytes = static_cast<UINT>(ib_impl->length);
+				ib_view.Format = dx12_resource_format_type[ib_impl->format];
+				i_command_buffer->IASetIndexBuffer(&ib_view);
+				UINT index_count = static_cast<UINT>(ib_view.SizeInBytes / ib->stride);
+				i_command_buffer->DrawIndexedInstanced(index_count, 1, 0, 0, 0);
+			}
+			else {
+				i_command_buffer->DrawInstanced(vb_view.SizeInBytes / vb_view.StrideInBytes, 1, 0, 0);
+			}
 
 ///---------------------------------------------------------------
 
@@ -134,27 +134,27 @@ void dx12_command_buffer_ray_trace(
 	ID3D12Resource* i_table = *static_cast<const DX_SBT_TABLE*>(sbt);	
 	ASSERT_PTR(i_table);
 
-	D3D12_DISPATCH_RAYS_DESC desc = {};
-	desc.RayGenerationShaderRecord.StartAddress =
-		i_table->GetGPUVirtualAddress() + sbt->ray_gen_offset;
-	desc.RayGenerationShaderRecord.SizeInBytes =
-		sbt->ray_gen_size;
-	desc.MissShaderTable.StartAddress =
-		i_table->GetGPUVirtualAddress() + sbt->miss_offset;
-	desc.MissShaderTable.SizeInBytes =
-		sbt->miss_size;
-	desc.MissShaderTable.StrideInBytes =
-		sbt->record_size;
-	desc.HitGroupTable.StartAddress =
-		i_table->GetGPUVirtualAddress() + sbt->hit_group_offset;
-	desc.HitGroupTable.StrideInBytes =
-		sbt->record_size;
-	desc.HitGroupTable.SizeInBytes = sbt->hit_group_size;
-	desc.Width = static_cast<UINT>(render_target->width);
-	desc.Height = static_cast<UINT>(render_target->height);
-	desc.Depth = 1;
-	i_command_buffer->DispatchRays(&desc);
-
+			D3D12_DISPATCH_RAYS_DESC desc = {};
+			desc.RayGenerationShaderRecord.StartAddress =
+				i_table->GetGPUVirtualAddress() + sbt->ray_gen_offset;
+			desc.RayGenerationShaderRecord.SizeInBytes =
+				sbt->ray_gen_size;
+			desc.MissShaderTable.StartAddress =
+				i_table->GetGPUVirtualAddress() + sbt->miss_offset;
+			desc.MissShaderTable.SizeInBytes =
+				sbt->miss_size;
+			desc.MissShaderTable.StrideInBytes =
+				sbt->record_size;
+			desc.HitGroupTable.StartAddress =
+				i_table->GetGPUVirtualAddress() + sbt->hit_group_offset;
+			desc.HitGroupTable.StrideInBytes =
+				sbt->record_size;
+			desc.HitGroupTable.SizeInBytes = sbt->hit_group_size;
+			desc.Width = static_cast<UINT>(render_target->width);
+			desc.Height = static_cast<UINT>(render_target->height);
+			desc.Depth = 1;
+			i_command_buffer->DispatchRays(&desc);
+		
 	///---------------------------------------------------------------
 
 	//dx12_command_buffer_resource_barrier_transition_and_restore(i_command_buffer.Get(),
@@ -185,18 +185,18 @@ void dx12_command_buffer_copy_texture(
 	DX_TEXTURE_2D* dest_texture_impl = static_cast<DX_TEXTURE_2D*>(dest_texture);
 	DX_TEXTURE_2D* src_texture_impl = const_cast<DX_TEXTURE_2D*>(static_cast<const DX_TEXTURE_2D*>(src_texture));
 
-	i_command_buffer->CopyResource(
-		*dest_texture_impl,
-		*src_texture_impl);
+			i_command_buffer->CopyResource(
+				*dest_texture_impl,
+				*src_texture_impl);
 
 	///---------------------------------------------------------------
-
+	
 	//dx12_command_buffer_resource_barrier_transition_and_restore(i_command_buffer,
 	//	{ src_texture_impl, dest_texture_impl },
 	//	{D3D12_RESOURCE_STATE_COPY_SOURCE,D3D12_RESOURCE_STATE_COPY_DEST},
 	//	[&]() {
 	//		
 	//	});
-}
+	}
 
 

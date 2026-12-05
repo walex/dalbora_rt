@@ -230,7 +230,9 @@ struct VK_TEXTURE_2D
 	, public RHI_TEXTURE_2D
 	, public RHI_BUFFER {
 
-	~VK_TEXTURE_2D() {
+	virtual ~VK_TEXTURE_2D() {
+		if (is_owner == false)
+			return;
 		ASSERT_PTR(this->parent_device);
 		vkDestroyImage(*this->parent_device, *this, nullptr);
 	}
@@ -238,6 +240,8 @@ struct VK_TEXTURE_2D
 	observer_ptr<VK_MEMORY_POOL> memory_pool;
 	VkImageLayout mip_zero_layout = VK_IMAGE_LAYOUT_UNDEFINED;
 	std::vector<VkImageLayout> other_mip_layouts;
+protected:
+	bool is_owner = true;
 };
 
 struct VK_SAMPLER
@@ -250,12 +254,10 @@ struct VK_SAMPLER
 	}
 };
 
-// FixME: should inherit from VK_TEXTURE_2D but blocks destructor
 struct VK_SWAP_CHAIN_TEXTURE_2D
 	: public VK_TEXTURE_2D {
-	//, public RHI_TEXTURE_2D
-//	, public RHI_BUFFER {
 
+	VK_SWAP_CHAIN_TEXTURE_2D() {is_owner = false;}
 	~VK_SWAP_CHAIN_TEXTURE_2D() = default;
 	VkImageLayout mip_zero_layout = VK_IMAGE_LAYOUT_UNDEFINED;
 	VkImageUsageFlags image_usage = 0;

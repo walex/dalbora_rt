@@ -210,7 +210,10 @@ enum barrier_sync_stage {
 	barrier_sync_stage_bottom_of_pipe = 1 << 11,
 	barrier_sync_stage_all_graphics = 1 << 12,
 	barrier_sync_stage_all_commands = 1 << 13,
+	barrier_sync_stage_bvh = 1 << 14
 };
+
+IMPLEMENT_ENUM_CLASS_LOGICAL_OPERATIONS(barrier_sync_stage)
 
 enum barrier_access {
 	barrier_access_generic = 0,
@@ -230,7 +233,12 @@ enum barrier_access {
 	barrier_access_resolve_source = 1 << 13,
 	barrier_access_resolve_dest = 1 << 14,
 	barrier_access_none = 1 << 15,
+	barrier_access_bvh_read = 1 << 16,
+	barrier_access_bvh_write = 1 << 17,
+	barrier_access_bvh_all = barrier_access_bvh_read | barrier_access_bvh_write,
 };
+
+IMPLEMENT_ENUM_CLASS_LOGICAL_OPERATIONS(barrier_access)
 
 enum barrier_texture_layout {
 	barrier_texture_layout_undefined,

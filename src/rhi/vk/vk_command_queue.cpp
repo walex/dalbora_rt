@@ -34,7 +34,6 @@ RHI_COMMAND_QUEUE* vk_command_queue_create(const RHI_COMMAND_QUEUE_DESC* const d
 
 	VK_DEVICE* vk_device = static_cast<VK_DEVICE*>(desc->device);
 	ASSERT_PTR(vk_device);
-	VkDevice i_device = *vk_device;
 
 	uint32_t family_index;
 	switch (desc->type) {

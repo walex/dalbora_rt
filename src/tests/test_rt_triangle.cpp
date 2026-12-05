@@ -1,100 +1,6 @@
 #include "rhi.hpp"
 #include "test_api_helpers.hpp"
 
-static float image_aspect = 800.0f / 600.0f;
-static float x = 0.5f;
-
-static Vertex vertices[] =
-{
-	{0.0f, x, 0.0f}, // top
-	{x, -x, 0.0f},	 // right
-	{-x, -x, 0.0f}	 // left
-};
-static constexpr unsigned int vertex_count = sizeof(vertices) / sizeof(Vertex);
-
-static uint16_t indices[] =
-{
-	0, 1, 2 
-};
-static constexpr unsigned int index_count = sizeof(indices) / sizeof(uint16_t);
-
-// memory descriptors
-static std::unique_ptr<RhiMemoryDescriptors> buffers_memory_table;
-static std::unique_ptr<RhiMemoryDescriptors> rtv_memory_table;
-static std::unique_ptr<RhiMemoryDescriptors> dsv_memory_table;
-static std::unique_ptr<RhiMemoryDescriptors> samplers_memory_table;
-
-static RhiMemoryDescriptors& get_buffers_memory_descriptors() {
-	return *buffers_memory_table;
-}
-static RhiMemoryDescriptors& get_rtv_memory_descriptors() {
-	return *rtv_memory_table;
-}
-static RhiMemoryDescriptors& get_dsv_memory_descriptors() {
-	return *dsv_memory_table;
-}
-
-static void memory_descriptors_init(RHI_DEVICE* device) {
-
-	RhiDevice device_obj(device);
-
-	std::vector<size_t> slot_group_start_indices = { 5, 5, 5 };
-	buffers_memory_table = std::make_unique<RhiMemoryDescriptors>(device_obj, memory_descriptor_type_buffer,
-		BUFFERS_DESCRIPTORS_COUNT, slot_group_start_indices);
-	samplers_memory_table = std::make_unique<RhiMemoryDescriptors>(device_obj, memory_descriptor_type_sampler,
-		SAMPLER_DESCRIPTORS_COUNT);
-	rtv_memory_table = std::make_unique<RhiMemoryDescriptors>(device_obj, memory_descriptor_type_rtv,
-		RTV_HEAP_DESCRIPTORS_COUNT);
-	dsv_memory_table = std::make_unique<RhiMemoryDescriptors>(device_obj, memory_descriptor_type_dsv,
-		DSV_DESCRIPTORS_COUNT);
-}
-
-static void memory_descriptors_end() {
-
-	buffers_memory_table.reset();
-	samplers_memory_table.reset();
-	rtv_memory_table.reset();
-	dsv_memory_table.reset();
-}
-
-static void group_buffer_barrier_add(RHI_BARRIER_GROUP* group,
-	RHI_BUFFER* buffer,
-	barrier_sync_stage sync_before, barrier_access access_before,
-	barrier_sync_stage sync_after, barrier_access access_after,
-	size_t position) {
-
-	RHI_BARRIER_DESC barrier_desc;
-	barrier_desc.type = barrier_type_buffer;
-	barrier_desc.sync_before = sync_before;
-	barrier_desc.sync_after = sync_after;
-	barrier_desc.access_before = access_before;
-	barrier_desc.access_after = access_after;
-	barrier_desc.buffer = buffer;
-	barrier_desc.group_position = position;
-	rhi_barrier_group_add(group, &barrier_desc);
-}
-
-static void group_texture_barrier_add(RHI_BARRIER_GROUP* group,
-	RHI_BUFFER* buffer,
-	barrier_sync_stage sync_before, barrier_access access_before,
-	barrier_sync_stage sync_after, barrier_access access_after,
-	barrier_texture_layout layout_before, barrier_texture_layout layout_after,
-	size_t position, RHI_SUBRESOURCE_RANGE* subresource_range = nullptr) {
-
-	RHI_BARRIER_DESC barrier_desc;
-	barrier_desc.type = barrier_type_texture;
-	barrier_desc.sync_before = sync_before;
-	barrier_desc.sync_after = sync_after;
-	barrier_desc.access_before = access_before;
-	barrier_desc.access_after = access_after;
-	barrier_desc.buffer = buffer;
-	barrier_desc.layout_before = layout_before;
-	barrier_desc.layout_after = layout_after;
-	barrier_desc.group_position = position;
-	barrier_desc.subresources = (subresource_range) ? *subresource_range : RHI_SUBRESOURCE_RANGE({});
-	rhi_barrier_group_add(group, &barrier_desc);
-}
-
 void test_rt_triangle() {
 
 	constexpr size_t MAX_COMMAND_ALLOCATORS = 8;
@@ -109,7 +15,8 @@ void test_rt_triangle() {
 	device_desc.copy_queue_count = 1;
 	device_desc.shader_model = hlsl_shader_model_6_8;
 	device.reset(rhi_create_device(&device_desc));
-	memory_descriptors_init(device.get());
+	memory_descriptors_init(device.get(), BUFFERS_DESCRIPTORS_COUNT_DEFAULT, SAMPLER_DESCRIPTORS_COUNT_DEFAULT,
+		RTV_HEAP_DESCRIPTORS_COUNT_DEFAULT, DSV_DESCRIPTORS_COUNT_DEFAULT);
 	{
 		std::unique_ptr<RHI_COMMAND_QUEUE> command_queue;
 		std::unique_ptr<RHI_SWAP_CHAIN> swap_chain;
@@ -135,14 +42,12 @@ void test_rt_triangle() {
 		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT> bvh_descriptor_slot;
 		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT> render_target_descriptor_slot;
 		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT> camera_constant_buffer_descriptor_slot;
-
-		std::unique_ptr<RHI_BARRIER_GROUP> copy_buffer_barrier_sync_before, copy_buffer_barrier_sync_after;
-		std::unique_ptr<RHI_BARRIER_GROUP> buffer_barrier_sync_before, buffer_barrier_sync_after;
-		std::unique_ptr<RHI_BARRIER_GROUP> copy_render_target_barrier_sync_before, copy_render_target_barrier_sync_after;
-		
 		RHI_VOID_PTR camera_constant_buffer_ptr;
 		float4x4 rotation_matrix = float4x4::Identity();
 
+		std::unique_ptr<RHI_BARRIER_GROUP> render_target_barrier_sync_before, render_target_barrier_sync_after;
+		std::unique_ptr<RHI_BARRIER_GROUP> rt_render_barrier_sync;
+		
 		ObjectCB triangle_transforms;
 		triangle_transforms.world = float4x4::Identity();
 
@@ -162,7 +67,7 @@ void test_rt_triangle() {
 		camera.tanHalfFov =
 			0.7002075f;
 
-		camera.aspect = image_aspect;
+		camera.aspect = get_image_aspect();
 
 		const std::filesystem::path shaders_folder = get_executable_folder("shaders");
 
@@ -218,7 +123,6 @@ void test_rt_triangle() {
 			render_pass_desc.device = device.get();
 			render_pass.reset(rhi_render_pass_create(&render_pass_desc));
 			render_pass->view_port = vp;
-
 
 			RhiMemoryDescriptors& resources_memory_descriptor = get_buffers_memory_descriptors();
 
@@ -310,9 +214,9 @@ void test_rt_triangle() {
 			// create geometry buffers
 			RHI_VERTEX_BUFFER_DESC vb_desc;
 			vb_desc.device = device.get();
-			vb_desc.count = vertex_count;
-			vb_desc.length = vertex_count * sizeof(Vertex);
-			vb_desc.stride = sizeof(Vertex);
+			vb_desc.count = get_triangle_vertex_count();
+			vb_desc.length = get_triangle_vertex_count() * sizeof(TriangleVertex);
+			vb_desc.stride = sizeof(TriangleVertex);
 			vb_desc.format = resource_format_float3;
 			vb_desc.memory_type = buffer_memory_type_gpu_read_only;
 			vb_desc.type = buffer_type_raw;
@@ -321,8 +225,8 @@ void test_rt_triangle() {
 
 			RHI_INDEX_BUFFER_DESC ib_desc;
 			ib_desc.device = device.get();
-			ib_desc.count = index_count;
-			ib_desc.length = sizeof(uint16_t) * index_count;
+			ib_desc.count = get_triangle_index_count();
+			ib_desc.length = sizeof(uint16_t) * get_triangle_index_count();
 			ib_desc.stride = sizeof(uint16_t);
 			ib_desc.format = resource_format_uint16;
 			ib_desc.memory_type = buffer_memory_type_gpu_read_only;
@@ -339,102 +243,60 @@ void test_rt_triangle() {
 			shared_camera_buffer_desc.mips = 1;
 			shared_camera_constant_buffer.reset(rhi_buffers_create_constant(&shared_camera_buffer_desc));
 
-			// open cb for write
-			camera_constant_buffer_ptr = rhi_buffers_map_open(shared_camera_constant_buffer.get(), 0, sizeof(CameraCBRT));
-
-			std::unique_ptr<RHI_BUFFER> shared_vertex_buffer;
-			std::unique_ptr<RHI_BUFFER> shared_index_buffer;
-
 			// barrier config
-			copy_buffer_barrier_sync_before.reset(rhi_barrier_group_create(barrier_type_buffer, 2));
-			copy_buffer_barrier_sync_after.reset(rhi_barrier_group_create(barrier_type_buffer, 2));
-			buffer_barrier_sync_before.reset(rhi_barrier_group_create(barrier_type_buffer, 2));
-			buffer_barrier_sync_after.reset(rhi_barrier_group_create(barrier_type_buffer, 2));
-			copy_render_target_barrier_sync_before.reset(rhi_barrier_group_create(barrier_type_texture, 2));
-			copy_render_target_barrier_sync_after.reset(rhi_barrier_group_create(barrier_type_texture, 2));
+			render_target_barrier_sync_before.reset(rhi_barrier_group_create(barrier_type_texture, 2));
+			render_target_barrier_sync_after.reset(rhi_barrier_group_create(barrier_type_texture, 2));
+			rt_render_barrier_sync.reset(rhi_barrier_group_create(barrier_type_global, 1));
 
-			group_buffer_barrier_add(copy_buffer_barrier_sync_before.get(),
-				vertex_buffer.get(),
-				barrier_sync_stage_none, barrier_access_none,
-				barrier_sync_stage_copy, barrier_access_copy_dest,
-				0);
-
-			group_buffer_barrier_add(copy_buffer_barrier_sync_before.get(),
-				index_buffer.get(),
-				barrier_sync_stage_none, barrier_access_none,
-				barrier_sync_stage_copy, barrier_access_copy_dest,
-				1);
-
-			group_buffer_barrier_add(copy_buffer_barrier_sync_after.get(),
-				vertex_buffer.get(),
-				barrier_sync_stage_copy, barrier_access_copy_dest,
-				barrier_sync_stage_none, barrier_access_none,
-				0);
-
-			group_buffer_barrier_add(copy_buffer_barrier_sync_after.get(),
-				index_buffer.get(),
-				barrier_sync_stage_copy, barrier_access_copy_dest,
-				barrier_sync_stage_none, barrier_access_none,
-				1);
-
-			group_texture_barrier_add(copy_render_target_barrier_sync_before.get(),
+			// render target texture barrier
+			// src texture
+			group_texture_barrier_add(render_target_barrier_sync_before.get(),
 				nullptr,
 				barrier_sync_stage_none, barrier_access_none,
 				barrier_sync_stage_copy, barrier_access_copy_source,
 				barrier_texture_layout_undefined, barrier_texture_layout_copy_source,
 				0);
 
-			group_texture_barrier_add(copy_render_target_barrier_sync_before.get(),
+			group_texture_barrier_add(render_target_barrier_sync_after.get(),
+				nullptr,
+				barrier_sync_stage_copy, barrier_access_copy_source,
+				barrier_sync_stage_none, barrier_access_none,
+				barrier_texture_layout_copy_source, barrier_texture_layout_common,
+				0);
+
+			// dest texture
+			group_texture_barrier_add(render_target_barrier_sync_before.get(),
 				nullptr,
 				barrier_sync_stage_none, barrier_access_none,
 				barrier_sync_stage_copy, barrier_access_copy_dest,
 				barrier_texture_layout_undefined, barrier_texture_layout_copy_dest,
 				1);
 
-			group_texture_barrier_add(copy_render_target_barrier_sync_after.get(),
-				nullptr,
-				barrier_sync_stage_copy, barrier_access_copy_source,
-				barrier_sync_stage_all_graphics, barrier_access_common_read,
-				barrier_texture_layout_copy_source, barrier_texture_layout_common,
-				0);
-
-			group_texture_barrier_add(copy_render_target_barrier_sync_after.get(),
+			group_texture_barrier_add(render_target_barrier_sync_after.get(),
 				nullptr,
 				barrier_sync_stage_copy, barrier_access_copy_dest,
-				barrier_sync_stage_all_graphics, barrier_access_common_read,
+				barrier_sync_stage_none, barrier_access_none,
 				barrier_texture_layout_copy_dest, barrier_texture_layout_present,
 				1);
 
-			group_buffer_barrier_add(buffer_barrier_sync_before.get(),
-				vertex_buffer.get(),
+			// rt barriers
+			group_global_barrier_add(rt_render_barrier_sync.get(),
 				barrier_sync_stage_none, barrier_access_none,
-				barrier_sync_stage_all_graphics, barrier_access_shader_resource_read,
+				barrier_sync_stage_bvh, barrier_access_bvh_write,
 				0);
 
-			group_buffer_barrier_add(buffer_barrier_sync_before.get(),
-				index_buffer.get(),
-				barrier_sync_stage_none, barrier_access_none,
-				barrier_sync_stage_all_graphics, barrier_access_shader_resource_read,
-				1);
+			// open cb for write
+			camera_constant_buffer_ptr = rhi_buffers_map_open(shared_camera_constant_buffer.get(), 0, sizeof(CameraCBRT));
 
-			group_buffer_barrier_add(buffer_barrier_sync_after.get(),
-				vertex_buffer.get(),
-				barrier_sync_stage_all_graphics, barrier_access_shader_resource_read,
-				barrier_sync_stage_none, barrier_access_none,
-				0);
-
-			group_buffer_barrier_add(buffer_barrier_sync_after.get(),
-				index_buffer.get(),
-				barrier_sync_stage_all_graphics, barrier_access_shader_resource_read,
-				barrier_sync_stage_none, barrier_access_none,
-				1);
+			std::unique_ptr<RHI_BUFFER> shared_vertex_buffer;
+			std::unique_ptr<RHI_BUFFER> shared_index_buffer;
 
 			rhi_command_queue_execute(command_queue.get(), true, [&](RHI_VOID_PTR UNUSED_PARAM(native_command_queue_impl),
 				std::vector<RHI_COMMAND_BUFFER*>* command_buffer_list) {
 
 					rhi_command_buffer_record(command_buffer.get(), [&](RHI_VOID_PTR UNUSED_PARAM(native_command_buffer_impl)) {
-
-						auto vertices_ptr = &vertices[0];
+									
+						auto vertices_ptr = get_triangle_vertices();
 
 						// cpu bridge buffer uploading
 						{
@@ -445,7 +307,8 @@ void test_rt_triangle() {
 							shared_buffer_desc.type = buffer_type_raw;
 							shared_buffer_desc.mips = 1;
 							shared_vertex_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));
-							rhi_buffers_map_write(shared_vertex_buffer.get(), vertices_ptr, 0, shared_buffer_desc.length);							
+							rhi_buffers_map_write(shared_vertex_buffer.get(), vertices_ptr, 0, shared_buffer_desc.length);
+							rhi_buffers_gpu_upload(command_buffer.get(), shared_vertex_buffer.get(), vertex_buffer.get());
 						}
 
 						// cpu bridge buffer uploading
@@ -457,13 +320,9 @@ void test_rt_triangle() {
 							shared_buffer_desc.type = buffer_type_raw;
 							shared_buffer_desc.mips = 1;
 							shared_index_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));
-							rhi_buffers_map_write(shared_index_buffer.get(), &indices[0], 0, shared_buffer_desc.length);							
+							rhi_buffers_map_write(shared_index_buffer.get(), get_triangle_indices(), 0, shared_buffer_desc.length);
+							rhi_buffers_gpu_upload(command_buffer.get(), shared_index_buffer.get(), index_buffer.get());
 						}
-
-						rhi_barrier_group_emit(command_buffer.get(), copy_buffer_barrier_sync_before.get());
-						rhi_buffers_gpu_upload(command_buffer.get(), shared_vertex_buffer.get(), vertex_buffer.get());
-						rhi_buffers_gpu_upload(command_buffer.get(), shared_index_buffer.get(), index_buffer.get());
-						rhi_barrier_group_emit(command_buffer.get(), copy_buffer_barrier_sync_after.get());
 
 						RHI_RT_BVH_DESC blas_desc;
 						blas_desc.device = device.get();
@@ -472,9 +331,12 @@ void test_rt_triangle() {
 						RHI_BUFFER* ib = index_buffer.get();
 						blas_desc.vertex_buffer = &vb;
 						blas_desc.index_buffer = &ib;
-						blas_desc.count = 1;
+						blas_desc.count = 1;					
+
 						bvh.reset(rhi_rt_bvh_create(&blas_desc));
 
+						//rhi_barrier_group_emit(command_buffer.get(), rt_render_barrier_sync.get());
+							
 						float* matrices[] = { reinterpret_cast<float*>(&rotation_matrix) };
 
 
@@ -550,7 +412,6 @@ void test_rt_triangle() {
 
 		callbacks.get()->on_idle = ([&](const RHI_WINDOW* UNUSED_PARAM(window)) {
 
-
 			rt_render_pass->pipeline = pipeline.get();
 
 			float dt = get_delta_time();
@@ -566,17 +427,12 @@ void test_rt_triangle() {
 			inst_desc.transforms_count = 1;
 			tlas_desc.instance_info_count = 1;
 			tlas_desc.read_only = false;
-			tlas_desc.total_instances = 1;
-		
+			tlas_desc.total_instances = 1;		
+
 			swap_chain->current_image_index = rhi_swap_chain_get_current_buffer_id(swap_chain.get());
 			command_buffer->rtv_memory_descriptor = get_rtv_memory_descriptors();
 			command_buffer->dsv_memory_descriptor = get_dsv_memory_descriptors();
 			render_pass->render_target_view = views[swap_chain->current_image_index].get();
-
-			rhi_barrier_update_buffer(copy_render_target_barrier_sync_before.get(), 0, dynamic_cast<RHI_BUFFER*>(render_target.get()));
-			rhi_barrier_update_buffer(copy_render_target_barrier_sync_before.get(), 1, render_pass->render_target_view->buffer);
-			rhi_barrier_update_buffer(copy_render_target_barrier_sync_after.get(), 0, dynamic_cast<RHI_BUFFER*>(render_target.get()));
-			rhi_barrier_update_buffer(copy_render_target_barrier_sync_after.get(), 1, render_pass->render_target_view->buffer);
 
 			rhi_command_queue_execute(command_queue.get(), true, [&](
 				RHI_VOID_PTR UNUSED_PARAM(native_command_queue_impl),
@@ -585,7 +441,10 @@ void test_rt_triangle() {
 					rhi_command_buffer_record(command_buffer.get(),
 						[&](RHI_VOID_PTR UNUSED_PARAM(native_command_buffer_impl)) {
 
-						rhi_rt_bvh_update_geometry_instances(&tlas_desc, bvh_instances.get());							
+
+						rhi_rt_bvh_update_geometry_instances(&tlas_desc, bvh_instances.get());
+
+						//	rhi_barrier_group_emit(command_buffer.get(), rt_render_barrier_sync.get());
 
 						rhi_render_pass_execute_rt_mode(rt_render_pass.get(), command_buffer.get(), [&] {
 								
@@ -597,9 +456,13 @@ void test_rt_triangle() {
 
 						memcpy(camera_constant_buffer_ptr, &camera, sizeof(CameraCBRT));
 
-						rhi_barrier_group_emit(command_buffer.get(), copy_render_target_barrier_sync_before.get());
+						rhi_barrier_update_buffer(render_target_barrier_sync_before.get(), 0, dynamic_cast<RHI_BUFFER*>(render_target.get()));
+						rhi_barrier_update_buffer(render_target_barrier_sync_before.get(), 1, render_pass->render_target_view->buffer);
+						rhi_barrier_update_buffer(render_target_barrier_sync_after.get(), 0, dynamic_cast<RHI_BUFFER*>(render_target.get()));
+						rhi_barrier_update_buffer(render_target_barrier_sync_after.get(), 1, render_pass->render_target_view->buffer);
+						rhi_barrier_group_emit(command_buffer.get(), render_target_barrier_sync_before.get());
 						rhi_command_buffer_copy_texture(command_buffer.get(), dynamic_cast<RHI_TEXTURE_2D*>(render_pass->render_target_view->buffer.get()), render_target.get());
-						rhi_barrier_group_emit(command_buffer.get(), copy_render_target_barrier_sync_after.get());
+						rhi_barrier_group_emit(command_buffer.get(), render_target_barrier_sync_after.get());
 					});
 					command_buffer_list->push_back(command_buffer.get());
 				});
@@ -642,11 +505,6 @@ void test_rt_triangle() {
 		delete command_allocator_pool[queue_type_compute];
 		delete command_allocator_pool[queue_type_copy];
 		swap_chain.reset();
-
-		buffers_memory_table.reset();
-		rtv_memory_table.reset();
-		dsv_memory_table.reset();
-		samplers_memory_table.reset();
 	}
 	memory_descriptors_end();
 }

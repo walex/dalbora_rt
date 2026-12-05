@@ -1,18 +1,25 @@
 #ifndef __test_api_helpers_hpp__
 #define __test_api_helpers_hpp__
 
+#include "platform.hpp"
+
 #include "D:\src\MathLib\ml.h"
 constexpr float XM_PI = 3.141592654f;
 constexpr float XMConvertToRadians(float fDegrees) noexcept { return fDegrees * (XM_PI / 180.0f); }
 constexpr float XMConvertToDegrees(float fRadians) noexcept { return fRadians * (180.0f / XM_PI); }
 constexpr float XM_PIDIV4 = 0.785398163f;
 
-struct Vertex
+#define BUFFERS_DESCRIPTORS_COUNT_DEFAULT 1000
+#define RTV_HEAP_DESCRIPTORS_COUNT_DEFAULT 8
+#define DSV_DESCRIPTORS_COUNT_DEFAULT 1
+#define SAMPLER_DESCRIPTORS_COUNT_DEFAULT 128
+
+struct TriangleVertex
 {
 	float x, y, z;
 };
 
-struct VertexUV
+struct TriangleVertexUV
 {
 	float x, y, z;
 	float u, v;
@@ -41,55 +48,6 @@ struct ALIGN_AS_BEGIN(256) CameraCBRT
 	float pad0;      
 	float pad1;      
 } ALIGN_AS_END;
-
-inline void get_transforms(const float aspect, float4x4& world, float4x4& view, float4x4& projection)
-{
-
-	world = float4x4::Identity();
-
-	float3 camera_pos =
-		float3(0.0f, 0.0f, 3.0f);
-
-	float3 camera_forward =
-		float3(0.0f, 0.0f, 1.0f);
-
-	float3 camera_right =
-		float3(1.0f, 0.0f, 0.0f);
-
-	float3 camera_up =
-		normalize(cross(camera_forward, camera_right));
-
-	view.ca[0] = float4(
-		camera_right.x,
-		camera_right.y,
-		camera_right.z,
-		0.0f);
-
-	view.ca[1] = float4(
-		camera_up.x,
-		camera_up.y,
-		camera_up.z,
-		0.0f);
-
-	view.ca[2] = float4(
-		camera_forward.x,
-		camera_forward.y,
-		camera_forward.z,
-		0.0f);
-
-	view.ca[3] = float4(
-		camera_pos.x,
-		camera_pos.y,
-		camera_pos.z,
-		1.0f);
-
-	projection.SetupByHalfFovy(XM_PIDIV4*0.5f, aspect, 0.1f, 100.0f, PROJ_LEFT_HANDED);
-
-	if (rhi_get_device_type() == rhi_device_type_vulkan) {
-		projection.a11 *= -1.0f; // Invierte el eje Y para compensar el NDC de Vulkan
-	}
-
-}
 
 inline float get_delta_time()
 {
@@ -120,4 +78,47 @@ inline float4x4 rotate_triangle(float dt) {
 	return rotation;
 }
 
+struct RHI_DEVICE;
+struct RHI_BARRIER_GROUP;
+struct RHI_BUFFER;
+struct RHI_SUBRESOURCE_RANGE;
+
+class RhiMemoryDescriptors;
+
+enum barrier_sync_stage;
+enum barrier_access;
+enum barrier_texture_layout;
+
+void memory_descriptors_init(RHI_DEVICE* device, size_t buffers_descriptors_count,
+	size_t samplers_descriptors_count, size_t rtv_descriptors_count, size_t dsv_descriptors_count,
+	const std::vector<size_t>& buffer_group_indices = { 5, 5, 5 });
+void memory_descriptors_end();
+RhiMemoryDescriptors& get_buffers_memory_descriptors();
+RhiMemoryDescriptors& get_rtv_memory_descriptors();
+RhiMemoryDescriptors& get_dsv_memory_descriptors();
+RhiMemoryDescriptors& get_samplers_memory_descriptors();
+
+void get_transforms(const float aspect, float4x4& world, float4x4& view, float4x4& projection);
+TriangleVertex* get_triangle_vertices();
+TriangleVertexUV* get_triangle_vertices_uv();
+uint16_t* get_triangle_indices();
+float get_image_aspect();
+unsigned int get_triangle_vertex_count();
+unsigned int get_triangle_vertex_uv_count();
+unsigned int get_triangle_index_count();
+void group_global_barrier_add(RHI_BARRIER_GROUP* group,
+	barrier_sync_stage sync_before, barrier_access access_before,
+	barrier_sync_stage sync_after, barrier_access access_after,
+	size_t position);
+void group_buffer_barrier_add(RHI_BARRIER_GROUP* group,
+	RHI_BUFFER* buffer,
+	barrier_sync_stage sync_before, barrier_access access_before,
+	barrier_sync_stage sync_after, barrier_access access_after,
+	size_t position);
+void group_texture_barrier_add(RHI_BARRIER_GROUP* group,
+	RHI_BUFFER* buffer,
+	barrier_sync_stage sync_before, barrier_access access_before,
+	barrier_sync_stage sync_after, barrier_access access_after,
+	barrier_texture_layout layout_before, barrier_texture_layout layout_after,
+	size_t position, RHI_SUBRESOURCE_RANGE* subresource_range = nullptr);
 #endif

@@ -19,7 +19,7 @@ RHI_RT_BVH* dx12_rt_bvh_create(const RHI_RT_BVH_DESC* const desc)
 	ASSERT_HRESULT_SUCCESS(i_device_0->QueryInterface(IID_PPV_ARGS(&i_device)));
 	ASSERT_PTR(i_device);
 
-	Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList4> i_command_buffer;
+	Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList7> i_command_buffer;
 	ASSERT_HRESULT_SUCCESS(i_command_buffer_0->QueryInterface(IID_PPV_ARGS(&i_command_buffer)));
 	ASSERT_PTR(i_command_buffer);
 
@@ -85,6 +85,7 @@ RHI_RT_BVH* dx12_rt_bvh_create(const RHI_RT_BVH_DESC* const desc)
 	std::unique_ptr<RHI_BUFFER> blas_buffer_impl;
 	blas_buffer_impl.reset(dx12_buffers_create_linear(&buffer_desc));
 	buffer_desc.type = buffer_type_raw;
+	buffer_desc.resource_flags = resource_flags_shader_read_write;
 	buffer_desc.length = blasInfo.ScratchDataSizeInBytes;
 	std::unique_ptr<RHI_BUFFER> scratch_buffer_impl;
 	scratch_buffer_impl.reset(dx12_buffers_create_linear(&buffer_desc));
@@ -100,6 +101,8 @@ RHI_RT_BVH* dx12_rt_bvh_create(const RHI_RT_BVH_DESC* const desc)
 	build_desc.DestAccelerationStructureData = i_blas_buffer->GetGPUVirtualAddress();
 	build_desc.ScratchAccelerationStructureData = i_scratch_buffer->GetGPUVirtualAddress();
 
+	i_command_buffer->BuildRaytracingAccelerationStructure(&build_desc, 0, nullptr);
+
 	DX_RT_BVH* result = new DX_RT_BVH();
 	ASSERT_PTR(result);
 	
@@ -108,14 +111,13 @@ RHI_RT_BVH* dx12_rt_bvh_create(const RHI_RT_BVH_DESC* const desc)
 	result->set_handle(i_blas_buffer);
 	result->scratch_handle.set_handle(i_scratch_buffer);
 
-
 	///---------------------------------------------------------------
 
 	//dx12_command_buffer_resource_barrier_transition_and_restore(*static_cast<DX_COMMAND_BUFFER*>(desc->command_buffer),
 	//	resources,
 	//	resources_states,
 	//	[&]() {
-	//		i_command_buffer->BuildRaytracingAccelerationStructure(&build_desc, 0, nullptr);
+	//		
 	//	});
 
 	// UAV barrier BLAS
@@ -198,6 +200,7 @@ RHI_BUFFER* dx12_rt_bvh_build_geometry_instances(const RHI_RT_BVH_GEOMETRY_DESC*
 	std::unique_ptr<RHI_BUFFER> tlas_buffer_impl;
 	tlas_buffer_impl.reset(dx12_buffers_create_linear(&buffer_desc));
 	buffer_desc.type = buffer_type_raw;
+	buffer_desc.resource_flags = resource_flags_shader_read_write;
 	buffer_desc.length = tlas_info.ScratchDataSizeInBytes;
 	std::unique_ptr<RHI_BUFFER> scratch_buffer_impl;
 	scratch_buffer_impl.reset(dx12_buffers_create_linear(&buffer_desc));

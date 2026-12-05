@@ -9,7 +9,7 @@ static T* buffers_create_2d_dx12(const RHI_BUFFER_2D_DESC* const desc)
 	ASSERT_PTR(desc->device);
 
 	D3D12_RESOURCE_FLAGS flags = D3D12_RESOURCE_FLAG_NONE;
-	D3D12_RESOURCE_STATES initial_state = D3D12_RESOURCE_STATE_COMMON;
+	D3D12_BARRIER_LAYOUT initial_state = D3D12_BARRIER_LAYOUT_UNDEFINED;
 	std::unique_ptr<D3D12_CLEAR_VALUE> clear_value;
 	buffer_type buffer_type = desc->type;
 	if (buffer_type == buffer_type_depth_stencil) {
@@ -19,11 +19,10 @@ static T* buffers_create_2d_dx12(const RHI_BUFFER_2D_DESC* const desc)
 		clear_value->DepthStencil.Depth = 1.0f;
 		clear_value->DepthStencil.Stencil = 0;
 		buffer_type = buffer_type_image_2d;
-		initial_state = D3D12_RESOURCE_STATE_DEPTH_WRITE;
+		initial_state = D3D12_BARRIER_LAYOUT_DEPTH_STENCIL_WRITE;
 	}
 	else if (buffer_type == buffer_type_bvh) {
-		flags = D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
-		initial_state = D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE;
+		flags = D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS | D3D12_RESOURCE_FLAG_RAYTRACING_ACCELERATION_STRUCTURE;
 	}
 	if ((desc->resource_flags & resource_flags_shader_read_write
 		) == resource_flags_shader_read_write) {
@@ -40,7 +39,7 @@ static T* buffers_create_2d_dx12(const RHI_BUFFER_2D_DESC* const desc)
 	heapProps.CreationNodeMask = 1;
 	heapProps.VisibleNodeMask = 1;
 
-	D3D12_RESOURCE_DESC bufferDesc = {};
+	D3D12_RESOURCE_DESC1 bufferDesc = {};
 	bufferDesc.Dimension = dx12_buffer_type[buffer_type];
 	bufferDesc.Alignment = 0;
 	bufferDesc.Width = static_cast<UINT>(desc->width);
@@ -60,12 +59,18 @@ static T* buffers_create_2d_dx12(const RHI_BUFFER_2D_DESC* const desc)
 	ID3D12Resource* i_resource = nullptr;
 	ID3D12Device* i_device = *static_cast<DX_DEVICE*>(desc->device);
 	ASSERT_PTR(i_device);
-	HRESULT hr = i_device->CreateCommittedResource(
+	Microsoft::WRL::ComPtr<ID3D12Device10> i_device5;
+	ASSERT_HRESULT_SUCCESS(i_device->QueryInterface(IID_PPV_ARGS(&i_device5)));
+	ASSERT_PTR(i_device5);
+	HRESULT hr = i_device5->CreateCommittedResource3(
 		&heapProps,
 		D3D12_HEAP_FLAG_NONE,
 		&bufferDesc,
 		initial_state,
 		clear_value.get(),
+		nullptr,
+		0,
+		nullptr,
 		IID_PPV_ARGS(&i_resource));
 
 	ASSERT_HRESULT_SUCCESS(hr);
@@ -75,7 +80,6 @@ static T* buffers_create_2d_dx12(const RHI_BUFFER_2D_DESC* const desc)
 	ASSERT_PTR(buffer_impl);
 	buffer_impl->length = desc->length;
 	buffer_impl->format = desc->format;
-	buffer_impl->current_state = D3D12_RESOURCE_STATE_COMMON;
 	buffer_impl->stride = desc->stride;
 	buffer_impl->type = desc->type;
 	buffer_impl->set_handle(i_resource);
@@ -99,6 +103,7 @@ static T* buffers_create_dx12(const RHI_BUFFER_DESC* const desc) {
 	desc_2d.width = desc->length;
 	desc_2d.height = 1;
 	desc_2d.stride = desc->stride;
+	desc_2d.resource_flags = desc->resource_flags;
 	return buffers_create_2d_dx12<T>(&desc_2d);
 }
 
@@ -440,7 +445,6 @@ void dx12_buffers_gpu_download_region(RHI_COMMAND_BUFFER* const command_buffer, 
 	ASSERT_PTR(src_buffer);
 	ASSERT_PTR(dest_buffer);
 
-	ID3D12GraphicsCommandList* i_command_buffer = static_cast<ID3D12GraphicsCommandList*>(*static_cast<DX_COMMAND_BUFFER*>(command_buffer));
 	DX_BUFFER* src = const_cast<DX_BUFFER*>(static_cast<const DX_BUFFER*>(src_buffer));
 	DX_BUFFER* dest = static_cast<DX_BUFFER*>(dest_buffer);
 
@@ -465,7 +469,6 @@ void dx12_buffers_gpu_download(RHI_COMMAND_BUFFER* const command_buffer, const R
 	ASSERT_PTR(src_buffer);
 	ASSERT_PTR(dest_buffer);
 
-	ID3D12GraphicsCommandList* i_command_buffer = static_cast<ID3D12GraphicsCommandList*>(*static_cast<DX_COMMAND_BUFFER*>(command_buffer));
 	DX_BUFFER* src = const_cast<DX_BUFFER*>(static_cast<const DX_BUFFER*>(src_buffer));
 	DX_BUFFER* dest = static_cast<DX_BUFFER*>(dest_buffer);
 

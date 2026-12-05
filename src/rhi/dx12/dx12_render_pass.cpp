@@ -112,69 +112,69 @@ void dx12_render_pass_execute_raster_mode(const RHI_RENDER_PASS* const render_pa
 		dsv_handle_ptr = &dsv_handle;
 	}
 
-	UINT heap_count = 0;
-	ID3D12DescriptorHeap* resource_heap = nullptr;
-	// configure heap
-	if (command_buffer->buffer_memory_descriptor) {
-		resource_heap = *static_cast<DX_MEMORY_DESCRIPTOR*>(command_buffer_impl->buffer_memory_descriptor.get());
-		ASSERT_PTR(resource_heap);
-		command_buffer_impl->heaps[heap_count++] = resource_heap;
-	}
+			UINT heap_count = 0;
+			ID3D12DescriptorHeap* resource_heap = nullptr;
+			// configure heap
+			if (command_buffer->buffer_memory_descriptor) {
+				resource_heap = *static_cast<DX_MEMORY_DESCRIPTOR*>(command_buffer_impl->buffer_memory_descriptor.get());
+				ASSERT_PTR(resource_heap);
+				command_buffer_impl->heaps[heap_count++] = resource_heap;
+			}
+			
+			ID3D12DescriptorHeap* sampler_heap = nullptr;
+			if (command_buffer->sampler_memory_descriptor) {
+				sampler_heap = *static_cast<DX_MEMORY_DESCRIPTOR*>(command_buffer_impl->sampler_memory_descriptor.get());
+				ASSERT_PTR(sampler_heap);
+				command_buffer_impl->heaps[heap_count++] = sampler_heap;
+			}
+			i_command_buffer->SetDescriptorHeaps(heap_count, command_buffer_impl->heaps);
 
-	ID3D12DescriptorHeap* sampler_heap = nullptr;
-	if (command_buffer->sampler_memory_descriptor) {
-		sampler_heap = *static_cast<DX_MEMORY_DESCRIPTOR*>(command_buffer_impl->sampler_memory_descriptor.get());
-		ASSERT_PTR(sampler_heap);
-		command_buffer_impl->heaps[heap_count++] = sampler_heap;
-	}
-	i_command_buffer->SetDescriptorHeaps(heap_count, command_buffer_impl->heaps);
+			static float clearColor[] = { 0.1f, 0.2f, 0.4f, 1.0f };
 
-	static float clearColor[] = { 0.1f, 0.2f, 0.4f, 1.0f };
+			const DX_MEMORY_DESCRIPTOR_SLOT* rtv_slot = static_cast<const DX_MEMORY_DESCRIPTOR_SLOT*>(render_target_view_impl->memory_descriptor);
+			const D3D12_CPU_DESCRIPTOR_HANDLE rtv_handle = { rtv_slot->cpu_handle };
+			i_command_buffer->RSSetViewports(1, &dx_vp);
+			i_command_buffer->RSSetScissorRects(1, &dx_scissor);
+			i_command_buffer->OMSetRenderTargets(1, &rtv_handle, FALSE, dsv_handle_ptr);
+			i_command_buffer->ClearRenderTargetView(
+				rtv_handle,
+				clearColor,
+				0,
+				nullptr
+			);
 
-	const DX_MEMORY_DESCRIPTOR_SLOT* rtv_slot = static_cast<const DX_MEMORY_DESCRIPTOR_SLOT*>(render_target_view_impl->memory_descriptor);
-	const D3D12_CPU_DESCRIPTOR_HANDLE rtv_handle = { rtv_slot->cpu_handle };
-	i_command_buffer->RSSetViewports(1, &dx_vp);
-	i_command_buffer->RSSetScissorRects(1, &dx_scissor);
-	i_command_buffer->OMSetRenderTargets(1, &rtv_handle, FALSE, dsv_handle_ptr);
-	i_command_buffer->ClearRenderTargetView(
-		rtv_handle,
-		clearColor,
-		0,
-		nullptr
-	);
+			if (dsv_handle_ptr != nullptr) {
+				i_command_buffer->ClearDepthStencilView(
+					*dsv_handle_ptr,                         // D3D12_CPU_DESCRIPTOR_HANDLE
+					D3D12_CLEAR_FLAG_DEPTH,            // qué limpiar
+					1.0f,                              // depth clear value
+					0,                                 // stencil clear value
+					0,                                 // num rects
+					nullptr                            // rects
+				);
+			}
+			
+			if (pipeline_impl) {				
+				
+				ASSERT_PTR(command_buffer_impl->buffer_memory_descriptor);
 
-	if (dsv_handle_ptr != nullptr) {
-		i_command_buffer->ClearDepthStencilView(
-			*dsv_handle_ptr,                         // D3D12_CPU_DESCRIPTOR_HANDLE
-			D3D12_CLEAR_FLAG_DEPTH,            // qué limpiar
-			1.0f,                              // depth clear value
-			0,                                 // stencil clear value
-			0,                                 // num rects
-			nullptr                            // rects
-		);
-	}
+				D3D12_GPU_DESCRIPTOR_HANDLE gpu_handle = 
+					{ static_cast<DX_MEMORY_DESCRIPTOR*>(command_buffer_impl->buffer_memory_descriptor.get())->gpu_handle };
+				ID3D12PipelineState* i_pipeline = *pipeline_impl;
+				ASSERT_PTR(i_pipeline);
+				i_command_buffer->SetPipelineState(i_pipeline);
+				ID3D12RootSignature* i_signature = *static_cast<DX_PIPELINE_LAYOUT*>(pipeline_impl->layout);
+				ASSERT_PTR(i_signature);
+				i_command_buffer->SetGraphicsRootSignature(i_signature);
+				i_command_buffer->SetGraphicsRootDescriptorTable(0, gpu_handle);
+				if (sampler_heap) {
+					gpu_handle = { static_cast<DX_MEMORY_DESCRIPTOR*>(command_buffer_impl->sampler_memory_descriptor.get())->gpu_handle };
+					i_command_buffer->SetGraphicsRootDescriptorTable(1, gpu_handle);
+				}
+			}
 
-	if (pipeline_impl) {
-
-		ASSERT_PTR(command_buffer_impl->buffer_memory_descriptor);
-
-		D3D12_GPU_DESCRIPTOR_HANDLE gpu_handle =
-		{ static_cast<DX_MEMORY_DESCRIPTOR*>(command_buffer_impl->buffer_memory_descriptor.get())->gpu_handle };
-		ID3D12PipelineState* i_pipeline = *pipeline_impl;
-		ASSERT_PTR(i_pipeline);
-		i_command_buffer->SetPipelineState(i_pipeline);
-		ID3D12RootSignature* i_signature = *static_cast<DX_PIPELINE_LAYOUT*>(pipeline_impl->layout);
-		ASSERT_PTR(i_signature);
-		i_command_buffer->SetGraphicsRootSignature(i_signature);
-		i_command_buffer->SetGraphicsRootDescriptorTable(0, gpu_handle);
-		if (sampler_heap) {
-			gpu_handle = { static_cast<DX_MEMORY_DESCRIPTOR*>(command_buffer_impl->sampler_memory_descriptor.get())->gpu_handle };
-			i_command_buffer->SetGraphicsRootDescriptorTable(1, gpu_handle);
-		}
-	}
-
-	if (callback)
-		callback();
+			if (callback)
+				callback();
 
 	///---------------------------------------------------------------
 

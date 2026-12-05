@@ -2,68 +2,6 @@
 #include "test_api_helpers.hpp"
 #include "tiny_dds_loader.hpp"
 
-static constexpr float image_aspect = 800.0f / 600.0f;
-static constexpr float x = 0.5f;
-
-
-static VertexUV vertices[] =
-{
-	// position  // uv
-	{ 0.0f, 0.5f, 0.0f, 0.5f, 0.0f },
-	{ 0.5f, -0.5f, 0.0f, 1.0f, 1.0f },
-	{ -0.5f, -0.5f, 0.0f, 0.0f, 1.0f },
-};
-
-static constexpr unsigned int vertex_count = sizeof(vertices) / sizeof(VertexUV);
-
-static uint16_t indices[] =
-{
-	0, 1, 2
-};
-static constexpr unsigned int index_count = sizeof(indices) / sizeof(uint16_t);
-
-// memory descriptors
-static std::unique_ptr<RhiMemoryDescriptors> buffers_memory_table;
-static std::unique_ptr<RhiMemoryDescriptors> rtv_memory_table;
-static std::unique_ptr<RhiMemoryDescriptors> dsv_memory_table;
-static std::unique_ptr<RhiMemoryDescriptors> samplers_memory_table;
-
-static RhiMemoryDescriptors& get_buffers_memory_descriptors() {
-	return *buffers_memory_table;
-}
-static RhiMemoryDescriptors& get_rtv_memory_descriptors() {
-	return *rtv_memory_table;
-}
-static RhiMemoryDescriptors& get_dsv_memory_descriptors() {
-	return *dsv_memory_table;
-}
-static RhiMemoryDescriptors& get_samplers_memory_descriptors() {
-	return *samplers_memory_table;
-}
-
-static void memory_descriptors_init(RHI_DEVICE* device) {
-
-	RhiDevice device_obj(device);
-
-	std::vector<size_t> slot_group_start_indices = { 5, 5, 5 };
-	buffers_memory_table = std::make_unique<RhiMemoryDescriptors>(device_obj, memory_descriptor_type_buffer,
-		BUFFERS_DESCRIPTORS_COUNT, slot_group_start_indices);
-	samplers_memory_table = std::make_unique<RhiMemoryDescriptors>(device_obj, memory_descriptor_type_sampler,
-		SAMPLER_DESCRIPTORS_COUNT);
-	rtv_memory_table = std::make_unique<RhiMemoryDescriptors>(device_obj, memory_descriptor_type_rtv,
-		RTV_HEAP_DESCRIPTORS_COUNT);
-	dsv_memory_table = std::make_unique<RhiMemoryDescriptors>(device_obj, memory_descriptor_type_dsv,
-		DSV_DESCRIPTORS_COUNT);
-}
-
-static void memory_descriptors_end() {
-
-	buffers_memory_table.reset();
-	samplers_memory_table.reset();
-	rtv_memory_table.reset();
-	dsv_memory_table.reset();
-}
-
 void test_raster_textured_triangle_obj() {
 
 	constexpr size_t MAX_COMMAND_ALLOCATORS = 8;
@@ -79,7 +17,15 @@ void test_raster_textured_triangle_obj() {
 	device_desc.features = device_features_enable_texture_sampling;
 	device.create(device_desc);
 
-	memory_descriptors_init(device);
+	constexpr size_t constant_shader_registers_count = 2;
+	constexpr size_t read_only_shader_registers_count = 1;
+	constexpr size_t rw_shader_registers_count = 0;
+	constexpr size_t resources_count = constant_shader_registers_count + read_only_shader_registers_count + rw_shader_registers_count;
+	constexpr size_t sampler_shaders_registers_count = 1;
+
+	memory_descriptors_init(device, resources_count, SAMPLER_DESCRIPTORS_COUNT_DEFAULT,
+		RTV_HEAP_DESCRIPTORS_COUNT_DEFAULT, DSV_DESCRIPTORS_COUNT_DEFAULT,
+		{ constant_shader_registers_count,read_only_shader_registers_count, rw_shader_registers_count });
 
 	RhiCommandAllocatorPool::Initialize(device, MAX_COMMAND_ALLOCATORS, queue_type_graphics);
 	RhiCommandAllocatorPool::Initialize(device, MAX_COMMAND_ALLOCATORS, queue_type_compute);
@@ -102,7 +48,7 @@ void test_raster_textured_triangle_obj() {
 
 		CameraCB camera;
 		ObjectCB triangle_transforms;
-		get_transforms(image_aspect, triangle_transforms.world, camera.view, camera.projection);
+		get_transforms(get_image_aspect(), triangle_transforms.world, camera.view, camera.projection);
 
 
 		RhiWindow window;
@@ -136,17 +82,7 @@ void test_raster_textured_triangle_obj() {
 			vp.min_z = 0.0f;
 			vp.max_z = 1.0f;
 
-			constexpr size_t constant_shader_registers_count = 2;
-			constexpr size_t read_only_shader_registers_count = 1;
-			constexpr size_t rw_shader_registers_count = 0;
-			constexpr size_t resources_count = constant_shader_registers_count + read_only_shader_registers_count + rw_shader_registers_count;
-			constexpr size_t sampler_shaders_registers_count = 1;
-
-			std::vector<size_t> slot_group_start_indices = { constant_shader_registers_count,
-				read_only_shader_registers_count, rw_shader_registers_count };
-			buffers_memory_table = std::make_unique<RhiMemoryDescriptors>(device, memory_descriptor_type_buffer,
-				resources_count, slot_group_start_indices);
-			command_buffer.set_buffers_memory_descriptor(*buffers_memory_table);
+			command_buffer.set_buffers_memory_descriptor(get_buffers_memory_descriptors());
 			command_buffer.set_sampler_memory_descriptor(get_samplers_memory_descriptors());
 
 			RhiSharedBuffer shared_vertex_buffer;
@@ -158,7 +94,7 @@ void test_raster_textured_triangle_obj() {
 			const std::string vertex_shader_file = shader_file.string();
 			const std::string pixel_shader_file = shader_file.string();
 
-			size_t indices_size = sizeof(indices);
+			size_t indices_size = sizeof(get_triangle_indices());
 			size_t indices_stride = sizeof(uint16_t);
 
 			// add input descriptors
@@ -166,8 +102,8 @@ void test_raster_textured_triangle_obj() {
 			pipeline.add_input_descriptor("TEXCOORD", 12, resource_format_float2);
 
 			// save geometry buffers
-			size_t vertices_size(sizeof(vertices));
-			size_t vertices_stride = sizeof(vertices[0]);
+			size_t vertices_size(sizeof(get_triangle_vertices_uv()));
+			size_t vertices_stride = sizeof(get_triangle_vertices_uv()[0]);
 
 			// setup pipeline layout
 			// add layout descriptors ( order mathers )
@@ -230,7 +166,7 @@ void test_raster_textured_triangle_obj() {
 			shared_vertex_buffer.create(device, vertices_size);
 			{
 				auto v_map_info = shared_vertex_buffer.map(0, vertices_size);
-				memcpy(v_map_info.get_data(), vertices,
+				memcpy(v_map_info.get_data(), get_triangle_vertices_uv(),
 					v_map_info.get_length());
 			}
 
@@ -240,7 +176,7 @@ void test_raster_textured_triangle_obj() {
 			shared_index_buffer.create(device, indices_size);
 			{
 				auto i_map_info = shared_index_buffer.map(0, indices_size);
-				memcpy(i_map_info.get_data(), indices,
+				memcpy(i_map_info.get_data(), get_triangle_indices(),
 					i_map_info.get_length());
 			}
 

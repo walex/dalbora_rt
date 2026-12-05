@@ -3,19 +3,6 @@
 
 #include "rhi_impl.hpp"
 
-// TODO REMOVE THIS
-#define RESOURCES_HEAP_ENABLE true
-#define BUFFERS_DESCRIPTORS_COUNT 1000
-
-#define RTV_HEAP_ENABLE true
-#define RTV_HEAP_DESCRIPTORS_COUNT 8
-
-#define DSV_HEAP_ENABLE true
-#define DSV_DESCRIPTORS_COUNT 1
-
-#define SAMPLER_HEAP_ENABLE true
-#define SAMPLER_DESCRIPTORS_COUNT 128
-
 class RhiDevice;
 class RhiMemoryDescriptorSlot;
 class RhiMemoryDescriptors

@@ -384,4 +384,18 @@ observer_ptr<T> make_observer_ptr(U* ptr) {
 #define ALIGN_AS_END
 #endif
 
+#define IMPLEMENT_ENUM_CLASS_LOGICAL_OPERATIONS(__op__) \
+inline constexpr __op__ operator|(__op__ a, __op__ b) { \
+using T = std::underlying_type_t<__op__>; \
+return static_cast<__op__>(static_cast<T>(a) | static_cast<T>(b)); \
+} \
+inline constexpr __op__ operator&(__op__ a, __op__ b) { \
+	using T = std::underlying_type_t<__op__>; \
+	return static_cast<__op__>(static_cast<T>(a) & static_cast<T>(b)); \
+} \
+inline __op__& operator|=(__op__& a, __op__ b) { \
+a = a | b; \
+return a; \
+}
+
 #endif

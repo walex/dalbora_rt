@@ -29,7 +29,6 @@ struct DX_HANDLE
 
 struct DX_RESOURCE
 	: public DX_HANDLE<ID3D12Resource> {
-	std::atomic<D3D12_RESOURCE_STATES> current_state = D3D12_RESOURCE_STATE_COMMON;
 };
 
 struct DX_DEVICE 

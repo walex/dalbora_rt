@@ -91,34 +91,34 @@ void dx12_texture_2d_gpu_upload(RHI_COMMAND_BUFFER* const command_buffer,
 	ID3D12Resource* i_texture = *static_cast<DX_TEXTURE_2D*>(dest_buffer);
 	ASSERT_PTR(i_texture);
 
-	for (UINT i = 0; i < static_cast<UINT>(dest_buffer->mip_maps.size()); ++i)
-	{
-		auto& mip = dest_buffer->mip_maps[i];
+			for (UINT i = 0; i < static_cast<UINT>(dest_buffer->mip_maps.size()); ++i)
+			{
+				auto& mip = dest_buffer->mip_maps[i];
 
-		D3D12_TEXTURE_COPY_LOCATION src = {};
-		src.pResource = *static_cast<const DX_BUFFER*>(src_buffer);
-		src.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
-		src.PlacedFootprint.Footprint.Format = dx12_resource_format_type[mip.format];
-		src.PlacedFootprint.Footprint.Width = static_cast<UINT>(mip.width);
-		src.PlacedFootprint.Footprint.Height = static_cast<UINT>(mip.height);
-		src.PlacedFootprint.Footprint.Depth = static_cast<UINT>(mip.depth);
-		src.PlacedFootprint.Footprint.RowPitch = static_cast<UINT>(mip.pitch);
-		src.PlacedFootprint.Offset = static_cast<UINT64>(mip.offset);
+				D3D12_TEXTURE_COPY_LOCATION src = {};
+				src.pResource = *static_cast<const DX_BUFFER*>(src_buffer);
+				src.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
+				src.PlacedFootprint.Footprint.Format = dx12_resource_format_type[mip.format];
+				src.PlacedFootprint.Footprint.Width = static_cast<UINT>(mip.width);
+				src.PlacedFootprint.Footprint.Height = static_cast<UINT>(mip.height);
+				src.PlacedFootprint.Footprint.Depth = static_cast<UINT>(mip.depth);
+				src.PlacedFootprint.Footprint.RowPitch = static_cast<UINT>(mip.pitch);
+				src.PlacedFootprint.Offset = static_cast<UINT64>(mip.offset);
 
-		D3D12_TEXTURE_COPY_LOCATION dst = {};
-		dst.pResource = i_texture;
-		dst.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
-		dst.SubresourceIndex = i;
+				D3D12_TEXTURE_COPY_LOCATION dst = {};
+				dst.pResource = i_texture;
+				dst.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+				dst.SubresourceIndex = i;
 
-		i_command_buffer->CopyTextureRegion(
-			&dst,
-			0,
-			0,
-			0,
-			&src,
-			nullptr
-		);
-	}
+				i_command_buffer->CopyTextureRegion(
+					&dst,
+					0,
+					0,
+					0,
+					&src,
+					nullptr
+				);
+			}
 
 	///---------------------------------------------------------------
 

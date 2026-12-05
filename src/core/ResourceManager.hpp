@@ -18,11 +18,10 @@ public:
 	size_t get_read_only_buffer_descriptor_size();
 	size_t get_rw_buffer_descriptor_size();
 	operator RhiMemoryDescriptors& () const { return *m_buffers_memory_descriptors; }
-	RhiMemoryDescriptors& get_rtv_memory_descriptor() { return *m_rtv_memory_descriptors; }
+	//RhiMemoryDescriptors& get_rtv_memory_descriptor() { return *m_rtv_memory_descriptors; }
 	RhiMemoryDescriptors& get_buffers_memory_descriptor() { return *m_buffers_memory_descriptors; }
 private:
 	std::unique_ptr<RhiMemoryDescriptors> m_buffers_memory_descriptors;
-	std::unique_ptr<RhiMemoryDescriptors> m_rtv_memory_descriptors;
 	RhiDevice& m_device;
 	size_t m_constants_buffers_size = 0;
 	size_t m_read_only_buffers_size = 0;

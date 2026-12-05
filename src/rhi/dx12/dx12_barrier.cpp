@@ -19,6 +19,7 @@ D3D12_BARRIER_SYNC to_barrier_sync_stage_dx12(barrier_sync_stage stage) {
     if (has(barrier_sync_stage_bottom_of_pipe)) out |= D3D12_BARRIER_SYNC_NONE;
     if (has(barrier_sync_stage_all_graphics))   out |= D3D12_BARRIER_SYNC_ALL_SHADING;
     if (has(barrier_sync_stage_all_commands))   out |= D3D12_BARRIER_SYNC_ALL;
+    if (has(barrier_sync_stage_bvh))            out |= D3D12_BARRIER_SYNC_BUILD_RAYTRACING_ACCELERATION_STRUCTURE;
     return out;
 }
 
@@ -42,7 +43,9 @@ D3D12_BARRIER_ACCESS to_barrier_access_dx12(barrier_access access) {
     if (has(barrier_access_copy_dest))              out |= D3D12_BARRIER_ACCESS_COPY_DEST;
     if (has(barrier_access_resolve_source))         out |= D3D12_BARRIER_ACCESS_RESOLVE_SOURCE;
     if (has(barrier_access_resolve_dest))           out |= D3D12_BARRIER_ACCESS_RESOLVE_DEST;
-    if(has(barrier_access_none))                    out |= D3D12_BARRIER_ACCESS_NO_ACCESS;
+    if (has(barrier_access_none))                   out |= D3D12_BARRIER_ACCESS_NO_ACCESS;
+    if (has(barrier_access_bvh_read))               out |= D3D12_BARRIER_ACCESS_RAYTRACING_ACCELERATION_STRUCTURE_READ;
+    if (has(barrier_access_bvh_write))              out |= D3D12_BARRIER_ACCESS_RAYTRACING_ACCELERATION_STRUCTURE_WRITE;
     return out;
 }
 
