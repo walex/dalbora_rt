@@ -89,6 +89,7 @@ RHI_BARRIER_GROUP* dx12_barrier_group_create(barrier_type type, const size_t max
 	}
 	default: {
 		ASSERT_EXPR(false, "Unknown barrier type");
+		bg = nullptr;
 		break;
 	}
 	}
@@ -231,7 +232,7 @@ void dx12_barrier_emit(RHI_COMMAND_BUFFER* const command_buffer, const RHI_BARRI
     ASSERT_PTR(barrier_group_impl);
     ID3D12GraphicsCommandList7* i_command_buffer_7 = *static_cast<const DX_COMMAND_BUFFER*>(command_buffer);
     ASSERT_PTR(i_command_buffer_7);
-	barrier_group_impl->NumBarriers = barrier_group_impl->count;
+	barrier_group_impl->NumBarriers = static_cast<UINT32>(barrier_group_impl->count);
 	barrier_group_impl->Type = dx12_barrier_type[barrier_group->type];
 
     const D3D12_BARRIER_GROUP* gb = static_cast<const D3D12_BARRIER_GROUP*>(barrier_group_impl);

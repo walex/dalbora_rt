@@ -74,23 +74,24 @@ RHI_BARRIER_GROUP* vk_barrier_group_create(barrier_type type, const size_t max_e
     case barrier_type_global: {
         bg = new VK_BARRIER_GROUP();
         bg->pGlobalBarriers = new VkMemoryBarrier2[max_elements];
-        bg->depInfo.memoryBarrierCount = max_elements;
+        bg->depInfo.memoryBarrierCount = static_cast<uint32_t>(max_elements);
         break;
     }
     case barrier_type_buffer: {
         bg = new VK_BARRIER_GROUP();
         bg->pBufferBarriers = new VkBufferMemoryBarrier2[max_elements];
-        bg->depInfo.bufferMemoryBarrierCount = max_elements;
+        bg->depInfo.bufferMemoryBarrierCount = static_cast<uint32_t>(max_elements);
         break;
     }
     case barrier_type_texture: {
         bg = new VK_BARRIER_GROUP();
         bg->pTextureBarriers = new VkImageMemoryBarrier2[max_elements];
-        bg->depInfo.imageMemoryBarrierCount = max_elements;
+        bg->depInfo.imageMemoryBarrierCount = static_cast<uint32_t>(max_elements);
         break;
     }
     default: {
         ASSERT_EXPR(false, "Unknown barrier type");
+		bg = nullptr;
         break;
     }
     }
@@ -254,7 +255,7 @@ void vk_barrier_emit(RHI_COMMAND_BUFFER* const command_buffer, const RHI_BARRIER
     ASSERT_PTR(barrier_group_impl);
     VkCommandBuffer i_command_buffer = *static_cast<const VK_COMMAND_BUFFER*>(command_buffer);
     ASSERT_PTR(i_command_buffer);
-    barrier_group_impl->NumBarriers = barrier_group_impl->count;
+    barrier_group_impl->NumBarriers = static_cast<uint32_t>(barrier_group_impl->count);
     barrier_group_impl->Type = vk_barrier_type[barrier_group->type];
     vkCmdPipelineBarrier2(i_command_buffer, &barrier_group_impl->depInfo);
 }

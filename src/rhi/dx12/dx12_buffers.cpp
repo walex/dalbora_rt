@@ -394,20 +394,8 @@ void dx12_buffers_gpu_upload_region(RHI_COMMAND_BUFFER* const command_buffer, co
 	ASSERT_PTR(src_buffer);
 	ASSERT_PTR(dest_buffer);
 
-	ID3D12GraphicsCommandList* i_command_buffer = static_cast<ID3D12GraphicsCommandList*>(*static_cast<DX_COMMAND_BUFFER*>(command_buffer));
-	DX_BUFFER* dest = static_cast<DX_BUFFER*>(dest_buffer);
-
 	dx12_buffers_copy_buffer_region(command_buffer, src_buffer,
 		offset_src, dest_buffer, offset_dest, length);
-
-	///---------------------------------------------------------------
-
-	//dx12_command_buffer_resource_barrier_transition_and_restore(i_command_buffer,
-	//	{ dest },
-	//	{ D3D12_RESOURCE_STATE_COPY_DEST },
-	//	[&]() {
-	//		
-	//	});
 }
 
 
@@ -548,41 +536,4 @@ RHI_VIEW* dx12_buffers_create_view(const RHI_VIEW_DESC* const desc) {
 
 	ASSERT_PTR(result);
 	return result;
-}
-
-void dx12_buffers_update_view(const RHI_DEVICE* const device,
-	RHI_VIEW* const view,
-	const RHI_BUFFER* const buffer) {
-
-	ASSERT_PTR(device);
-	ASSERT_PTR(view);
-	ASSERT_PTR(buffer);
-
-	ID3D12Device* i_device = *static_cast<const DX_DEVICE*>(device);
-	ASSERT_PTR(i_device);
-
-	ID3D12Resource* i_resource = *static_cast<const DX_BUFFER*>(buffer);
-	ASSERT_PTR(i_resource);
-
-	DX_VIEW* view_impl = static_cast<DX_VIEW*>(view);
-	D3D12_CPU_DESCRIPTOR_HANDLE cpu_handle{ static_cast<const DX_MEMORY_DESCRIPTOR_SLOT*>(view_impl->memory_descriptor)->cpu_handle };
-	if (view_impl->type == shader_view_type_depth_stencil_target)
-		buffers_create_dsv_from_handle_dx12(i_device,
-			i_resource,			
-			view_impl->format,
-			cpu_handle);
-	else if (view->type == shader_view_type_render_target)
-		 buffers_create_rtv_from_handle_dx12(i_device,
-			i_resource,
-			view_impl->format,
-			cpu_handle);
-	else
-		buffers_create_cbv_srv_uav_from_handle_dx12(i_device,
-			i_resource,
-			view_impl->type,
-			view_impl->buffer->length,
-			view_impl->buffer->stride,
-			view_impl->format,
-			view_impl->mip_map_count,
-			cpu_handle);
 }

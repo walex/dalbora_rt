@@ -30,4 +30,5 @@
 #include "rhi_memory_table.hpp"
 #include "rhi_command_allocator_pool.hpp"
 #include "rhi_hlsl_compiler.hpp"
+#include "rhi_barrier_group.hpp"
 #endif

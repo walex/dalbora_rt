@@ -130,7 +130,6 @@ void dx12_command_buffer_ray_trace(
 	Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList7> i_command_buffer;
 	ASSERT_HRESULT_SUCCESS(i_command_buffer_0->QueryInterface(IID_PPV_ARGS(&i_command_buffer)));
 	ASSERT_PTR(i_command_buffer);	
-	DX_RESOURCE* render_target_impl = static_cast<DX_TEXTURE_2D*>(render_target);
 	ID3D12Resource* i_table = *static_cast<const DX_SBT_TABLE*>(sbt);	
 	ASSERT_PTR(i_table);
 

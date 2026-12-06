@@ -190,8 +190,6 @@ RHI_RT_PIPELINE* dx12_rt_pipeline_create(const RHI_RT_PIPELINE_DESC* const desc)
 
 	DX_RT_PIPELINE* pipeline_impl = new DX_RT_PIPELINE();
 	ASSERT_PTR(pipeline_impl);
-
-	RHI_SHADER_TABLE_ENTRY* ste = pipeline_impl->shader_table.data();
 	
 	for (size_t i = 0; i < ray_gen_max_elements; i++) {
 		std::wstring raygen_id = std::move(to_wstring_ascii(desc->ray_gen[i].name_id));

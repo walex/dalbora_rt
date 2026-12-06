@@ -17,6 +17,7 @@ class RhiTexture
                             const bool> {
 
 public:
+	IMPLEMENT_MOVABLE_CLASS(RhiTexture);
 	RhiTexture(RHI_TEXTURE_2D* handle = nullptr);
 	virtual ~RhiTexture() = default;
     void create(const RhiDevice& device, const resource_format format,

@@ -2,6 +2,7 @@
 #define __test_api_helpers_hpp__
 
 #include "platform.hpp"
+#include "rhi_defs.h"
 
 #include "D:\src\MathLib\ml.h"
 constexpr float XM_PI = 3.141592654f;
@@ -85,10 +86,6 @@ struct RHI_SUBRESOURCE_RANGE;
 
 class RhiMemoryDescriptors;
 
-enum barrier_sync_stage;
-enum barrier_access;
-enum barrier_texture_layout;
-
 void memory_descriptors_init(RHI_DEVICE* device, size_t buffers_descriptors_count,
 	size_t samplers_descriptors_count, size_t rtv_descriptors_count, size_t dsv_descriptors_count,
 	const std::vector<size_t>& buffer_group_indices = { 5, 5, 5 });
@@ -103,9 +100,12 @@ TriangleVertex* get_triangle_vertices();
 TriangleVertexUV* get_triangle_vertices_uv();
 uint16_t* get_triangle_indices();
 float get_image_aspect();
-unsigned int get_triangle_vertex_count();
-unsigned int get_triangle_vertex_uv_count();
-unsigned int get_triangle_index_count();
+size_t get_triangle_vertex_count();
+size_t get_triangle_vertex_uv_count();
+size_t get_triangle_index_count();
+size_t get_triangle_vertex_size();
+size_t get_triangle_vertex_uv_size();
+size_t get_triangle_indices_size();
 void group_global_barrier_add(RHI_BARRIER_GROUP* group,
 	barrier_sync_stage sync_before, barrier_access access_before,
 	barrier_sync_stage sync_after, barrier_access access_after,

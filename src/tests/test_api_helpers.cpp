@@ -23,8 +23,8 @@ uint16_t triangle_indices[3] =
 };
 
 constexpr float image_aspect = 800.0f / 600.0f;
-constexpr unsigned int triangle_vertex_count = sizeof(triangle_vertices) / sizeof(TriangleVertex);
-constexpr unsigned int triangle_uv_vertex_count = sizeof(triangle_vertices_uv) / sizeof(TriangleVertexUV);
+constexpr size_t triangle_vertex_count = sizeof(triangle_vertices) / sizeof(TriangleVertex);
+constexpr size_t triangle_uv_vertex_count = sizeof(triangle_vertices_uv) / sizeof(TriangleVertexUV);
 
 // memory descriptors
 static std::unique_ptr<RhiMemoryDescriptors> buffers_memory_table;
@@ -137,15 +137,27 @@ float get_image_aspect() {
 	return image_aspect;
 }
 
-unsigned int get_triangle_vertex_count() {
+size_t get_triangle_vertex_count() {
 	return triangle_vertex_count;
 }
 
-unsigned int get_triangle_vertex_uv_count() {
+size_t get_triangle_vertex_uv_count() {
 	return triangle_uv_vertex_count;
 }
 
-unsigned int get_triangle_index_count() { return sizeof(get_triangle_indices()) / sizeof(uint16_t); }
+size_t get_triangle_vertex_size() {
+	return sizeof(triangle_vertices);
+}
+
+size_t get_triangle_vertex_uv_size() {
+	return sizeof(triangle_vertices_uv);
+}
+
+size_t get_triangle_indices_size() {
+	return sizeof(triangle_indices);
+}
+
+size_t get_triangle_index_count() { return get_triangle_indices_size() / sizeof(uint16_t); }
 
 void group_global_barrier_add(RHI_BARRIER_GROUP* group,
 	barrier_sync_stage sync_before, barrier_access access_before,

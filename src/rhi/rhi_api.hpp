@@ -69,7 +69,6 @@ inline void (*rhi_buffers_map_write)(RHI_BUFFER* const shared_buffer, RHI_VOID_P
 inline void (*rhi_buffers_map_read)(RHI_BUFFER* const shared_buffer, RHI_VOID_PTR* const data,
 									size_t offset, size_t length);
 inline RHI_VIEW* (*rhi_buffers_create_view)(const RHI_VIEW_DESC* const desc);
-inline void (*rhi_buffers_update_view)(const RHI_DEVICE* const device_impl, RHI_VIEW* const view, const RHI_BUFFER* const buffer);
 inline void (*rhi_texture_2d_gpu_upload)(RHI_COMMAND_BUFFER* const command_buffer,
 	const RHI_BUFFER* const src_buffer,
 	RHI_TEXTURE_2D* const dest_buffer);

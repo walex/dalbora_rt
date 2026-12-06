@@ -33,8 +33,5 @@ void vk_buffers_map_write(RHI_BUFFER* const buffer, const RHI_VOID_PTR data,
 void vk_buffers_map_read(RHI_BUFFER* const buffer, RHI_VOID_PTR* const data,
 	const size_t offset, const size_t length);
 RHI_VIEW* vk_buffers_create_view(const RHI_VIEW_DESC* const desc);
-void vk_buffers_update_view(const RHI_DEVICE* const device,
-	RHI_VIEW* const view,
-	const RHI_BUFFER* const buffer);
 
 #endif

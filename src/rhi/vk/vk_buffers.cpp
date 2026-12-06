@@ -719,8 +719,8 @@ RHI_VOID_PTR vk_buffers_map_open(RHI_BUFFER* const buffer, const size_t offset,
 	return data;
 }
 
-void vk_buffers_map_close(RHI_BUFFER* const buffer, const size_t offset,
-	const size_t length) {
+void vk_buffers_map_close(RHI_BUFFER* const buffer, const size_t UNUSED_PARAM(offset),
+	const size_t UNUSED_PARAM(length)) {
     
 	VK_BUFFER* buffer_handle = reinterpret_cast<VK_BUFFER*>(buffer);
 	ASSERT_PTR(buffer_handle);
@@ -768,11 +768,5 @@ RHI_VIEW* vk_buffers_create_view(const RHI_VIEW_DESC* const desc) {
 
 	ASSERT_PTR(result);
 	return result;
-}
-
-void vk_buffers_update_view(const RHI_DEVICE* const device,
-	RHI_VIEW* const view,
-	const RHI_BUFFER* const buffer) {
-
 }
 

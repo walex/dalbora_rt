@@ -117,8 +117,6 @@ void vk_rhi_init() {
     rhi_buffers_map_write = &vk_buffers_map_write;
     rhi_buffers_map_read = &vk_buffers_map_read;
     rhi_buffers_create_view = &vk_buffers_create_view;
-    rhi_buffers_update_view = &vk_buffers_update_view;
-
     rhi_sampler_create = &vk_sampler_create;
     rhi_texture_2d_gpu_upload = &vk_texture_2d_gpu_upload;
     rhi_texture_2d_create = &vk_texture_2d_create;

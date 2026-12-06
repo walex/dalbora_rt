@@ -53,6 +53,14 @@ void test_raster_triangle_obj() {
 			RhiRasterPipeline pipeline;
 			RHI_VIEWPORT vp;
 
+			RhiTextureBarrierGroup render_target_barrier(1), present_barrier(1);
+			render_target_barrier.add_barrier(barrier_sync_stage_none, barrier_access_none,
+				barrier_sync_stage_render_target, barrier_access_render_target_write,
+				barrier_texture_layout_undefined, barrier_texture_layout_render_target);
+			present_barrier.add_barrier(barrier_sync_stage_render_target, barrier_access_render_target_write,
+				barrier_sync_stage_none, barrier_access_none,
+				barrier_texture_layout_render_target, barrier_texture_layout_present);
+
 			window_callbacks.on_init = [&](RHI_WINDOW* UNUSED_PARAM(hwindow)) {
 
 				command_queue.create(device);
@@ -85,14 +93,14 @@ void test_raster_triangle_obj() {
 				const std::string vertex_shader_file = shader_file.string();
 				const std::string pixel_shader_file = shader_file.string();
 
-				size_t indices_size = sizeof(get_triangle_indices());
-				size_t indices_stride = sizeof(uint16_t);
+				size_t indices_size = get_triangle_indices_size();
+				size_t indices_stride = indices_size / get_triangle_index_count();
 
 				pipeline.add_input_descriptor("POSITION", 0, resource_format_float3);
 
 				// save geometry buffers
-				size_t vertices_size(sizeof(get_triangle_vertices()));
-				size_t vertices_stride = sizeof(get_triangle_vertices()[0]);
+				size_t vertices_size = get_triangle_vertex_size();
+				size_t vertices_stride = vertices_size / get_triangle_vertex_count();
 
 				// setup pipeline layout
 				// add layout descriptors ( order mathers )
@@ -223,23 +231,29 @@ void test_raster_triangle_obj() {
 				memcpy(object_constant_buffer_map->get_data(), &triangle_transforms,
 					sizeof(ObjectCB));
 
+				RhiView render_target_view = swap_chain.get_next_render_target();
+				render_pass.set_view_port(vp);
+				render_pass.set_render_target(render_target_view);
+				render_target_barrier.set_texture(render_target_view, 0);
+				present_barrier.set_texture(render_target_view, 0);
+
 				command_queue.sync_exec([&](RhiCommandQueueBufferList& list) {
 
 					command_buffer.record([&] {
 
-						RhiView render_target_view = swap_chain.get_next_render_target();
-						render_pass.set_view_port(vp);
-						render_pass.set_render_target(render_target_view);
+						render_target_barrier.emit(command_buffer);
+
 						render_pass.render(command_buffer, [&](RhiCommandBuffer& UNUSED_PARAM(command_buffer)) {
 
 							command_buffer.draw_triangle_list(vertex_buffer, &index_buffer);
-							});
+						});					
 
-						list.add_command_buffer(command_buffer);
-						});
+						present_barrier.emit(command_buffer);
 					});
+					list.add_command_buffer(command_buffer);
+				});
 				swap_chain.present();
-				};
+			};
 
 			window_callbacks.on_end = [&](RHI_WINDOW* UNUSED_PARAM(hwindow)) {
 				

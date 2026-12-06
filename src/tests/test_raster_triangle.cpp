@@ -22,7 +22,7 @@ void test_raster_triangle() {
 	command_allocator_pool[queue_type_graphics] = rhi_command_allocator_pool_create(device.get(), MAX_COMMAND_ALLOCATORS, queue_type_graphics);
 	command_allocator_pool[queue_type_compute] = rhi_command_allocator_pool_create(device.get(), MAX_COMMAND_ALLOCATORS, queue_type_compute);
 	command_allocator_pool[queue_type_copy] = rhi_command_allocator_pool_create(device.get(), MAX_COMMAND_ALLOCATORS, queue_type_copy);
-	
+
 	{
 		std::unique_ptr<RHI_COMMAND_QUEUE> copy_command_queue;
 		std::unique_ptr<RHI_COMMAND_BUFFER> copy_command_buffer;
@@ -52,11 +52,12 @@ void test_raster_triangle() {
 		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT> object_descriptor_slot;
 		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT> depth_descriptor_slot;
 
-		std::unique_ptr<RHI_BARRIER_GROUP> render_target_barrier_sync_before, render_target_barrier_sync_after;
+		std::unique_ptr<RHI_BARRIER_GROUP> render_target_barrier_sync_before;
+		std::unique_ptr<RHI_BARRIER_GROUP> render_target_barrier_sync_after;
 
 		CameraCB camera;
 		ObjectCB triangle_transforms;
-		get_transforms(get_image_aspect(), triangle_transforms.world, camera.view, camera.projection);	
+		get_transforms(get_image_aspect(), triangle_transforms.world, camera.view, camera.projection);
 
 		const std::filesystem::path shaders_folder = get_executable_folder("shaders");
 
@@ -64,7 +65,7 @@ void test_raster_triangle() {
 
 		callbacks.get()->on_init = ([&](RHI_WINDOW* const window) {
 
-			
+
 			RHI_COMMAND_QUEUE_DESC queue_desc;
 			queue_desc.device = device.get();
 			queue_desc.type = queue_type_graphics;
@@ -142,7 +143,7 @@ void test_raster_triangle() {
 			strcpy_s(desc_pos.name, "POSITION");
 			desc_pos.format = resource_format_float3;
 			desc_pos.offset = 0;
-			 
+
 			vs_file = std::filesystem::path(shaders_folder / vs_file).string();
 			ps_file = std::filesystem::path(shaders_folder / ps_file).string();
 
@@ -156,7 +157,7 @@ void test_raster_triangle() {
 			}
 			vertex_shader.reset(rhi_hlsl_compiler_compile(vs_file.c_str(), vs_entry_point, "vs_6_0", shaders_folder.string().c_str(), static_cast<byte_code_format>(flags)));
 			pixel_shader.reset(rhi_hlsl_compiler_compile(ps_file.c_str(), ps_entry_point, "ps_6_0", shaders_folder.string().c_str(), static_cast<byte_code_format>(flags)));
-			
+
 			// create pipeline layout
 			pipeline_layout.reset(rhi_pipeline_layout_create(&pl_desc));
 
@@ -170,7 +171,7 @@ void test_raster_triangle() {
 			vb_desc.memory_type = buffer_memory_type_gpu_read_only;
 			vb_desc.type = buffer_type_raw;
 			vertex_buffer.reset(rhi_buffers_create_vertices(&vb_desc));
-			
+
 			RHI_INDEX_BUFFER_DESC ib_desc;
 			ib_desc.device = device.get();
 			ib_desc.count = get_triangle_index_count();
@@ -180,7 +181,7 @@ void test_raster_triangle() {
 			ib_desc.memory_type = buffer_memory_type_gpu_read_only;
 			ib_desc.type = buffer_type_raw;
 			index_buffer.reset(rhi_buffers_create_indices(&ib_desc));
-			
+
 			// create shared memory for camera transforms
 			RHI_BUFFER_DESC shared_camera_buffer_desc;
 			shared_camera_buffer_desc.device = device.get();
@@ -189,7 +190,7 @@ void test_raster_triangle() {
 			shared_camera_buffer_desc.type = buffer_type_raw;
 			shared_camera_buffer_desc.mips = 1;
 			shared_camera_constant_buffer.reset(rhi_buffers_create_constant(&shared_camera_buffer_desc));
-			
+
 			// camera constant buffer view
 			RHI_VIEW_DESC camera_cb_view_desc;
 			camera_cb_view_desc.device = device.get();
@@ -203,7 +204,7 @@ void test_raster_triangle() {
 
 			camera_cb_view_desc.memory_descriptor = camera_descriptor_slot.get();
 			camera_constant_buffer_view.reset(rhi_buffers_create_view(&camera_cb_view_desc));
-			
+
 			// create shared memory for object transforms
 			RHI_BUFFER_DESC shared_object_buffer_desc;
 			shared_object_buffer_desc.device = device.get();
@@ -226,11 +227,11 @@ void test_raster_triangle() {
 
 			object_cb_view_desc.memory_descriptor = object_descriptor_slot.get();
 			object_constant_buffer_view.reset(rhi_buffers_create_view(&object_cb_view_desc));
-			
+
 			camera_constant_buffer_ptr = rhi_buffers_map_open(shared_camera_constant_buffer.get(), 0, sizeof(CameraCB));
 			object_constant_buffer_ptr = rhi_buffers_map_open(shared_object_constant_buffer.get(), 0, sizeof(ObjectCB));
 
-			constants_buffer_array = {shared_camera_constant_buffer.get(), shared_object_constant_buffer.get()};
+			constants_buffer_array = { shared_camera_constant_buffer.get(), shared_object_constant_buffer.get() };
 
 			// create copy command queue and buffer
 			queue_desc.type = queue_type_copy;
@@ -264,7 +265,7 @@ void test_raster_triangle() {
 
 			db_view_desc.memory_descriptor = depth_descriptor_slot.get();
 			depth_buffer_view.reset(rhi_buffers_create_view(&db_view_desc));
-			
+
 			// create pipeline
 			RHI_RASTER_PIPELINE_DESC pipe_desc;
 			pipe_desc.device = device.get();
@@ -369,14 +370,14 @@ void test_raster_triangle() {
 								render_pass->pipeline = pipeline.get();
 								float dt = get_delta_time();
 								triangle_transforms.world = rotate_triangle(dt);
-								
+
 								// upload shaders constants
 								memcpy(camera_constant_buffer_ptr, &camera, sizeof(CameraCB));
 								memcpy(object_constant_buffer_ptr, &triangle_transforms, sizeof(ObjectCB));
-								
+
 								rhi_command_buffer_draw_triangle_list(command_buffer.get(), vertex_buffer.get(), index_buffer.get());
 
-							});
+								});
 							rhi_barrier_group_emit(command_buffer.get(), render_target_barrier_sync_after.get());
 						});
 					command_buffer_list->push_back(command_buffer.get());
@@ -384,8 +385,8 @@ void test_raster_triangle() {
 
 			// present
 			rhi_swap_chain_present(swap_chain.get());
-		});
-		
+			});
+
 		// setup window
 		RHI_WINDOW_DESC window_desc;
 		window_desc.full_screen = false;
@@ -410,7 +411,7 @@ void test_raster_triangle() {
 		command_queue.reset();
 		copy_command_queue.reset();
 		copy_command_buffer.reset();
-		render_pass.reset();		
+		render_pass.reset();
 		swap_chain.reset();
 	}
 	rhi_command_allocator_pool_clean(command_allocator_pool[queue_type_graphics]);

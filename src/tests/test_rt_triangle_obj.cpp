@@ -23,8 +23,8 @@ void test_rt_triangle_obj() {
 	RhiCommandAllocatorPool::Initialize(device, MAX_COMMAND_ALLOCATORS, queue_type_compute);
 	RhiCommandAllocatorPool::Initialize(device, MAX_COMMAND_ALLOCATORS, queue_type_copy);
 	{
-		RhiRenderTarget render_target;
-		RhiView render_target_view;
+		RhiRenderTarget rt_render_target;
+		RhiView rt_render_target_view;
 		RhiShaderProgramHLSL ray_gen_shader;
 		RhiShaderProgramHLSL miss_shader;
 		RhiShaderProgramHLSL closest_hit_shader;
@@ -65,6 +65,24 @@ void test_rt_triangle_obj() {
 		RhiRayTracePipeline ray_trace_pipeline;
 		RHI_VIEWPORT vp;
 
+		RhiTextureBarrierGroup copy_render_target_barrier_before(2), copy_render_target_barrier_after(2);
+		
+		// src texture
+		copy_render_target_barrier_before.add_barrier(barrier_sync_stage_none, barrier_access_none,
+			barrier_sync_stage_copy, barrier_access_copy_source,
+			barrier_texture_layout_undefined, barrier_texture_layout_copy_source);
+		copy_render_target_barrier_after.add_barrier(barrier_sync_stage_copy, barrier_access_copy_source,
+			barrier_sync_stage_none, barrier_access_none,
+			barrier_texture_layout_copy_source, barrier_texture_layout_common);
+
+		// dest texture
+		copy_render_target_barrier_before.add_barrier(barrier_sync_stage_none, barrier_access_none,
+			barrier_sync_stage_copy, barrier_access_copy_dest,
+			barrier_texture_layout_undefined, barrier_texture_layout_copy_dest);
+		copy_render_target_barrier_after.add_barrier(barrier_sync_stage_copy, barrier_access_copy_dest,
+			barrier_sync_stage_none, barrier_access_none,
+			barrier_texture_layout_copy_dest, barrier_texture_layout_present);
+
 		window_callbacks.on_init = [&](RHI_WINDOW* UNUSED_PARAM(hwindow)) {
 
 			command_queue.create(device);
@@ -92,13 +110,13 @@ void test_rt_triangle_obj() {
 			std::string closest_hit_shader_file = shader_path.string();
 
 			// save geometry buffers
-			size_t vertices_size(sizeof(get_triangle_vertices()));
-			size_t indices_size(sizeof(get_triangle_indices()));
-			size_t vertices_stride = sizeof(get_triangle_vertices()[0]);
-			size_t indices_stride = sizeof(uint16_t);
+			size_t vertices_size = get_triangle_vertex_size();
+			size_t indices_size = get_triangle_indices_size();
+			size_t vertices_stride = vertices_size / get_triangle_vertex_count();
+			size_t indices_stride = indices_size / get_triangle_index_count();
 
 			// create render target
-			render_target.create(device, swap_chain.get_format(),
+			rt_render_target.create(device, swap_chain.get_format(),
 				swap_chain.get_width(), swap_chain.get_height());
 			camera_matrices.aspect = static_cast<float>(swap_chain.get_width()) / static_cast<float>(swap_chain.get_height());
 
@@ -200,7 +218,7 @@ void test_rt_triangle_obj() {
 			geometry_instances_views = geometry_instances.new_view(device, get_buffers_memory_descriptors().next_descriptor_ptr(1));
 
 			// view render_target (GPU read write)
-			render_target_view = render_target.new_view(device, get_buffers_memory_descriptors().next_descriptor_ptr(2));
+			rt_render_target_view = rt_render_target.new_view(device, get_buffers_memory_descriptors().next_descriptor_ptr(2));
 
 			// create render pass
 			rt_render_pass.create(device);
@@ -227,22 +245,29 @@ void test_rt_triangle_obj() {
 			// upload shaders constants
 			memcpy(camera_constant_buffer_map->get_data(), &camera_matrices, sizeof(CameraCBRT));
 
-			rt_render_pass.set_render_target(render_target_view);
-			swap_chain.get_next_render_target();
+			rt_render_pass.set_render_target(rt_render_target_view);
+			RhiView raster_render_target_view = swap_chain.get_next_render_target();
+			copy_render_target_barrier_before.set_texture(rt_render_target, 0);
+			copy_render_target_barrier_before.set_texture(raster_render_target_view, 1);
+			copy_render_target_barrier_after.set_texture(rt_render_target, 0);
+			copy_render_target_barrier_after.set_texture(raster_render_target_view, 1);
 
 			command_queue.sync_exec([&](RhiCommandQueueBufferList& list) {
+
 				command_buffer.record([&] {
-					geometry_instances.update(device, command_buffer,
-						geometry_buffers.at(0), new_t);
+				
+					geometry_instances.update(device, command_buffer, geometry_buffers.at(0), new_t);
 
 					rt_render_pass.render(command_buffer, [&](RhiCommandBuffer& command_buffer) {
-						command_buffer.ray_trace(render_target, sbt);
-						});
-
-					swap_chain.blit(command_buffer, render_target);
+						command_buffer.ray_trace(rt_render_target, sbt);
 					});
-				list.add_command_buffer(command_buffer);
+
+					copy_render_target_barrier_before.emit(command_buffer);
+					swap_chain.blit(command_buffer, rt_render_target);
+					copy_render_target_barrier_after.emit(command_buffer);
 				});
+				list.add_command_buffer(command_buffer);
+			});
 
 			swap_chain.present();
 			};
