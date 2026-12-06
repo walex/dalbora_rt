@@ -70,8 +70,8 @@ void test_rt_mesh_obj() {
 		RhiGraphicsCommandQueue command_queue;
 		RhiCommandBuffer command_buffer;
 		RhiSwapChain swap_chain;
-		RhiRenderTarget render_target;
-		RhiView render_target_view;
+		RhiRenderTarget rt_render_target;
+		RhiTextureView rt_render_target_view;
 		RhiSharedBuffer camera_transforms;
 		RhiView camera_transform_view;
 		RhiRayTraceRenderPass rt_render_pass;
@@ -83,6 +83,24 @@ void test_rt_mesh_obj() {
 		size_t read_only_shaders = 800;
 		size_t rw_shaders = 100;
 		size_t constant_shaders = 1;
+
+		RhiTextureBarrierGroup copy_render_target_barrier_before(2), copy_render_target_barrier_after(2);
+
+		// src texture
+		copy_render_target_barrier_before.add_barrier(barrier_sync_stage_none, barrier_access_none,
+			barrier_sync_stage_copy, barrier_access_copy_source,
+			barrier_texture_layout_undefined, barrier_texture_layout_copy_source);
+		copy_render_target_barrier_after.add_barrier(barrier_sync_stage_copy, barrier_access_copy_source,
+			barrier_sync_stage_none, barrier_access_none,
+			barrier_texture_layout_copy_source, barrier_texture_layout_common);
+
+		// dest texture
+		copy_render_target_barrier_before.add_barrier(barrier_sync_stage_none, barrier_access_none,
+			barrier_sync_stage_copy, barrier_access_copy_dest,
+			barrier_texture_layout_undefined, barrier_texture_layout_copy_dest);
+		copy_render_target_barrier_after.add_barrier(barrier_sync_stage_copy, barrier_access_copy_dest,
+			barrier_sync_stage_none, barrier_access_none,
+			barrier_texture_layout_copy_dest, barrier_texture_layout_present);
 
 		RHI_WINDOW_CALLBACKS window_callbacks;
 		window_callbacks.on_init = [&](RHI_WINDOW* const UNUSED_PARAM(hwindow)) {
@@ -106,7 +124,7 @@ void test_rt_mesh_obj() {
 			scene = std::make_unique<RayTraceScene>(*resources_manager, swap_chain.get_format());
 
 			// create render target
-			render_target.create(device, swap_chain.get_format(),
+			rt_render_target.create(device, swap_chain.get_format(),
 				swap_chain.get_width(), swap_chain.get_height());
 
 			// load scene from file
@@ -152,7 +170,7 @@ void test_rt_mesh_obj() {
 			camera_matrices.aspect = static_cast<float>(swap_chain.get_width()) / static_cast<float>(swap_chain.get_height());
 
 			// view render_target (GPU read write)
-			render_target_view = render_target.new_view(device, resources_manager->get_rw_buffer_descriptor_slot());
+			rt_render_target_view = rt_render_target.new_view(device, resources_manager->get_rw_buffer_descriptor_slot());
 
 			// add views for transform buffers for shader visibility
 			// creation order is related with shader constant buffer registers ids
@@ -173,15 +191,22 @@ void test_rt_mesh_obj() {
 			// upload shaders constants
 			memcpy(camera_constant_buffer_map->get_data(), &camera_matrices, sizeof(_CameraData));
 
-			rt_render_pass.set_render_target(render_target_view);
-			swap_chain.get_next_render_target();
+			rt_render_pass.set_render_target_view(rt_render_target_view);
+
+			RhiTextureView raster_render_target_view = swap_chain.get_next_render_target_view();
+			copy_render_target_barrier_before.set_texture(rt_render_target, 0);
+			copy_render_target_barrier_before.set_texture(raster_render_target_view, 1);
+			copy_render_target_barrier_after.set_texture(rt_render_target, 0);
+			copy_render_target_barrier_after.set_texture(raster_render_target_view, 1);
 
 			command_queue.sync_exec([&](RhiCommandQueueBufferList& list) {
 				command_buffer.record([&] {
 					rt_render_pass.render(command_buffer, [&](RhiCommandBuffer& command_buffer) {
 
-						command_buffer.ray_trace(render_target, scene->get_sbt());
-						swap_chain.blit(command_buffer, render_target);
+						command_buffer.ray_trace(rt_render_target, scene->get_sbt());
+						copy_render_target_barrier_before.emit(command_buffer);
+						swap_chain.blit(command_buffer, rt_render_target);
+						copy_render_target_barrier_after.emit(command_buffer);
 					});
 				});
 				list.add_command_buffer(command_buffer);

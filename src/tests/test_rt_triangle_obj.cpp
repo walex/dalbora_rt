@@ -24,7 +24,7 @@ void test_rt_triangle_obj() {
 	RhiCommandAllocatorPool::Initialize(device, MAX_COMMAND_ALLOCATORS, queue_type_copy);
 	{
 		RhiRenderTarget rt_render_target;
-		RhiView rt_render_target_view;
+		RhiTextureView rt_render_target_view;
 		RhiShaderProgramHLSL ray_gen_shader;
 		RhiShaderProgramHLSL miss_shader;
 		RhiShaderProgramHLSL closest_hit_shader;
@@ -245,8 +245,8 @@ void test_rt_triangle_obj() {
 			// upload shaders constants
 			memcpy(camera_constant_buffer_map->get_data(), &camera_matrices, sizeof(CameraCBRT));
 
-			rt_render_pass.set_render_target(rt_render_target_view);
-			RhiView raster_render_target_view = swap_chain.get_next_render_target();
+			rt_render_pass.set_render_target_view(rt_render_target_view);
+			RhiTextureView raster_render_target_view = swap_chain.get_next_render_target_view();
 			copy_render_target_barrier_before.set_texture(rt_render_target, 0);
 			copy_render_target_barrier_before.set_texture(raster_render_target_view, 1);
 			copy_render_target_barrier_after.set_texture(rt_render_target, 0);

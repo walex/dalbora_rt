@@ -6,7 +6,7 @@
 class RhiCommandBuffer;
 class RhiDevice;
 class RhiTextureView;
-class RhiView;
+class RhiTextureView;
 template<typename T>
 class RhiPipeline;
 using RhiRenderPassRenderCallback = std::function<void(RhiCommandBuffer&)>;
@@ -19,8 +19,8 @@ public:
 	virtual ~RhiRenderPass() = default;
 	virtual void render(RhiCommandBuffer& command_buffer, RhiRenderPassRenderCallback callback) = 0;
 	void create(const RhiDevice& device) override;
-	void set_render_target(RhiView& rt);
-	void set_depth_buffer(RhiView& depth);
+	void set_render_target_view(RhiTextureView& rt);
+	void set_depth_buffer(RhiTextureView& depth);
 	template<typename T>
 	void set_pipeline(T& pipeline) { static_cast<RHI_RENDER_PASS*>(*this)->pipeline = pipeline; }
 	void set_view_port(const RHI_VIEWPORT& vp);

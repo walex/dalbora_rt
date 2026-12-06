@@ -133,7 +133,7 @@ void test_rt_scene_obj() {
 			camera->update(dt);
 
 			// get next render target view from swap chain
-			RhiView render_surface = swap_chain.get_next_render_target();
+			RhiTextureView render_surface = swap_chain.get_next_render_target_view();
 
 			scene->draw(*renderer, render_surface, view_port);
 

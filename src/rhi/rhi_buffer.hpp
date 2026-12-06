@@ -23,7 +23,7 @@ public:
 	buffer_type get_type() const { return static_cast<RHI_BUFFER*>(*this)->type; }
 	size_t get_length() const { return static_cast<RHI_BUFFER*>(*this)->length; }
 	size_t get_stride() const  { return static_cast<RHI_BUFFER*>(*this)->stride; }
-	RhiView new_view(const RhiDevice& device, const shader_view_type shader_type,
+	virtual RhiView new_view(const RhiDevice& device, const shader_view_type shader_type,
 		const RhiMemoryDescriptorSlot* descriptor_table);
 };
 

@@ -23,12 +23,12 @@ RhiSwapChain Renderer::create_swap_chain(const RhiWindow& window, const uint32_t
 	return swap_chain;
 }
 
-void Renderer::render(RhiView& out_surface, const RHI_VIEWPORT& view_port) {
+void Renderer::render(RhiTextureView& out_surface, const RHI_VIEWPORT& view_port) {
 
 	m_command_buffer.record([&] {
 
 		m_raster_render_pass.set_view_port(view_port);
-		m_raster_render_pass.set_render_target(out_surface);
+		m_raster_render_pass.set_render_target_view(out_surface);
 		m_raster_render_pass.render(m_command_buffer, [&](RhiCommandBuffer& UNUSED_PARAM(command_buffer)) {
 			
 			this->on_render(out_surface);

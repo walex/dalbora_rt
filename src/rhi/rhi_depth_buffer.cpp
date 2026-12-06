@@ -21,3 +21,18 @@ void RhiDepthBuffer::upload(const RhiCommandBuffer& command_buffer, const RhiSha
 
 	//rhi_buffers_gpu_upload(command_buffer, sb, *this);
 }
+
+RhiTextureView RhiDepthBuffer::new_view(const RhiDevice& device, const RhiMemoryDescriptorSlot* descriptor_slot) {
+	
+	RhiTextureView view;
+	view.create(device, *this, 
+		descriptor_slot, shader_view_type_depth_stencil_target,
+		this->get_format(), 0);
+	return view;
+}
+
+RhiView RhiDepthBuffer::new_view(const RhiDevice& device, const shader_view_type shader_type,
+	const RhiMemoryDescriptorSlot* descriptor_table) {
+	
+	throw std::runtime_error("RhiDepthBuffer::new_view is not a valid implementation");
+}

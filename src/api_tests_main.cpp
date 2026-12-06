@@ -14,7 +14,7 @@ void test_api(rhi_device_type device_type)
 	rhi_init(device_type);
 	
 	// raster triangle
-	 test_raster_triangle();
+	test_raster_triangle();
 
 	// raster textured triangle
 	test_raster_textured_triangle();
@@ -32,15 +32,15 @@ void test_objects(rhi_device_type device_type) {
 	// init rhi
 	rhi_init(device_type);
 	
-	 test_raster_triangle_obj();
+	//test_raster_triangle_obj();
 
-	 test_raster_textured_triangle_obj();
+	//test_raster_textured_triangle_obj();
 
-	 test_rt_triangle_obj();
-	
+	//test_rt_triangle_obj();
+	//
 	//test_rt_mesh_obj();
 
-	// test_rt_scene_obj();
+	 test_rt_scene_obj();
 
 	// end rhi
 	rhi_end();

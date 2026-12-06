@@ -36,11 +36,11 @@ void RhiSwapChain::create_views(const RhiDevice& device, RhiMemoryDescriptors& m
 
 }
 
-RhiView RhiSwapChain::get_next_render_target() {
+RhiTextureView RhiSwapChain::get_next_render_target_view() {
 
 	size_t id = rhi_swap_chain_get_current_buffer_id(*this);
 	static_cast<RHI_SWAP_CHAIN*>(*this)->current_image_index = static_cast<uint32_t>(id);
-	return RhiView(static_cast<RHI_VIEW*>(m_views[id]));
+	return RhiTextureView(static_cast<RHI_VIEW*>(m_views[id]));
 }
 
 resource_format RhiSwapChain::get_format() {

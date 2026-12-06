@@ -14,6 +14,7 @@
 #include "rhi_render_pass.hpp"
 #include "rhi_texture.hpp"
 #include "rhi_view.hpp"
+#include "rhi_texture_view.hpp"
 #include "rhi_shader_program.hpp"
 #include "rhi_ray_trace_geometry_buffer.hpp"
 #include "rhi_pipeline_layout.hpp"

@@ -176,7 +176,7 @@ void RayTraceScene::load(const std::string& scene_path,	RhiCommandQueue& command
 	Scene::load(scene_path, command_queue);
 }
 
-void RayTraceScene::draw(Renderer& render, RhiView& surface_view, const RHI_VIEWPORT& viewport) {
+void RayTraceScene::draw(Renderer& render, RhiTextureView& surface_view, const RHI_VIEWPORT& viewport) {
 
 	Scene::draw(render, surface_view, viewport);
 

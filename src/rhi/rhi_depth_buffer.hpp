@@ -2,7 +2,9 @@
 #define __rhi_depth_buffer_hpp__
 
 #include "rhi_gpu_buffer.hpp"
+#include "rhi_texture_view.hpp"
 
+class RhiMemoryDescriptorSlot;
 class RhiDepthBuffer : public RhiGPUBuffer {
 		
 public:
@@ -12,6 +14,10 @@ public:
 		const size_t height, const resource_format format,
 		const resource_flags flags = resource_flags_none) override;
 	void upload(const RhiCommandBuffer& command_buffer, const RhiSharedBuffer& sb) override;
+	RhiTextureView new_view(const RhiDevice& device, const RhiMemoryDescriptorSlot* descriptor_slot);
+private:
+	RhiView new_view(const RhiDevice& device, const shader_view_type shader_type,
+		const RhiMemoryDescriptorSlot* descriptor_table) override;
 };
 
 #endif // __rhi_depth_buffer_hpp__

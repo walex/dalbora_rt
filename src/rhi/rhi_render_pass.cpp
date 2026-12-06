@@ -3,12 +3,12 @@
 
 RhiRenderPass::RhiRenderPass(RHI_RENDER_PASS* handle) : RhiImpl<RHI_RENDER_PASS>(handle) {}
 
-void RhiRenderPass::set_render_target(RhiView& rt) {
+void RhiRenderPass::set_render_target_view(RhiTextureView& rt) {
 	
 	static_cast<RHI_RENDER_PASS*>(*this)->render_target_view = rt;
 }
 
-void RhiRenderPass::set_depth_buffer(RhiView& depth) {
+void RhiRenderPass::set_depth_buffer(RhiTextureView& depth) {
 	
 	static_cast<RHI_RENDER_PASS*>(*this)->depth_buffer_view = depth;
 }

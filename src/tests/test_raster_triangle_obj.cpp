@@ -34,7 +34,7 @@ void test_raster_triangle_obj() {
 			RhiSharedBuffer object_transforms;
 			RhiView camera_transform_view;
 			RhiView object_transform_view;
-			RhiView depth_buffer_view;
+			RhiTextureView depth_buffer_view;
 			std::unique_ptr<RhiSharedBufferMap> camera_constant_buffer_map;
 			std::unique_ptr<RhiSharedBufferMap> object_constant_buffer_map;
 
@@ -197,8 +197,7 @@ void test_raster_triangle_obj() {
 				object_transforms.create(device, sizeof(ObjectCB));
 
 				// views
-				depth_buffer_view = depth_buffer.new_view(device, shader_view_type_depth_stencil_target,
-					get_dsv_memory_descriptors().next_descriptor_ptr());
+				depth_buffer_view = depth_buffer.new_view(device, get_dsv_memory_descriptors().next_descriptor_ptr());
 
 				// add views for transform buffers for shader visibility
 				// creation order is related with shader constant buffer registers ids
@@ -231,9 +230,9 @@ void test_raster_triangle_obj() {
 				memcpy(object_constant_buffer_map->get_data(), &triangle_transforms,
 					sizeof(ObjectCB));
 
-				RhiView render_target_view = swap_chain.get_next_render_target();
+				RhiTextureView render_target_view = swap_chain.get_next_render_target_view();
 				render_pass.set_view_port(vp);
-				render_pass.set_render_target(render_target_view);
+				render_pass.set_render_target_view(render_target_view);
 				render_target_barrier.set_texture(render_target_view, 0);
 				present_barrier.set_texture(render_target_view, 0);
 

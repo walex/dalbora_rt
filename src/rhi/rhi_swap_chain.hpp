@@ -2,7 +2,7 @@
 #define __rhi_swap_chain_hpp__
 
 #include "rhi_impl.hpp"
-#include "rhi_view.hpp"
+#include "rhi_texture_view.hpp"
 
 class RhiMemoryDescriptors;
 class RhiWindow;
@@ -27,14 +27,14 @@ public:
 		const size_t buffers_count = 3, resource_format format = resource_format_R8G8B8A8_norm,
 		bool enable_vertical_sync = false, bool full_screen = false) override;
 	void create_views(const RhiDevice& device, RhiMemoryDescriptors& memory_descriptor);
-	RhiView get_next_render_target();
+	RhiTextureView get_next_render_target_view();
 	resource_format get_format();
 	size_t get_width() const;
 	size_t get_height() const;
 	void blit(RhiCommandBuffer& command_buffer, RhiTexture& image);
 	void present();
 private:
-	std::vector<RhiView> m_views;
+	std::vector<RhiTextureView> m_views;
 };
 
 #endif // __rhi_swap_chain_hpp__

@@ -21,12 +21,13 @@ public:
 		m_sbt = &sbt;
 	}
 protected:
-	void on_render(RhiView& out_surface_view);
+	void on_render(RhiTextureView& out_surface_view);
 private:
 	RhiRenderTarget m_ray_trace_surface;
-	RhiView m_ray_trace_surface_view;
+	RhiTextureView m_ray_trace_surface_view;
 	RhiRayTraceRenderPass m_ray_trace_render_pass;
 	RhiShaderBindingTable *m_sbt = nullptr;
+	RhiTextureBarrierGroup m_copy_render_target_barrier_before, m_copy_render_target_barrier_after;
 };
 
 #endif // __RayTracingRenderer_h__
