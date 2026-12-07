@@ -12,6 +12,10 @@ void RhiBarrierGroup::emit(RhiCommandBuffer& command_buffer) {
 	rhi_barrier_group_emit(command_buffer, *this);
 }
 
+RhiGlobalBarrierGroup::RhiGlobalBarrierGroup(const size_t num_elements)
+	: RhiBarrierGroup(barrier_type_global, num_elements) {
+}
+
 void RhiGlobalBarrierGroup::add_barrier(const barrier_sync_stage sync_before, const barrier_access access_before,
 	const barrier_sync_stage sync_after, const barrier_access access_after) {
 

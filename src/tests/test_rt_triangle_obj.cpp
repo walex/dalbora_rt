@@ -66,8 +66,9 @@ void test_rt_triangle_obj(int timeout) {
 		RHI_VIEWPORT vp;
 
 		RhiTextureBarrierGroup copy_render_target_barrier_before(2), copy_render_target_barrier_after(2);
+		RhiGlobalBarrierGroup rt_geometry_update_barrier(1);
 		
-		// src texture
+		// src texture update barrier
 		copy_render_target_barrier_before.add_barrier(barrier_sync_stage_none, barrier_access_none,
 			barrier_sync_stage_copy, barrier_access_copy_source,
 			barrier_texture_layout_undefined, barrier_texture_layout_copy_source);
@@ -75,13 +76,17 @@ void test_rt_triangle_obj(int timeout) {
 			barrier_sync_stage_none, barrier_access_none,
 			barrier_texture_layout_copy_source, barrier_texture_layout_common);
 
-		// dest texture
+		// dest texture update barrier
 		copy_render_target_barrier_before.add_barrier(barrier_sync_stage_none, barrier_access_none,
 			barrier_sync_stage_copy, barrier_access_copy_dest,
 			barrier_texture_layout_undefined, barrier_texture_layout_copy_dest);
 		copy_render_target_barrier_after.add_barrier(barrier_sync_stage_copy, barrier_access_copy_dest,
 			barrier_sync_stage_none, barrier_access_none,
 			barrier_texture_layout_copy_dest, barrier_texture_layout_present);
+
+		// geometry update barrier
+		rt_geometry_update_barrier.add_barrier(barrier_sync_stage_bvh, barrier_access_bvh_read,
+			barrier_sync_stage_bvh, barrier_access_bvh_write);
 
 		window_callbacks.on_init = [&](RHI_WINDOW* UNUSED_PARAM(hwindow)) {
 
@@ -257,6 +262,8 @@ void test_rt_triangle_obj(int timeout) {
 				command_buffer.record([&] {
 				
 					geometry_instances.update(device, command_buffer, geometry_buffers.at(0), new_t);
+
+					rt_geometry_update_barrier.emit(command_buffer);
 
 					rt_render_pass.render(command_buffer, [&](RhiCommandBuffer& command_buffer) {
 						command_buffer.ray_trace(rt_render_target, sbt);

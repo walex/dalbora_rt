@@ -46,7 +46,7 @@ void test_rt_triangle(int timeout) {
 		float4x4 rotation_matrix = float4x4::Identity();
 
 		std::unique_ptr<RHI_BARRIER_GROUP> render_target_barrier_sync_before, render_target_barrier_sync_after;
-		std::unique_ptr<RHI_BARRIER_GROUP> rt_render_barrier_sync;
+		std::unique_ptr<RHI_BARRIER_GROUP> rt_geometry_update_barrier;
 
 		ObjectCB triangle_transforms;
 		triangle_transforms.world = float4x4::Identity();
@@ -246,7 +246,7 @@ void test_rt_triangle(int timeout) {
 			// barrier config
 			render_target_barrier_sync_before.reset(rhi_barrier_group_create(barrier_type_texture, 2));
 			render_target_barrier_sync_after.reset(rhi_barrier_group_create(barrier_type_texture, 2));
-			rt_render_barrier_sync.reset(rhi_barrier_group_create(barrier_type_global, 1));
+			rt_geometry_update_barrier.reset(rhi_barrier_group_create(barrier_type_global, 1));
 
 			// render target texture barrier
 			// src texture
@@ -280,8 +280,8 @@ void test_rt_triangle(int timeout) {
 				1);
 
 			// rt barriers
-			group_global_barrier_add(rt_render_barrier_sync.get(),
-				barrier_sync_stage_none, barrier_access_none,
+			group_global_barrier_add(rt_geometry_update_barrier.get(),
+				barrier_sync_stage_bvh, barrier_access_bvh_read,
 				barrier_sync_stage_bvh, barrier_access_bvh_write,
 				0);
 
@@ -334,8 +334,6 @@ void test_rt_triangle(int timeout) {
 						blas_desc.count = 1;
 
 						bvh.reset(rhi_rt_bvh_create(&blas_desc));
-
-						//rhi_barrier_group_emit(command_buffer.get(), rt_render_barrier_sync.get());
 
 						float* matrices[] = { reinterpret_cast<float*>(&rotation_matrix) };
 
@@ -444,7 +442,7 @@ void test_rt_triangle(int timeout) {
 
 							rhi_rt_bvh_update_geometry_instances(&tlas_desc, bvh_instances.get());
 
-							//	rhi_barrier_group_emit(command_buffer.get(), rt_render_barrier_sync.get());
+							rhi_barrier_group_emit(command_buffer.get(), rt_geometry_update_barrier.get());
 
 							rhi_render_pass_execute_rt_mode(rt_render_pass.get(), command_buffer.get(), [&] {
 
