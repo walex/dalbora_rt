@@ -1,7 +1,7 @@
 #include "rhi.hpp"
 #include "test_api_helpers.hpp"
 
-void test_raster_triangle() {
+void test_raster_triangle(int timeout) {
 
 	constexpr size_t MAX_COMMAND_ALLOCATORS = 8;
 
@@ -400,7 +400,7 @@ void test_raster_triangle() {
 		std::unique_ptr<RHI_WINDOW> window(rhi_create_window(&window_desc));
 
 		// main loop
-		rhi_window_main_loop(window.get());
+		rhi_window_main_loop(window.get(), timeout);
 
 		// release objects in order
 

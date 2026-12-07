@@ -14,6 +14,7 @@ void rhi_init(rhi_device_type dt) {
 	// window
 	rhi_create_window = &window_handle_create;
 	rhi_window_main_loop = &window_handle_main_loop;
+	rhi_destroy_window = &window_handle_destroy;
 
 	switch (dt) {
 	case rhi_device_type_dx12:

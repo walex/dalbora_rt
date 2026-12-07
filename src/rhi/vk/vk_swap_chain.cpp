@@ -232,17 +232,43 @@ RHI_SWAP_CHAIN* vk_swap_chain_create(const RHI_SWAP_CHAIN_DESC* const desc) {
     if (surfaceCapabilities.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_SRC_BIT)
         create_info.imageUsage |= VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
 
+    bool enable_vsync = desc->enable_vsync;
+	bool low_latency = desc->low_latency;
+	VkPresentModeKHR present_mode = VK_PRESENT_MODE_IMMEDIATE_KHR;
+	if (enable_vsync == true) {
+
+		bool supports_fifo = surfaceCapabilities.supportedTransforms & VK_PRESENT_MODE_FIFO_KHR;
+        if (low_latency == true) {
+
+            if (surfaceCapabilities.supportedTransforms & VK_PRESENT_MODE_MAILBOX_KHR) {
+                present_mode = VK_PRESENT_MODE_MAILBOX_KHR;
+            }
+            else if (supports_fifo == true) {
+				present_mode = VK_PRESENT_MODE_FIFO_KHR;
+            }
+            else {
+				enable_vsync = false;
+            }
+        }
+		else {
+			if (supports_fifo == true) {
+				present_mode = VK_PRESENT_MODE_FIFO_KHR;
+			}
+			else {
+				enable_vsync = false;
+                low_latency = true;
+			}
+		}
+    }
+    else {
+        low_latency = true;
+    }
     create_info.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
     create_info.preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
     create_info.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
-    create_info.presentMode = desc->enable_vsync 
-        ? VK_PRESENT_MODE_FIFO_KHR 
-        : VK_PRESENT_MODE_IMMEDIATE_KHR;
+    create_info.presentMode = present_mode;
     create_info.clipped = VK_TRUE;
     create_info.oldSwapchain = VK_NULL_HANDLE;
-
-    bool enable_vsync = desc->enable_vsync;
-    // TODO: implement vsync support
 
     VkSwapchainKHR swap_chain;
     if (vkCreateSwapchainKHR(*static_cast<VK_DEVICE*>(desc->device), &create_info, 
@@ -259,6 +285,7 @@ RHI_SWAP_CHAIN* vk_swap_chain_create(const RHI_SWAP_CHAIN_DESC* const desc) {
     result->buffer_height = height;
     result->buffer_mip_count = 1;
     result->vsync = enable_vsync;
+	result->low_latency = low_latency;
     result->is_full_screen = desc->is_full_screen;
     result->buffers_count = desc->buffer_count;
     result->command_queue = desc->command_queue;

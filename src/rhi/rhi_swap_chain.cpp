@@ -5,7 +5,8 @@ RhiSwapChain::RhiSwapChain(RHI_SWAP_CHAIN* handle) : RhiImpl<RHI_SWAP_CHAIN>(han
 
 void RhiSwapChain::create(const RhiWindow& window, const RhiDevice& device, 
 	const RhiCommandQueue& command_queue, size_t buffers_count, 
-	resource_format format, bool enable_vertical_sync, bool full_screen) {
+	resource_format format, const bool enable_vertical_sync, 
+	const bool full_screen, const bool low_latency) {
 
 	RHI_SWAP_CHAIN_DESC desc;
 	desc.device = device;
@@ -13,6 +14,7 @@ void RhiSwapChain::create(const RhiWindow& window, const RhiDevice& device,
 	desc.window = window;
 	desc.enable_vsync = enable_vertical_sync;
 	desc.is_full_screen = full_screen;
+	desc.low_latency = low_latency;
 	desc.width = window.get_width();
 	desc.height = window.get_height();
 	desc.buffer_count = buffers_count;
@@ -34,6 +36,10 @@ void RhiSwapChain::create_views(const RhiDevice& device, RhiMemoryDescriptors& m
 		m_views.emplace_back(view_ptr, true, next_descriptor_slot);
 	}
 
+}
+
+void RhiSwapChain::destroy_views() {
+	m_views.clear();
 }
 
 RhiTextureView RhiSwapChain::get_next_render_target_view() {

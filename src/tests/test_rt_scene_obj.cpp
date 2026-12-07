@@ -33,8 +33,8 @@ std::unique_ptr<BaseCamera> create_camera(ResourceManager& resource_manager, flo
 	return camera;
 }
 
-void test_rt_scene_obj() {
-	
+void test_rt_scene_obj(int timeout) {
+
 	RhiDevice device;
 	// create device
 	RHI_DEVICE_DESC device_desc;
@@ -51,31 +51,29 @@ void test_rt_scene_obj() {
 	RhiCommandAllocatorPool::Initialize(device, MAX_COMMAND_ALLOCATORS, queue_type_compute);
 	RhiCommandAllocatorPool::Initialize(device, MAX_COMMAND_ALLOCATORS, queue_type_copy);
 	{
-		// bindless table for buffers
-		constexpr size_t read_only_shader_count = 800;
-		constexpr size_t rw_shader_count = 10;
-		constexpr size_t constant_shader_count = 1;
+	std::unique_ptr<ResourceManager> resources_manager;
+	std::unique_ptr<RayTracingRenderer> renderer;
 
+	// bindless table for buffers
+	constexpr size_t read_only_shader_count = 800;
+	constexpr size_t rw_shader_count = 10;
+	constexpr size_t constant_shader_count = 1;
+
+	// create resource manager
+	resources_manager = std::make_unique<ResourceManager>(device);
+	// we use descriptor tables
+	resources_manager->create_descriptor_tables(constant_shader_count, read_only_shader_count,
+		rw_shader_count);
+	RhiSwapChain swap_chain;
+	{
 		RHI_VIEWPORT view_port;
-
 		RhiWindow window;
-		
-		std::unique_ptr<ResourceManager> resources_manager;
-		std::unique_ptr<RayTracingRenderer> renderer;
-		RhiSwapChain swap_chain;
 		std::unique_ptr<RayTraceScene> scene;
 		std::unique_ptr<BaseCamera> camera;
 
 		// windows callbacks
 		RHI_WINDOW_CALLBACKS window_callbacks;
 		window_callbacks.on_init = ([&](RHI_WINDOW* const UNUSED_PARAM(wnd)) {
-
-			// create resource manager
-			resources_manager = std::make_unique<ResourceManager>(device);
-			// we use descriptor tables
-			resources_manager->create_descriptor_tables(constant_shader_count, read_only_shader_count,
-				rw_shader_count);
-
 
 			// create renderer
 			resource_format surface_format = resource_format_R8G8B8A8_norm;
@@ -90,7 +88,7 @@ void test_rt_scene_obj() {
 #endif
 			constexpr size_t swap_chain_buffers_count = 3;
 			swap_chain = renderer->create_swap_chain(window, swap_chain_buffers_count,
-				surface_format, enable_vertical_sync);
+				surface_format, enable_vertical_sync, false, false);
 			const size_t surface_width = swap_chain.get_width();
 			const size_t surface_height = swap_chain.get_height();
 			ASSERT_EXPR(surface_width > 0 && surface_height > 0, "Swap-chain dimensions must be nonzero");
@@ -121,9 +119,6 @@ void test_rt_scene_obj() {
 			scene->set_camera(camera.get());
 			});
 
-		window_callbacks.on_end = ([&](RHI_WINDOW* const UNUSED_PARAM(wnd)) {
-			});
-
 		window_callbacks.on_idle = ([&](RHI_WINDOW* const UNUSED_PARAM(wnd)) {
 
 			// get elapsed time
@@ -145,9 +140,15 @@ void test_rt_scene_obj() {
 
 			});
 
+		window_callbacks.on_end = ([&](RHI_WINDOW* const UNUSED_PARAM(wnd)) {
+			renderer->wait_for_gpu();
+		});
+
 		window.create("Ray Tracing Scene Test", 800, 600, false, window_callbacks);
-		window.mainLoop();
+		window.mainLoop(timeout);
+		
 	}
+}
 	RhiCommandAllocatorPool::Terminate(queue_type_graphics);
 	RhiCommandAllocatorPool::Terminate(queue_type_compute);
 	RhiCommandAllocatorPool::Terminate(queue_type_copy);

@@ -1,29 +1,6 @@
 #include "dx12_command_queue.hpp"
 #include "dx12_fence.hpp"
 
-static uint64_t command_queue_sync_dx12(RHI_COMMAND_QUEUE* command_queue) {
-
-	ASSERT_PTR(command_queue);
-	ASSERT_PTR(command_queue->fence);
-
-	const DX_COMMAND_QUEUE* command_queue_impl = static_cast<const DX_COMMAND_QUEUE*>(command_queue);
-	ID3D12CommandQueue* i_cmd_queue = *command_queue_impl;
-	ASSERT_PTR(i_cmd_queue);
-	ID3D12Fence* i_fence = *static_cast<const DX_FENCE*>(command_queue->fence.get());
-	ASSERT_PTR(i_fence);
-	HANDLE event_handle = command_queue_impl->event_handle;
-	const uint64_t fc = ++command_queue->fence->counter;
-	ASSERT_EXPR(fc != UINT64_MAX);
-	i_cmd_queue->Signal(i_fence, fc);
-	uint64_t completed_value = i_fence->GetCompletedValue();
-	if (completed_value < fc) {
-		// Wait for the fence to be signaled
-		i_fence->SetEventOnCompletion(fc, event_handle);
-		WaitForSingleObject(event_handle, INFINITE);
-	}
-	return completed_value;
-}
-
 RHI_COMMAND_QUEUE* dx12_command_queue_create(const RHI_COMMAND_QUEUE_DESC* const desc) {
 	
 	ASSERT_PTR(desc);
@@ -79,8 +56,31 @@ uint64_t dx12_command_queue_execute(RHI_COMMAND_QUEUE* const command_queue, cons
 			native_list[i] = *static_cast<DX_COMMAND_BUFFER*>(command_buffer_list[i]);
 		i_cmd_queue->ExecuteCommandLists(1, native_list.data());
 		if (wait_completion == true) {
-			command_queue_sync_dx12(command_queue);
+			return dx12_command_queue_wait_idle(command_queue);
 		}
 	}
-	return i_fence->GetCompletedValue();
+	return 0;
+}
+
+uint64_t dx12_command_queue_wait_idle(const RHI_COMMAND_QUEUE* command_queue) {
+
+	ASSERT_PTR(command_queue);
+	ASSERT_PTR(command_queue->fence);
+
+	const DX_COMMAND_QUEUE* command_queue_impl = static_cast<const DX_COMMAND_QUEUE*>(command_queue);
+	ID3D12CommandQueue* i_cmd_queue = *command_queue_impl;
+	ASSERT_PTR(i_cmd_queue);
+	ID3D12Fence* i_fence = *static_cast<const DX_FENCE*>(command_queue->fence.get());
+	ASSERT_PTR(i_fence);
+	HANDLE event_handle = command_queue_impl->event_handle;
+	const uint64_t fc = ++command_queue->fence->counter;
+	ASSERT_EXPR(fc != UINT64_MAX);
+	i_cmd_queue->Signal(i_fence, fc);
+	uint64_t completed_value = i_fence->GetCompletedValue();
+	if (completed_value < fc) {
+		// Wait for the fence to be signaled
+		i_fence->SetEventOnCompletion(fc, event_handle);
+		WaitForSingleObject(event_handle, INFINITE);
+	}
+	return completed_value;
 }

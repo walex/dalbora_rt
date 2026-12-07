@@ -10,7 +10,7 @@ class RhiWindow
 public:
 
 	RhiWindow(RHI_WINDOW* handle = nullptr);
-	virtual ~RhiWindow() = default;
+	virtual ~RhiWindow();
 	RhiWindow(const RhiWindow&) = delete;
 	RhiWindow& operator=(const RhiWindow&) = delete;
 	RhiWindow(RhiWindow&&) noexcept = default;
@@ -20,7 +20,7 @@ public:
 		const size_t height, const bool full_screen,
 		const RHI_WINDOW_CALLBACKS& callbacks) override;
 
-	void mainLoop();
+	void mainLoop(int timeout_secs = -1);
 	size_t get_width() const;
 	size_t get_height() const;
 };

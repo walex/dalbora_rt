@@ -34,17 +34,49 @@ RHI_SWAP_CHAIN* dx12_swap_chain_create(const RHI_SWAP_CHAIN_DESC* const desc) {
 		?  dx12_resource_format_type[desc->color_format]
 		: DXGI_FORMAT_R8G8B8A8_UNORM;
 
+
 	bool enable_vsync = desc->enable_vsync;
-	BOOL allowTearing = FALSE;
-	if (desc->is_full_screen == false && enable_vsync == false) {
-		// If tearing support requested/available, attempt to enable (best-effort)
-		BOOL tearSupported = FALSE;
-		if (SUCCEEDED(i_factory->CheckFeatureSupport(DXGI_FEATURE_PRESENT_ALLOW_TEARING, &tearSupported, sizeof(tearSupported)))
-			&& tearSupported) {
-			allowTearing = TRUE;
+	bool low_latency = desc->low_latency;
+	bool allow_tearing = false;
+
+	UINT present_interval;
+	UINT present_flags;
+	if (enable_vsync) {
+		if (low_latency) {
+			// Equivalente a MAILBOX: sin tearing (sincroniza DWM), FPS desbloqueados
+			present_interval = 0;
+			present_flags = 0;
 		}
 		else {
-			enable_vsync = true; // fallback to vsync if tearing not supported
+			// Equivalente a FIFO: V-Sync clásico bloqueado a la tasa del monitor
+			present_interval = 1;
+			present_flags = 0;
+		}
+	}
+	else {
+		// Modo sin V-Sync (equivalente a IMMEDIATE)
+		present_interval = 0;
+
+		if (desc->is_full_screen) {
+			// En pantalla completa exclusiva, Present(0, 0) desactiva V-Sync sin usar ALLOW_TEARING
+			present_flags = 0;
+		}
+		else {
+			// En modo ventana / borderless, requiere ALLOW_TEARING para evitar el V-Sync de DWM
+			BOOL tearSupported = FALSE;
+			if (SUCCEEDED(i_factory->CheckFeatureSupport(
+				DXGI_FEATURE_PRESENT_ALLOW_TEARING,
+				&tearSupported,
+				sizeof(tearSupported))) && tearSupported) {
+				present_flags = DXGI_PRESENT_ALLOW_TEARING;
+				allow_tearing = true;
+			}
+			else {
+				// Fallback obligatorio en ventana: DWM impondrá V-Sync (equivale a Mailbox)
+				present_flags = 0;
+				enable_vsync = true;
+				low_latency = true;
+			}
 		}
 	}
 
@@ -60,7 +92,7 @@ RHI_SWAP_CHAIN* dx12_swap_chain_create(const RHI_SWAP_CHAIN_DESC* const desc) {
 	scDesc.Scaling = DXGI_SCALING_STRETCH;
 	scDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
 	scDesc.AlphaMode = DXGI_ALPHA_MODE_UNSPECIFIED;
-	scDesc.Flags = allowTearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0;
+	scDesc.Flags = allow_tearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0;
 	// TODO: should be configurable
 	scDesc.Flags |= DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT;
 
@@ -76,6 +108,10 @@ RHI_SWAP_CHAIN* dx12_swap_chain_create(const RHI_SWAP_CHAIN_DESC* const desc) {
 	));
 	ASSERT_PTR(i_swap_chain_1);
 
+	bool is_full_screen = desc->is_full_screen;
+	if (is_full_screen == true) {
+		i_swap_chain_1->SetFullscreenState(TRUE, nullptr);
+	}
 	// Query for IDXGISwapChain3
 	IDXGISwapChain3* i_swap_chain_3 = nullptr;
 	ASSERT_HRESULT_SUCCESS(i_swap_chain_1->QueryInterface(IID_PPV_ARGS(&i_swap_chain_3)));
@@ -90,10 +126,13 @@ RHI_SWAP_CHAIN* dx12_swap_chain_create(const RHI_SWAP_CHAIN_DESC* const desc) {
 	result->buffer_height = height;
 	result->buffer_mip_count = 1;
 	result->vsync = enable_vsync;
-	result->is_full_screen = desc->is_full_screen;
+	result->low_latency = low_latency;
+	result->is_full_screen = is_full_screen;
 	result->buffers_count = static_cast<size_t>(buffer_count);
 	result->command_queue = desc->command_queue;
 	result->current_image_index = 0;
+	result->present_interval =	present_interval;
+	result->present_flags =	present_flags;
 	// TODO: should be configurable
 	i_swap_chain_3->SetMaximumFrameLatency(buffer_count);
 	result->frame_sync = i_swap_chain_3->GetFrameLatencyWaitableObject();
@@ -172,24 +211,13 @@ RHI_VIEW* dx12_swap_chain_create_view(const RHI_DEVICE* const device, const RHI_
 	return view;
 }
 
-// DXGI_PRESENT_ALLOW_TEARING
-
 void dx12_swap_chain_present(const RHI_SWAP_CHAIN* const swap_chain) {
 
 	ASSERT_PTR(swap_chain);
 	DX_SWAP_CHAIN* swap_chain_impl = static_cast<DX_SWAP_CHAIN*>(const_cast<RHI_SWAP_CHAIN*>(swap_chain));
 	ASSERT_PTR(swap_chain_impl);
 	IDXGISwapChain3* i_swap_chain = *swap_chain_impl;
-	UINT flags, interval;
-	if (swap_chain_impl->vsync) {
-		interval = 1;
-		flags = 0;
-	}
-	else {
-		interval = 0;
-		flags = swap_chain_impl->is_full_screen ? 0 : DXGI_PRESENT_ALLOW_TEARING;
-	}
-	i_swap_chain->Present(interval, flags);
+	i_swap_chain->Present(swap_chain_impl->present_interval, swap_chain_impl->present_flags);
 	swap_chain_impl->frames_count++;
 }
 

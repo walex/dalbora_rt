@@ -148,11 +148,44 @@ uint64_t vk_command_queue_execute(RHI_COMMAND_QUEUE* const command_queue,
 
 	cmd_queue_impl->sync_objects_count = 0;
 
-	// 5. Gestión de espera en la CPU (Se mantiene igual de seguro)
+	//// 5. Gestión de espera en la CPU (Se mantiene igual de seguro)
+	//uint64_t completed_value = 0;
+	//vkGetSemaphoreCounterValue(i_device, i_timeline_semaphore, &completed_value);
+
+	//if (wait_completion == true && completed_value < cmd_queue_impl->fence->counter) {
+	//	VkSemaphoreWaitInfo waitInfo{};
+	//	waitInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO;
+	//	waitInfo.semaphoreCount = 1;
+	//	waitInfo.pSemaphores = &i_timeline_semaphore;
+	//	waitInfo.pValues = &cmd_queue_impl->fence->counter;
+
+	//	vkWaitSemaphores(i_device, &waitInfo, UINT64_MAX);
+	//	completed_value = cmd_queue_impl->fence->counter;
+	//}
+
+	if (wait_completion)
+		return vk_command_queue_wait_idle(command_queue);
+	return 0;
+}
+
+uint64_t vk_command_queue_wait_idle(const RHI_COMMAND_QUEUE* command_queue) {
+
+	const VK_COMMAND_QUEUE* cmd_queue_impl = static_cast<const VK_COMMAND_QUEUE*>(command_queue);
+	ASSERT_PTR(cmd_queue_impl);
+
+	const VkDevice i_device = *static_cast<const VK_DEVICE*>(cmd_queue_impl->parent_device);
+	ASSERT_PTR(i_device);
+
+	VK_FENCE* i_fence = static_cast<VK_FENCE*>(cmd_queue_impl->fence.get());
+	ASSERT_PTR(i_fence);
+	VkSemaphore i_timeline_semaphore = *i_fence;
+	ASSERT_PTR(i_timeline_semaphore);
+
+	// Gestión de espera en la CPU (Se mantiene igual de seguro)
 	uint64_t completed_value = 0;
 	vkGetSemaphoreCounterValue(i_device, i_timeline_semaphore, &completed_value);
 
-	if (wait_completion == true && completed_value < cmd_queue_impl->fence->counter) {
+	if (completed_value < cmd_queue_impl->fence->counter) {
 		VkSemaphoreWaitInfo waitInfo{};
 		waitInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO;
 		waitInfo.semaphoreCount = 1;
@@ -162,7 +195,5 @@ uint64_t vk_command_queue_execute(RHI_COMMAND_QUEUE* const command_queue,
 		vkWaitSemaphores(i_device, &waitInfo, UINT64_MAX);
 		completed_value = cmd_queue_impl->fence->counter;
 	}
-
 	return completed_value;
 }
-

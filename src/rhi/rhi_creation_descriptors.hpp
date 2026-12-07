@@ -73,6 +73,7 @@ struct RHI_SWAP_CHAIN_DESC  {
 	resource_format color_format = resource_format_none;
 	bool enable_vsync = false;
 	bool is_full_screen = false;
+	bool low_latency = false;
 	size_t buffer_count = 0;
 };
 

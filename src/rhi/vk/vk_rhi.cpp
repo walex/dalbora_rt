@@ -78,6 +78,7 @@ void vk_rhi_init() {
     // command queue
     rhi_command_queue_create = &vk_command_queue_create;
     rhi_command_queue_execute = &vk_command_queue_execute;
+	rhi_command_queue_wait_idle = &vk_command_queue_wait_idle;
 
     // swap chain api
     rhi_swap_chain_create = &vk_swap_chain_create;

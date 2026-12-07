@@ -11,7 +11,9 @@ public:
 	void create();
 	virtual void render(RhiTextureView& out_surface, const RHI_VIEWPORT& view_port);
 	RhiSwapChain create_swap_chain(const RhiWindow& window, const uint32_t buffer_count,
-		const resource_format surface_format, const bool enable_vertical_sync);
+		resource_format surface_format, const bool enable_vertical_sync,
+		const bool full_screen, const bool low_latency);
+	void wait_for_gpu();
 	RhiGraphicsCommandQueue& get_command_queue() { return m_command_queue; }
 	virtual void set_rt_pipeline(RhiRayTracePipeline& UNUSED_PARAM(pipeline)) {}
 	virtual void set_bindig_table(RhiShaderBindingTable& UNUSED_PARAM(sbt)) {}
@@ -25,7 +27,6 @@ protected:
 private:
 	RhiGraphicsCommandQueue m_command_queue;
 	RhiCommandBuffer m_command_buffer;
-	RhiRasterRenderPass m_raster_render_pass;
 };
 
 #endif

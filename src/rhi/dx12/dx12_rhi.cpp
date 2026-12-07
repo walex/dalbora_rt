@@ -38,6 +38,7 @@ void dx12_rhi_init()
 	// command queue
 	rhi_command_queue_create = &dx12_command_queue_create;
 	rhi_command_queue_execute = &dx12_command_queue_execute;
+	rhi_command_queue_wait_idle = &dx12_command_queue_wait_idle;
 
 	// swap chain api
 	rhi_swap_chain_create = &dx12_swap_chain_create;

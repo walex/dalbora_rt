@@ -45,7 +45,7 @@ void cull_geometries(SceneNode& node, std::vector<GeomrtryInstance>& visible_geo
 		}
 	}
 }
-void test_rt_mesh_obj() {
+void test_rt_mesh_obj(int timeout) {
 
 	RhiDevice device;
 	RHI_DEVICE_DESC device_desc;
@@ -114,7 +114,7 @@ void test_rt_mesh_obj() {
 
 			command_queue.create(device);
 			command_buffer.create(device, command_queue);
-			swap_chain.create(window, device, command_queue);
+			swap_chain.create(window, device, command_queue, 3, resource_format_R8G8B8A8_norm, false, false, false);
 			swap_chain.create_views(device, *rtv_memory_descriptors);
 
 			// set command buffer memory descriptor
@@ -222,7 +222,8 @@ void test_rt_mesh_obj() {
 		};
 
 		window.create("test", 800, 600, false, window_callbacks);
-		window.mainLoop();
+		window.mainLoop(timeout);
+		command_queue.wait_idle();
 	}
 	RhiCommandAllocatorPool::Terminate(queue_type_graphics);
 	RhiCommandAllocatorPool::Terminate(queue_type_compute);

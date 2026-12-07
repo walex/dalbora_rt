@@ -12,7 +12,8 @@ RHI_APP_INSTANCE rhi_get_app_instance();
 
 // window api
 inline RHI_WINDOW* (*rhi_create_window)(const RHI_WINDOW_DESC* const desc);
-inline void (*rhi_window_main_loop)(RHI_WINDOW* const handle);
+inline void (*rhi_window_main_loop)(RHI_WINDOW* const handle, int timeout_secs);
+inline void (*rhi_destroy_window)(RHI_WINDOW* const window);
 
 // device
 inline RHI_DEVICE* (*rhi_create_device)(const RHI_DEVICE_DESC* const desc);
@@ -32,6 +33,7 @@ inline RHI_COMMAND_ALLOCATOR* (*rhi_command_allocator_create)(const RHI_DEVICE* 
 // command queue
 inline RHI_COMMAND_QUEUE* (*rhi_command_queue_create)(const RHI_COMMAND_QUEUE_DESC* const queue_desc);
 inline uint64_t (*rhi_command_queue_execute)(RHI_COMMAND_QUEUE* const command_queue, const bool wait_completion, fptr_command_queue_on_execute callback);
+inline uint64_t (*rhi_command_queue_wait_idle)(const RHI_COMMAND_QUEUE* const command_queue);
 
 // command buffer
 inline RHI_COMMAND_BUFFER* (*rhi_command_buffer_create)(const RHI_COMMAND_BUFFER_DESC* const cb_desc);

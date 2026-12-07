@@ -90,6 +90,8 @@ struct DX_SWAP_CHAIN
 		}
 	}
 	HANDLE frame_sync = INVALID_HANDLE_VALUE;
+	UINT present_interval = 0;
+	UINT present_flags = 0;
 };
 
 struct DX_FENCE

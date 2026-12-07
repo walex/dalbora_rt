@@ -19,9 +19,10 @@ class RhiCommandQueue
 
 public:
 	IMPLEMENT_MOVABLE_CLASS(RhiCommandQueue);
-	virtual ~RhiCommandQueue() = default;
+	virtual ~RhiCommandQueue();
 	void exec(RhiCommandQueueExecuteCallback callback, bool waitable = false);
 	void sync_exec(RhiCommandQueueExecuteCallback callback);
+	void wait_idle();
 	queue_type get_type() const { return static_cast<RHI_COMMAND_QUEUE*>(*this)->type; }
 protected:
 	RhiCommandQueue(RHI_COMMAND_QUEUE* handle);

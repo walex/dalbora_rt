@@ -88,6 +88,7 @@ struct RHI_SWAP_CHAIN {
 	virtual ~RHI_SWAP_CHAIN() = default;
 	resource_format format;
 	bool vsync = false;
+	bool low_latency = false;
 	bool is_full_screen = false;
 	size_t buffers_count = 0;
 	uint32_t current_image_index = 0;

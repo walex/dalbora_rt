@@ -12,7 +12,9 @@ class RhiCommandBuffer;
 class RhiTexture;
 class RhiSwapChain 
 	: public ICreateRhiObject<const RhiWindow&, const RhiDevice&, 
-				const RhiCommandQueue&, const size_t, resource_format, const bool, const bool>
+				const RhiCommandQueue&, const size_t, 
+				resource_format, const bool, 
+				const bool, const bool>
 	, public RhiImpl<RHI_SWAP_CHAIN>{
 
 public:
@@ -23,10 +25,11 @@ public:
 	RhiSwapChain& operator=(const RhiSwapChain&) = delete;
 	virtual ~RhiSwapChain() = default;
 	void create(const RhiWindow& window, const RhiDevice& device, 
-		const RhiCommandQueue& command_queue,
-		const size_t buffers_count = 3, resource_format format = resource_format_R8G8B8A8_norm,
-		bool enable_vertical_sync = false, bool full_screen = false) override;
+		const RhiCommandQueue& command_queue, const size_t buffers_count,
+		resource_format format,	const bool enable_vertical_sync, 
+		const bool full_screen, const bool low_latency) override;
 	void create_views(const RhiDevice& device, RhiMemoryDescriptors& memory_descriptor);
+	void destroy_views();	
 	RhiTextureView get_next_render_target_view();
 	resource_format get_format();
 	size_t get_width() const;

@@ -1,7 +1,7 @@
 #include "rhi.hpp"
 #include "test_api_helpers.hpp"
 
-void test_raster_triangle_obj() {
+void test_raster_triangle_obj(int timeout) {
 
 	constexpr size_t MAX_COMMAND_ALLOCATORS = 8;
 
@@ -65,7 +65,7 @@ void test_raster_triangle_obj() {
 
 				command_queue.create(device);
 				command_buffer.create(device, command_queue);
-				swap_chain.create(window, device, command_queue);
+				swap_chain.create(window, device, command_queue, 3, resource_format_R8G8B8A8_norm, false, false, false);
 				swap_chain.create_views(device, get_rtv_memory_descriptors());
 				render_pass.create(device);
 
@@ -260,7 +260,7 @@ void test_raster_triangle_obj() {
 
 
 			window.create("test", 800, 600, false, window_callbacks);
-			window.mainLoop();
+			window.mainLoop(timeout);
 		}
 		RhiCommandAllocatorPool::Terminate(queue_type_graphics);
 		RhiCommandAllocatorPool::Terminate(queue_type_compute);

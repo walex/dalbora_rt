@@ -113,9 +113,15 @@ RHI_WINDOW* window_handle_create(const RHI_WINDOW_DESC* const desc) {
     return result;
 }
 
+void window_handle_destroy(RHI_WINDOW* const window) {
+	ASSERT_PTR(window);
+	HWND hwnd = static_cast<HWND>(window->handle);
+	DestroyWindow(hwnd);
+}
+
 static std::atomic<bool> window_running;
 
-void window_handle_main_loop(RHI_WINDOW* const window) {
+void window_handle_main_loop(RHI_WINDOW* const window, int timeout_secs) {
 
     ASSERT_PTR(window);
     ASSERT_PTR(window->callbacks);
@@ -127,6 +133,7 @@ void window_handle_main_loop(RHI_WINDOW* const window) {
 
     window_running.store(true);
     window->callbacks->on_init(window);
+	std::chrono::steady_clock::time_point start_time = std::chrono::steady_clock::now();
     while (window_running.load() == true)
     {
         // Procesar todos los mensajes pendientes
@@ -141,8 +148,16 @@ void window_handle_main_loop(RHI_WINDOW* const window) {
             TranslateMessage(&msg);
             DispatchMessage(&msg);
         }
-
-        if (!window_running)
+        
+		if (timeout_secs >= 0) {
+			auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - start_time).count();
+			if (elapsed >= timeout_secs) {
+                timeout_secs = -1;
+				::SendMessageA(wnd_handle, WM_CLOSE, 0, 0);
+			}
+		}
+    
+        if (!window_running.load())
             break;
 
         window->callbacks->on_idle(window);
