@@ -14,10 +14,8 @@ void Scene::set_camera(BaseCamera* camera) {
 
 void Scene::load(const std::string& scene_path,	RhiCommandQueue& command_queue) {
 
-	RhiCommandBuffer command_buffer;
-
 	// create command buffer
-	command_buffer.create(m_resources_manager.get_device(), command_queue);
+	m_command_buffer.create(m_resources_manager.get_device(), command_queue);
 
 	// create temmp buffer
 	if (m_temporal_storage_max_size > 0) {
@@ -27,21 +25,20 @@ void Scene::load(const std::string& scene_path,	RhiCommandQueue& command_queue) 
 	}
 	command_queue.sync_exec([&](RhiCommandQueueBufferList& list) {
 
-		command_buffer.record([&] {
+		m_command_buffer.record([&] {
 
 			// load scene
 			// TODO: check file extension
-			load_gltf_scene(m_resources_manager.get_device(), command_buffer,
+			load_gltf_scene(m_resources_manager.get_device(),
 				scene_path, 0, this->m_root_node, *this);
 		});
-		list.add_command_buffer(command_buffer);
+		list.add_command_buffer(m_command_buffer);
 	});
 	
 }
 
 // scene load callback
-void Scene::on_geometry_attrib_loaded(RhiCommandBuffer& command_buffer,
-	Mesh& mesh, const std::string& attr,
+void Scene::on_geometry_attrib_loaded(Mesh& mesh, const std::string& attr,
 	const uint8_t* const data, const size_t length,
 	const size_t stride, const resource_format format) {
 
@@ -82,23 +79,23 @@ void Scene::on_geometry_attrib_loaded(RhiCommandBuffer& command_buffer,
 		// copy vertices from shared memory to gpu read only memory
 		m_tmp_buffer.map(tmp_buffer_offset, length).copy(data);
 		if (attr == "POSITION") {
-			mesh.upload_vertices_to_gpu_staged(m_resources_manager.get_device(), command_buffer,
+			mesh.upload_vertices_to_gpu_staged(m_resources_manager.get_device(), m_command_buffer,
 				m_tmp_buffer, tmp_buffer_offset,
 				length, stride, format, m_geometry_resource_flags);
 		}
 		else if (attr == "NORMAL") {
-			mesh.upload_normals_to_gpu_staged(m_resources_manager.get_device(), command_buffer,
+			mesh.upload_normals_to_gpu_staged(m_resources_manager.get_device(), m_command_buffer,
 				m_tmp_buffer, tmp_buffer_offset,
 				length, stride, format);
 		}
 		else if (attr == "TEXCOORD_0") {
-			mesh.upload_uv_to_gpu_staged(m_resources_manager.get_device(), command_buffer,
+			mesh.upload_uv_to_gpu_staged(m_resources_manager.get_device(), m_command_buffer,
 				m_tmp_buffer, tmp_buffer_offset,
 				length, stride, format);
 		}
 		else if (attr == "__indices__") {
 
-			mesh.upload_indices_to_gpu_staged(m_resources_manager.get_device(), command_buffer,
+			mesh.upload_indices_to_gpu_staged(m_resources_manager.get_device(), m_command_buffer,
 				m_tmp_buffer, tmp_buffer_offset,
 				length, stride, format, m_geometry_resource_flags);
 		}
@@ -140,14 +137,12 @@ void Scene::on_geometry_loaded(std::unique_ptr<Mesh> mesh) {
 }
 
 // callbak when have new scene node
-void Scene::on_new_scene_node(RhiCommandBuffer& UNUSED_PARAM(command_buffer),
-	SceneNode& node) {
+void Scene::on_new_scene_node(SceneNode& node) {
 
 	node.update_world_transform();
 }
 
-void Scene::on_scene_loaded(RhiCommandBuffer& UNUSED_PARAM(command_buffer),
-	const float3 bb_min, const float3 bb_max) {
+void Scene::on_scene_loaded(const float3 bb_min, const float3 bb_max) {
 
 	m_bb_min = bb_min;
 	m_bb_max = bb_max;

@@ -16,6 +16,7 @@ class RhiCommandBuffer
 	, public RhiImpl<RHI_COMMAND_BUFFER>{
 
 public:
+	IMPLEMENT_MOVABLE_CLASS(RhiCommandBuffer);
 	RhiCommandBuffer(RHI_COMMAND_BUFFER* handle = nullptr);
 	virtual ~RhiCommandBuffer() = default;
 	void create(const RhiDevice& device, const RhiCommandQueue& command_queue) override;

@@ -27,7 +27,7 @@ void test_raster_triangle_obj(int timeout) {
 			RhiShaderProgramHLSL pixel_shader;
 			std::vector<uint8_t> bytecode_vs;
 			std::vector<uint8_t> bytecode_ps;
-			RhiGPUBufferDeviceCPUWrite vertex_buffer;
+			RhiGPUBufferDevice vertex_buffer;
 			RhiGPUBufferDevice index_buffer;
 			RhiDepthBuffer depth_buffer;
 			RhiSharedBufferUpload camera_transforms;
@@ -157,7 +157,6 @@ void test_raster_triangle_obj(int timeout) {
 				// copy vertices to cpu visible memory
 				vertex_buffer.create(device, vertices_size,
 					vertices_stride, resource_format_float3);
-				//vertex_buffer.upload(reinterpret_cast<uint8_t*>(get_triangle_vertices()), 0, 0, vertices_size);
 				shared_vertex_buffer.create(device, vertices_size);
 				{
 					auto v_map_info = shared_vertex_buffer.map(0, vertices_size);

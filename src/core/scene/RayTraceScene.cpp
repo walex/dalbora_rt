@@ -50,18 +50,16 @@ void RayTraceScene::add_tlas_transform(const size_t blas_id, const float4x4& dat
 	this->m_tlas_transforms.at(blas_id).push_back(reinterpret_cast<const float*>(&data));
 }
 
-void RayTraceScene::on_geometry_attrib_loaded(RhiCommandBuffer& command_buffer,
-	Mesh& mesh, const std::string& name,
+void RayTraceScene::on_geometry_attrib_loaded(Mesh& mesh, const std::string& name,
 	const uint8_t* const data, const size_t length,
 	const size_t stride, const resource_format format) {
 
-	Scene::on_geometry_attrib_loaded(command_buffer, mesh, name, data, length, stride, format);
+	Scene::on_geometry_attrib_loaded(mesh, name, data, length, stride, format);
 }
 
-void RayTraceScene::on_new_scene_node(RhiCommandBuffer& command_buffer,
-	SceneNode& node) {
+void RayTraceScene::on_new_scene_node(SceneNode& node) {
 
-	Scene::on_new_scene_node(command_buffer, node);
+	Scene::on_new_scene_node(node);
 	GeometryNode* geometry_node = dynamic_cast<GeometryNode*>(&node);
 	if (geometry_node != nullptr) {
 		this->add_tlas_transform(geometry_node->get_mesh().get_group_id(), geometry_node->get_world_transform());
@@ -81,19 +79,18 @@ void RayTraceScene::on_geometry_loaded(std::unique_ptr<Mesh> mesh) {
 	Scene::on_geometry_loaded(std::move(mesh));
 }
 
-void RayTraceScene::on_geometry_group_loaded(RhiCommandBuffer& command_buffer, 
-	size_t group_id) {
+void RayTraceScene::on_geometry_group_loaded(size_t group_id) {
 	
-	this->create_blas_buffer(command_buffer, this->get_meshes(group_id));
+	// TODO: investigate if we can create the BLAS using gpu buffer directly without staging the data in cpu visible memory
+	this->create_blas_buffer(m_command_buffer, this->get_meshes(group_id));
 }
 
-void RayTraceScene::on_scene_loaded(RhiCommandBuffer& command_buffer,
-	const float3 bb_min, const float3 bb_max) {
+void RayTraceScene::on_scene_loaded(const float3 bb_min, const float3 bb_max) {
 
-	this->create_tlas_buffer(command_buffer);
-	Scene::on_scene_loaded(command_buffer, bb_min, bb_max);
+	// TODO: investigate if we can create the TLAS using gpu buffer directly without staging the data in cpu visible memory
+	this->create_tlas_buffer(m_command_buffer);
+	Scene::on_scene_loaded(bb_min, bb_max);
 }
-
 
 void RayTraceScene::setup_shaders() {
 

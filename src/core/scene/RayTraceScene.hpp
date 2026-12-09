@@ -12,23 +12,19 @@ public:
 	RayTraceScene(ResourceManager& rm, const resource_format surface_format);
 	virtual ~RayTraceScene() = default;
 
-	void on_geometry_attrib_loaded(RhiCommandBuffer& command_buffer,
-		Mesh& mesh, const std::string& name,
+	void on_geometry_attrib_loaded(Mesh& mesh, const std::string& name,
 		const uint8_t* const data, const size_t length,
 		const size_t stride, const resource_format format) override;
 
 	void on_geometry_loaded(std::unique_ptr<Mesh> mesh) override;
 
-	void on_geometry_group_loaded(RhiCommandBuffer& command_buffer, 
-		size_t group_id) override;
+	void on_geometry_group_loaded(size_t group_id) override;
 
-	void on_new_scene_node(RhiCommandBuffer& command_buffer,
-		SceneNode& node) override;
+	void on_new_scene_node(SceneNode& node) override;
 
 	void on_new_pbr_material(const std::string& name, const PBRMaterialProperties& material_properties) override;
 
-	void on_scene_loaded(RhiCommandBuffer& command_buffer,
-		const float3 bb_min, const float3 bb_max) override;
+	void on_scene_loaded(const float3 bb_min, const float3 bb_max) override;
 
 	void load(const std::string& scene_path,
 		RhiCommandQueue& command_queue) override;
