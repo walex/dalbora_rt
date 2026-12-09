@@ -345,7 +345,7 @@ struct observer_ptr_deleter {
 	}
 	void operator()(T* p) const { fn(p); }
 	static void empty_deleter(T*) {}
-	static void release_deleter(T* p) { printf("Deleting pointer: %p\n", p); delete p; }
+	static void release_deleter(T* p) { delete p; }
 };
 
 template<typename T, typename D = observer_ptr_deleter<T>>

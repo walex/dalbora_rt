@@ -395,14 +395,17 @@ const VkFormat vk_resource_format_type[resource_format_count] = {
 };
 
 const VkMemoryPropertyFlags vk_heap_type[buffer_memory_type_count] = {
-	// buffer_memory_type_default / buffer_memory_type_gpu_only (D3D12_HEAP_TYPE_DEFAULT)
+	// buffer_memory_type_gpu
 	VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
 
-	// buffer_memory_type_shared_rw (D3D12_HEAP_TYPE_UPLOAD)
+	// buffer_memory_type_cpu_upload
 	VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
 
-	// buffer_memory_type_shared_read_only (D3D12_HEAP_TYPE_READBACK)
-	VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_CACHED_BIT
+	// buffer_memory_type_cpu_read_back
+	VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_CACHED_BIT,
+
+	// buffer_memory_type_gpu_upload
+	VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT | VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT
 };
 
 const VkPipelineStageFlagBits2 vk_pipeline_stages[pipeline_stage_count] = {

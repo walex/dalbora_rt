@@ -2,7 +2,7 @@
 #include "rhi.hpp"
 
 RhiDepthBuffer::RhiDepthBuffer(RHI_BUFFER* handle)
-	: RhiGPUBuffer(handle) {}
+	: RhiGPUBufferDevice(handle) {}
 
 void RhiDepthBuffer::create(const RhiDevice& device, const size_t width, 
 	const size_t height, resource_format format, const resource_flags flags) {
@@ -17,7 +17,7 @@ void RhiDepthBuffer::create(const RhiDevice& device, const size_t width,
 	this->set_handle(rhi_buffers_create_depth(&desc));
 }
 
-void RhiDepthBuffer::upload(const RhiCommandBuffer& command_buffer, const RhiSharedBuffer& sb) {
+void RhiDepthBuffer::upload(const RhiCommandBuffer& command_buffer, const RhiSharedBufferUpload& sb) {
 
 	//rhi_buffers_gpu_upload(command_buffer, sb, *this);
 }

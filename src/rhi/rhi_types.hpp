@@ -115,6 +115,7 @@ struct RHI_BUFFER {
 	size_t stride = 0;
 	resource_format format = resource_format_none;
 	buffer_type type = buffer_type_raw;
+	buffer_memory_type memory_type = buffer_memory_type_gpu;
 };
 
 #define MAX_TEXTURE_MIP_LEVELS 16

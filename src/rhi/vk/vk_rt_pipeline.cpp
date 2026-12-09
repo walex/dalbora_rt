@@ -256,7 +256,7 @@ RHI_SBT_TABLE* vk_rt_pipeline_create_sbt(const RHI_DEVICE* const device, const R
 	RHI_BUFFER_DESC buffer_desc;
 	buffer_desc.device = const_cast<RHI_DEVICE*>(device);
 	buffer_desc.length = total_size + table_alignment - 1;
-	buffer_desc.memory_type = buffer_memory_type_shared_rw;
+	buffer_desc.memory_type = buffer_memory_type_cpu_upload;
 	buffer_desc.type = buffer_type_sbt;
 	buffer_desc.mips = 1;
 	buffer_desc.resource_flags |= resource_flags_rt_as;

@@ -20,8 +20,11 @@ void Scene::load(const std::string& scene_path,	RhiCommandQueue& command_queue) 
 	command_buffer.create(m_resources_manager.get_device(), command_queue);
 
 	// create temmp buffer
-	m_tmp_buffer.create(m_resources_manager.get_device(), this->m_max_size);
-
+	if (m_temporal_storage_max_size > 0) {
+		m_tmp_buffer.create(m_resources_manager.get_device(), this->m_temporal_storage_max_size);
+	} else {
+		//FixME: check gpu buffer direct upload support if not set default max size and print warning
+	}
 	command_queue.sync_exec([&](RhiCommandQueueBufferList& list) {
 
 		command_buffer.record([&] {
@@ -45,39 +48,74 @@ void Scene::on_geometry_attrib_loaded(RhiCommandBuffer& command_buffer,
 	if (data == nullptr)
 		return;
 
-	// copy vertices from shared memory to gpu only memory
-m_tmp_buffer.copy(data, length, tmp_buffer_offset);
-	if (attr == "POSITION") {
-		mesh.set_vertices(m_resources_manager.get_device(), command_buffer,
-			m_tmp_buffer, tmp_buffer_offset,
-			length, stride, format, m_geometry_resource_flags);
-	}
-	else if (attr == "NORMAL") {
-		mesh.set_normals(m_resources_manager.get_device(), command_buffer,
-			m_tmp_buffer, tmp_buffer_offset,
-			length, stride, format);
-	}
-	else if (attr == "TEXCOORD_0") {
-		mesh.set_uvs(m_resources_manager.get_device(), command_buffer,
-			m_tmp_buffer, tmp_buffer_offset,
-			length, stride, format);
-	}
-	else if (attr == "__indices__") {
+	// check if we can upload data directly to gpu memory or we need to use a shared buffer
+	if (m_temporal_storage_max_size == 0) {
 
-		mesh.set_indices(m_resources_manager.get_device(), command_buffer,
-			m_tmp_buffer, tmp_buffer_offset,
-			length, stride, format, m_geometry_resource_flags);
+		// copy vertices directly to gpu memory
+		if (attr == "POSITION") {
+			mesh.upload_vertices_to_gpu_direct(m_resources_manager.get_device(),
+				data, 0,
+				length, stride, format, m_geometry_resource_flags);
+		}
+		else if (attr == "NORMAL") {
+			mesh.upload_normals_to_gpu_direct(m_resources_manager.get_device(),
+				data, 0,
+				length, stride, format);
+		}
+		else if (attr == "TEXCOORD_0") {
+			mesh.upload_uv_to_gpu_direct(m_resources_manager.get_device(),
+				data, 0,
+				length, stride, format);
+		}
+		else if (attr == "__indices__") {
+
+			mesh.upload_indices_to_gpu_direct(m_resources_manager.get_device(),
+				data, 0,
+				length, stride, format, m_geometry_resource_flags);
+		}
 	}
-	tmp_buffer_offset += length;
+	else {
+
+		if (m_tmp_buffer.get_length() - tmp_buffer_offset < length) {
+			tmp_buffer_offset = 0;
+		}
+		// copy vertices from shared memory to gpu read only memory
+		m_tmp_buffer.map(tmp_buffer_offset, length).copy(data);
+		if (attr == "POSITION") {
+			mesh.upload_vertices_to_gpu_staged(m_resources_manager.get_device(), command_buffer,
+				m_tmp_buffer, tmp_buffer_offset,
+				length, stride, format, m_geometry_resource_flags);
+		}
+		else if (attr == "NORMAL") {
+			mesh.upload_normals_to_gpu_staged(m_resources_manager.get_device(), command_buffer,
+				m_tmp_buffer, tmp_buffer_offset,
+				length, stride, format);
+		}
+		else if (attr == "TEXCOORD_0") {
+			mesh.upload_uv_to_gpu_staged(m_resources_manager.get_device(), command_buffer,
+				m_tmp_buffer, tmp_buffer_offset,
+				length, stride, format);
+		}
+		else if (attr == "__indices__") {
+
+			mesh.upload_indices_to_gpu_staged(m_resources_manager.get_device(), command_buffer,
+				m_tmp_buffer, tmp_buffer_offset,
+				length, stride, format, m_geometry_resource_flags);
+		}
+		tmp_buffer_offset += length;
+		if (tmp_buffer_offset >= m_tmp_buffer.get_length()) {
+			tmp_buffer_offset = 0;
+		}
+	}
 }
 
 void Scene::on_geometry_loaded(std::unique_ptr<Mesh> mesh) {
 	/*
 	static std::vector<std::unique_ptr<RhiView>> g_views;
-	RhiGPUBuffer& vertex_buffer = mesh->get_vertex_buffer();
+	RhiGPUBufferDevice& vertex_buffer = mesh->get_vertex_buffer();
 	//RhiView vb_view = vertex_buffer.new_shader_read_only_view(device);
 	//g_views.push_back(std::make_unique<RhiView>(std::move(vb_view)));
-	RhiGPUBuffer* index_buffer = mesh->get_index_buffer();
+	RhiGPUBufferDevice* index_buffer = mesh->get_index_buffer();
 	if (index_buffer != nullptr) {
 		//RhiView ib_view = index_buffer->new_shader_read_only_view(device);
 		//g_views.push_back(std::make_unique<RhiView>(std::move(ib_view)));
@@ -86,12 +124,12 @@ void Scene::on_geometry_loaded(std::unique_ptr<Mesh> mesh) {
 	*/
 /*
 	// create a shader view for vertex and index buffer
-	RhiGPUBuffer& vertex_buffer = mesh->get_vertex_buffer();
+	RhiGPUBufferDevice& vertex_buffer = mesh->get_vertex_buffer();
 	RhiView vb_view = vertex_buffer.new_shader_view(device);
 	std::unique_ptr<RhiView> vertex_view = std::make_unique<RhiView>(std::move(vb_view));
 	mesh->set_vertex_view(std::move(vertex_view));
 	std::unique_ptr<RhiView> index_view;
-	RhiGPUBuffer* index_buffer = mesh->get_index_buffer();
+	RhiGPUBufferDevice* index_buffer = mesh->get_index_buffer();
 	if (index_buffer != nullptr) {
 		RhiView ib_view = index_buffer->new_shader_view(device);
 		index_view = std::make_unique<RhiView>(std::move(ib_view));

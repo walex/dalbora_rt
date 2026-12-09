@@ -2,24 +2,46 @@
 #define __rhi_gpu_buffer_hpp__
 
 #include "rhi_buffer.hpp"
+#include "rhi_shared_buffer_map.hpp"
 #include "rhi_view.hpp"
 
 class RhiDevice;
-class RhiSharedBuffer;
+class RhiSharedBufferUpload;
 class RhiCommandBuffer;
 class RhiMemoryDescriptors;
 class RhiGPUBuffer: public RhiBuffer {
 public:
 	IMPLEMENT_MOVABLE_CLASS(RhiGPUBuffer);
 
-	RhiGPUBuffer(RHI_BUFFER* handle = nullptr, buffer_memory_type type = buffer_memory_type_default);
 	virtual ~RhiGPUBuffer() = default;
 	virtual void create(const RhiDevice& device, const size_t length,
 		const size_t stride, const resource_format format = resource_format_none,
 		const resource_flags resource_flags = resource_flags_none);
-	virtual void upload(const RhiCommandBuffer& command_buffer, const RhiSharedBuffer& sb);
-	virtual void upload(const RhiCommandBuffer& command_buffer, const RhiSharedBuffer& sb,
+
+	virtual void upload(const RhiCommandBuffer& command_buffer, const RhiSharedBufferUpload& sb) = 0;
+	virtual void upload(const RhiCommandBuffer& command_buffer, const RhiSharedBufferUpload& sb,
+		const size_t ofsset_src, const size_t offset_dest, const size_t length) = 0;
+protected:
+	RhiGPUBuffer(buffer_memory_type type, RHI_BUFFER* handle);
+};
+
+class RhiGPUBufferDevice : public RhiGPUBuffer {
+public:
+	RhiGPUBufferDevice(RHI_BUFFER* handle = nullptr);
+	void upload(const RhiCommandBuffer& command_buffer, const RhiSharedBufferUpload& sb);
+	void upload(const RhiCommandBuffer& command_buffer, const RhiSharedBufferUpload& sb,
 		const size_t ofsset_src, const size_t offset_dest, const size_t length);
+};
+
+class RhiGPUBufferDeviceCPUWrite : public RhiGPUBufferDevice {
+public:
+	using RhiGPUBufferDevice::upload;
+	RhiGPUBufferDeviceCPUWrite(RHI_BUFFER* handle = nullptr);
+	void upload(const uint8_t* buffer, 
+		const size_t offset, const size_t length);
+	void upload(const uint8_t* buffer,
+		const size_t ofsset_src, const size_t offset_dest, 
+		const size_t length);
 };
 
 #endif // __rhi_gpu_buffer_hpp__

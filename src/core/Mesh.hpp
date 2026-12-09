@@ -12,23 +12,39 @@ public:
 	virtual ~Mesh() = default;
 	void set_material_id(size_t id) { m_material_id = id; }
 	const size_t get_material_id() const { return m_material_id; }
-	void set_vertices(const RhiDevice& device, RhiCommandBuffer& command_buffer,
-		const RhiSharedBuffer& data, const size_t data_offset,
+	void upload_vertices_to_gpu_staged(const RhiDevice& device, RhiCommandBuffer& command_buffer,
+		const RhiSharedBufferUpload& data, const size_t data_offset,
 		const size_t length, const size_t stride,
 		const resource_format format, const resource_flags flags = resource_flags_none);
-	void set_indices(const RhiDevice& device, RhiCommandBuffer& command_buffer,
-		const RhiSharedBuffer& src_buffer, const size_t data_offset,
+	void upload_indices_to_gpu_staged(const RhiDevice& device, RhiCommandBuffer& command_buffer,
+		const RhiSharedBufferUpload& src_buffer, const size_t data_offset,
 		const size_t length, const size_t stride,
 		const resource_format format, const resource_flags flags = resource_flags_none);
-	void set_normals(const RhiDevice& device, RhiCommandBuffer& command_buffer,
-		const RhiSharedBuffer& src_buffer, const size_t data_offset,
+	void upload_normals_to_gpu_staged(const RhiDevice& device, RhiCommandBuffer& command_buffer,
+		const RhiSharedBufferUpload& src_buffer, const size_t data_offset,
 		const size_t length, const size_t stride,
 		const resource_format format);
-	void set_uvs(const RhiDevice& device, RhiCommandBuffer& command_buffer,
-		const RhiSharedBuffer& src_buffer, const size_t data_offset,
+	void upload_uv_to_gpu_staged(const RhiDevice& device, RhiCommandBuffer& command_buffer,
+		const RhiSharedBufferUpload& src_buffer, const size_t data_offset,
 		const size_t length, const size_t stride,
 		const resource_format format);
 
+	void upload_vertices_to_gpu_direct(const RhiDevice& device,
+		const uint8_t* data, const size_t data_offset,
+		const size_t length, const size_t stride,
+		const resource_format format, const resource_flags flags = resource_flags_none);
+	void upload_indices_to_gpu_direct(const RhiDevice& device,
+		const uint8_t* src_buffer, const size_t data_offset,
+		const size_t length, const size_t stride,
+		const resource_format format, const resource_flags flags = resource_flags_none);
+	void upload_normals_to_gpu_direct(const RhiDevice& device,
+		const uint8_t* src_buffer, const size_t data_offset,
+		const size_t length, const size_t stride,
+		const resource_format format);
+	void upload_uv_to_gpu_direct(const RhiDevice& device,
+		const uint8_t* src_buffer, const size_t data_offset,
+		const size_t length, const size_t stride,
+		const resource_format format);
 	void set_vertex_view(std::unique_ptr<RhiView> view) { this->vertex_view = std::move(view); }
 	void set_index_view(std::unique_ptr<RhiView> view) { this->indiex_view = std::move(view); }
 	const RhiView& get_vertex_view() const { return *this->vertex_view; }
@@ -39,23 +55,31 @@ public:
 	}
 
 	RhiGPUBuffer* get_index_buffer() {
-		return this->index_buffere.get();
+		return this->index_buffer.get();
 	}
 	size_t get_group_id() const { return m_group_id; }
+
+	bool get_use_gpu_buffer_direct() const { return m_use_gpu_buffer_direct; }
+	void set_use_gpu_buffer_direct(bool value) { m_use_gpu_buffer_direct = value; }
 protected:
-	void upload_data(const RhiDevice& device, RhiCommandBuffer& command_buffer,
-		std::unique_ptr<RhiGPUBuffer>& src_buffer, const RhiSharedBuffer& src_data,
-		const size_t src_buffer_offset, const size_t length,
-		const size_t stride, const resource_format format, const resource_flags flags = resource_flags_none);
+	std::unique_ptr<RhiGPUBuffer> upload_data_to_gpu_buffer(const RhiDevice& device, RhiCommandBuffer& command_buffer,
+		const RhiSharedBufferUpload& src_buffer, const size_t src_buffer_offset, 
+		const size_t length, const size_t stride, 
+		const resource_format format, const resource_flags flags = resource_flags_none);
+	std::unique_ptr<RhiGPUBuffer> upload_data_to_gpu_buffer_cpu_writable(const RhiDevice& device,
+		const uint8_t* src_buffer, const size_t src_buffer_offset,
+		const size_t length, const size_t stride,
+		const resource_format format, const resource_flags flags = resource_flags_none);
 private:
 	size_t m_material_id;
 	std::unique_ptr<RhiGPUBuffer> vertex_buffer;
-	std::unique_ptr<RhiGPUBuffer> index_buffere;
+	std::unique_ptr<RhiGPUBuffer> index_buffer;
 	std::unique_ptr<RhiGPUBuffer> normals_buffer;
 	std::unique_ptr<RhiGPUBuffer> uvs_buffer;
 	std::unique_ptr<RhiView> vertex_view;
 	std::unique_ptr<RhiView> indiex_view;
 	size_t m_group_id = 0;
+	bool m_use_gpu_buffer_direct = false;
 };
 
 
@@ -112,8 +136,8 @@ public:
 	const RhiBuffer& get_vertices() const override { return m_vertices; }
 	const RhiBuffer& get_indices() const override { return m_indices; }
 private:
-	RhiSharedBuffer m_vertices;
-	RhiSharedBuffer m_indices;
+	RhiSharedBufferUpload m_vertices;
+	RhiSharedBufferUpload m_indices;
 };
 
 class ReadOnlyMesh : public Mesh {
@@ -138,8 +162,8 @@ public:
 	const RhiBuffer& get_vertices() const override { return m_vertices; }
 	const RhiBuffer& get_indices() const override { return m_indices; }
 private:
-	RhiGPUBuffer m_vertices;
-	RhiGPUBuffer m_indices;
+	RhiGPUBufferDevice m_vertices;
+	RhiGPUBufferDevice m_indices;
 	std::unique_ptr<SharedMesh> m_shared_mesh;
 };
 */

@@ -116,11 +116,11 @@ RHI_MEMORY_DESCRIPTOR_SLOT* dx12_memory_resource_get_descriptor(const RHI_MEMORY
 bool dx12_memory_resource_check_type(const DX_DEVICE* const device_impl, const buffer_memory_type memory_type) {
 	
 	switch (memory_type) {
-	case buffer_memory_type_gpu_read_only:
-	case buffer_memory_type_shared_rw:
-	case buffer_memory_type_shared_read_only:
+	case buffer_memory_type_gpu:
+	case buffer_memory_type_cpu_upload:
+	case buffer_memory_type_cpu_read_back:
 		return true;
-	case buffer_memory_type_gpu_rw: {
+	case buffer_memory_type_gpu_upload: {
 		ASSERT_PTR(device_impl);
 		ID3D12Device* i_device = *device_impl;
 		ASSERT_PTR(i_device);

@@ -14,7 +14,6 @@ class RhiBuffer: public ICreateRhiObject<const RhiDevice&, const size_t,
 public:
 	IMPLEMENT_MOVABLE_CLASS(RhiBuffer);
 
-	RhiBuffer(RHI_BUFFER* handle = nullptr) : RhiImpl<RHI_BUFFER>(handle) {}
 	virtual ~RhiBuffer() = default;
 	virtual void create(const RhiDevice& UNUSED_PARAM(device), const size_t UNUSED_PARAM(length),
 		const size_t UNUSED_PARAM(stride), const resource_format UNUSED_PARAM(format), 
@@ -25,6 +24,16 @@ public:
 	size_t get_stride() const  { return static_cast<RHI_BUFFER*>(*this)->stride; }
 	virtual RhiView new_view(const RhiDevice& device, const shader_view_type shader_type,
 		const RhiMemoryDescriptorSlot* descriptor_table);
+protected:
+	RhiBuffer(buffer_memory_type type, RHI_BUFFER* handle);
+	RhiBuffer(RHI_BUFFER* handle);
+	buffer_memory_type m_buffer_memory_type;
 };
 
+class RhiBufferWrapper : public RhiBuffer {
+public:
+	RhiBufferWrapper(RHI_BUFFER* handle)
+		: RhiBuffer(handle) {
+	}
+};
 #endif // __rhi_buffer_hpp__

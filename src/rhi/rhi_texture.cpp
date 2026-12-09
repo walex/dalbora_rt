@@ -11,7 +11,7 @@ void RhiTexture::create(const RhiDevice& device, const resource_format format,
 
     RHI_TEXTURE_2D_DESC desc;
     desc.device = device;
-    desc.memory_type = buffer_memory_type_gpu_read_only;
+    desc.memory_type = buffer_memory_type_gpu;
     desc.type = buffer_type_image_2d;
     desc.format = format;
     desc.width = width;
@@ -32,7 +32,7 @@ RhiTextureView RhiTexture::new_view(const RhiDevice& device, const RhiMemoryDesc
 RhiTextureView RhiTexture::new_read_only_view(const RhiDevice& device, const RhiMemoryDescriptorSlot* memory_descriptor_slot) {
 
     RhiTextureView view;
-    RhiBuffer buffer(dynamic_cast<RHI_BUFFER*>(static_cast<RHI_TEXTURE_2D*>(*this)));
+    RhiBufferWrapper buffer(dynamic_cast<RHI_BUFFER*>(static_cast<RHI_TEXTURE_2D*>(*this)));
     view.create(device, buffer, memory_descriptor_slot,
         shader_view_type_read_only_texture_buffer, static_cast<RHI_TEXTURE_2D*>(*this)->hw_format,
         static_cast<RHI_TEXTURE_2D*>(*this)->mip_maps.size());
@@ -41,7 +41,7 @@ RhiTextureView RhiTexture::new_read_only_view(const RhiDevice& device, const Rhi
 
 RhiTextureView RhiTexture::new_rw_view(const RhiDevice& device, const RhiMemoryDescriptorSlot* memory_descriptor_slot) {
     RhiTextureView view;
-    RhiBuffer buffer(dynamic_cast<RHI_BUFFER*>(static_cast<RHI_TEXTURE_2D*>(*this)));
+    RhiBufferWrapper buffer(dynamic_cast<RHI_BUFFER*>(static_cast<RHI_TEXTURE_2D*>(*this)));
     view.create(device, buffer, memory_descriptor_slot,
         shader_view_type_rw_texture_buffer, static_cast<RHI_TEXTURE_2D*>(*this)->hw_format,
         static_cast<RHI_TEXTURE_2D*>(*this)->mip_maps.size());
@@ -57,6 +57,6 @@ const std::vector<RHI_TEXTURE_MIPS>& RhiTexture::get_mips() const {
     return static_cast<RHI_TEXTURE_2D*>(*this)->mip_maps; ;
 }
 
-void RhiTexture::upload(RhiCommandBuffer& command_buffer, RhiSharedBuffer& buffer) {
+void RhiTexture::upload(RhiCommandBuffer& command_buffer, RhiSharedBufferUpload& buffer) {
     rhi_texture_2d_gpu_upload(command_buffer, buffer, *this);
 }

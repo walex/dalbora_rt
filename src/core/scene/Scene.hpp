@@ -43,8 +43,8 @@ public:
 	virtual ~Scene() = default;
 
 	virtual void load(const std::string& scene_path, RhiCommandQueue& command_queue);
-	void set_max_size(const size_t value) { m_max_size = value; }
-	size_t get_max_size() const { return m_max_size; }
+	void set_temporal_storage_max_size(const size_t value) { m_temporal_storage_max_size = value; }
+	size_t get_temporal_storage_max_size() const { return m_temporal_storage_max_size; }
 	float3 get_bb_min() const { return m_bb_min; }
 	float3 get_bb_max() const { return m_bb_max; }
 
@@ -69,11 +69,11 @@ public:
 
 	virtual void draw(Renderer& render, RhiView& surface_view, const RHI_VIEWPORT& viewport);
 protected:
-	size_t m_max_size = 0;
+	size_t m_temporal_storage_max_size = 0;
 	resource_flags m_geometry_resource_flags = resource_flags_none;
 	float3 m_bb_min, m_bb_max;
 	SceneNode m_root_node;
-	RhiSharedBuffer m_tmp_buffer;
+	RhiSharedBufferUpload m_tmp_buffer;
 	size_t tmp_buffer_offset = 0;
 	std::map<size_t, std::vector<std::unique_ptr<Mesh>>> m_meshes;
 	std::vector<std::unique_ptr<Material>> m_materials;

@@ -168,7 +168,7 @@ void test_raster_triangle(int timeout) {
 			vb_desc.length = get_triangle_vertex_count() * vertex_size;
 			vb_desc.stride = vertex_size;
 			vb_desc.format = resource_format_float3;
-			vb_desc.memory_type = buffer_memory_type_gpu_read_only;
+			vb_desc.memory_type = buffer_memory_type_gpu;
 			vb_desc.type = buffer_type_raw;
 			vertex_buffer.reset(rhi_buffers_create_vertices(&vb_desc));
 
@@ -178,7 +178,7 @@ void test_raster_triangle(int timeout) {
 			ib_desc.length = sizeof(uint16_t) * get_triangle_index_count();
 			ib_desc.stride = sizeof(uint16_t);
 			ib_desc.format = resource_format_uint16;
-			ib_desc.memory_type = buffer_memory_type_gpu_read_only;
+			ib_desc.memory_type = buffer_memory_type_gpu;
 			ib_desc.type = buffer_type_raw;
 			index_buffer.reset(rhi_buffers_create_indices(&ib_desc));
 
@@ -186,7 +186,7 @@ void test_raster_triangle(int timeout) {
 			RHI_BUFFER_DESC shared_camera_buffer_desc;
 			shared_camera_buffer_desc.device = device.get();
 			shared_camera_buffer_desc.length = sizeof(CameraCB);
-			shared_camera_buffer_desc.memory_type = buffer_memory_type_shared_rw;
+			shared_camera_buffer_desc.memory_type = buffer_memory_type_cpu_upload;
 			shared_camera_buffer_desc.type = buffer_type_raw;
 			shared_camera_buffer_desc.mips = 1;
 			shared_camera_constant_buffer.reset(rhi_buffers_create_constant(&shared_camera_buffer_desc));
@@ -209,7 +209,7 @@ void test_raster_triangle(int timeout) {
 			RHI_BUFFER_DESC shared_object_buffer_desc;
 			shared_object_buffer_desc.device = device.get();
 			shared_object_buffer_desc.length = sizeof(ObjectCB);
-			shared_object_buffer_desc.memory_type = buffer_memory_type_shared_rw;
+			shared_object_buffer_desc.memory_type = buffer_memory_type_cpu_upload;
 			shared_object_buffer_desc.type = buffer_type_raw;
 			shared_object_buffer_desc.mips = 1;
 			shared_object_constant_buffer.reset(rhi_buffers_create_constant(&shared_object_buffer_desc));
@@ -315,7 +315,7 @@ void test_raster_triangle(int timeout) {
 									RHI_BUFFER_DESC shared_buffer_desc;
 									shared_buffer_desc.device = device.get();
 									shared_buffer_desc.length = vb_desc.length;
-									shared_buffer_desc.memory_type = buffer_memory_type_shared_rw;
+									shared_buffer_desc.memory_type = buffer_memory_type_cpu_upload;
 									shared_buffer_desc.type = buffer_type_raw;
 									shared_buffer_desc.mips = 1;
 									shared_vertex_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));
@@ -327,7 +327,7 @@ void test_raster_triangle(int timeout) {
 									RHI_BUFFER_DESC shared_buffer_desc;
 									shared_buffer_desc.device = device.get();
 									shared_buffer_desc.length = ib_desc.length;
-									shared_buffer_desc.memory_type = buffer_memory_type_shared_rw;
+									shared_buffer_desc.memory_type = buffer_memory_type_cpu_upload;
 									shared_buffer_desc.type = buffer_type_raw;
 									shared_buffer_desc.mips = 1;
 									shared_index_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));

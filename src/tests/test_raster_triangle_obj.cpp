@@ -27,11 +27,11 @@ void test_raster_triangle_obj(int timeout) {
 			RhiShaderProgramHLSL pixel_shader;
 			std::vector<uint8_t> bytecode_vs;
 			std::vector<uint8_t> bytecode_ps;
-			RhiGPUBuffer vertex_buffer;
-			RhiGPUBuffer index_buffer;
+			RhiGPUBufferDeviceCPUWrite vertex_buffer;
+			RhiGPUBufferDevice index_buffer;
 			RhiDepthBuffer depth_buffer;
-			RhiSharedBuffer camera_transforms;
-			RhiSharedBuffer object_transforms;
+			RhiSharedBufferUpload camera_transforms;
+			RhiSharedBufferUpload object_transforms;
 			RhiView camera_transform_view;
 			RhiView object_transform_view;
 			RhiTextureView depth_buffer_view;
@@ -84,8 +84,8 @@ void test_raster_triangle_obj(int timeout) {
 					read_only_shader_registers_count, rw_shader_registers_count };
 				command_buffer.set_buffers_memory_descriptor(get_buffers_memory_descriptors());
 
-				RhiSharedBuffer shared_vertex_buffer;
-				RhiSharedBuffer shared_index_buffer;
+				RhiSharedBufferUpload shared_vertex_buffer;
+				RhiSharedBufferUpload shared_index_buffer;
 
 				// setup shaders
 				const std::filesystem::path shaders_path = get_executable_folder("shaders");
@@ -157,13 +157,14 @@ void test_raster_triangle_obj(int timeout) {
 				// copy vertices to cpu visible memory
 				vertex_buffer.create(device, vertices_size,
 					vertices_stride, resource_format_float3);
+				//vertex_buffer.upload(reinterpret_cast<uint8_t*>(get_triangle_vertices()), 0, 0, vertices_size);
 				shared_vertex_buffer.create(device, vertices_size);
 				{
 					auto v_map_info = shared_vertex_buffer.map(0, vertices_size);
 					memcpy(v_map_info.get_data(), get_triangle_vertices(),
 						v_map_info.get_length());
 				}
-
+				
 				// copy indices to cpu visible memory
 				index_buffer.create(device, indices_size,
 					indices_stride, resource_format_uint16);
@@ -178,7 +179,7 @@ void test_raster_triangle_obj(int timeout) {
 				command_queue.sync_exec([&](RhiCommandQueueBufferList& list) {
 
 					command_buffer.record([&] {
-
+						
 						vertex_buffer.upload(command_buffer, shared_vertex_buffer);
 						index_buffer.upload(command_buffer, shared_index_buffer);
 						});

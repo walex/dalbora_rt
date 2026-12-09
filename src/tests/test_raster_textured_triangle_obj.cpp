@@ -35,11 +35,11 @@ void test_raster_textured_triangle_obj(int timeout) {
 		RhiShaderProgramHLSL pixel_shader;
 		std::vector<uint8_t> bytecode_vs;
 		std::vector<uint8_t> bytecode_ps;
-		RhiGPUBuffer vertex_buffer;
-		RhiGPUBuffer index_buffer;
+		RhiGPUBufferDevice vertex_buffer;
+		RhiGPUBufferDevice index_buffer;
 		RhiDepthBuffer depth_buffer;
-		RhiSharedBuffer camera_transforms;
-		RhiSharedBuffer object_transforms;
+		RhiSharedBufferUpload camera_transforms;
+		RhiSharedBufferUpload object_transforms;
 		RhiView camera_transform_view;
 		RhiView object_transform_view;
 		RhiTextureView depth_buffer_view;
@@ -65,7 +65,7 @@ void test_raster_textured_triangle_obj(int timeout) {
 		RhiSampler sampler;
 		RhiTexture texture;
 		RhiView texture_view;
-		RhiSharedBuffer texture_buffer;
+		RhiSharedBufferUpload texture_buffer;
 
 		RhiTextureBarrierGroup render_target_barrier(1), present_barrier(1);
 		RhiTextureBarrierGroup upload_texture_barrier_before(1), upload_texture_barrier_after(1);
@@ -102,8 +102,8 @@ void test_raster_textured_triangle_obj(int timeout) {
 			command_buffer.set_buffers_memory_descriptor(get_buffers_memory_descriptors());
 			command_buffer.set_sampler_memory_descriptor(get_samplers_memory_descriptors());
 
-			RhiSharedBuffer shared_vertex_buffer;
-			RhiSharedBuffer shared_index_buffer;
+			RhiSharedBufferUpload shared_vertex_buffer;
+			RhiSharedBufferUpload shared_index_buffer;
 
 			// setup shaders
 			const std::filesystem::path shaders_path = get_executable_folder("shaders");

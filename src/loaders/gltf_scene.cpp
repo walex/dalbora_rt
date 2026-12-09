@@ -137,23 +137,6 @@ void compute_scene_bounds(
 	}
 }
 
-RhiGPUBuffer gltf_create_buffer(const RhiDevice& device, const RhiCommandBuffer& command_buffer,
-	const size_t length, const size_t stride,
-	resource_format format, const uint8_t* bytes,
-	RhiSharedBuffer& shared_buffer, const size_t shared_buffer_offset) {
-
-	RhiGPUBuffer dest_buffer;
-	dest_buffer.create(device, length, stride, format);
-	// copy vertices from cpu visible memory to gpu
-	if (bytes != nullptr) {
-		shared_buffer.copy(bytes, length, shared_buffer_offset);
-		// upload to gpu
-		dest_buffer.upload(command_buffer, shared_buffer, shared_buffer_offset, 0, length);
-	}
-	return dest_buffer;
-}
-
-
 const uint8_t* get_mesh_buffer(const tinygltf::Model& model, const tinygltf::Primitive& primitive,
 	const std::string& attribute, size_t& length,
 	size_t& stride, resource_format& format) {
@@ -363,13 +346,6 @@ void load_materials(RhiCommandBuffer& command_buffer,
 		material_properties.transmission = (gltf_material.alphaMode == "BLEND") ? 1.0f : 0.0f; // Default transmission for transparent materials
 		scene_callbacks.on_new_pbr_material(gltf_material.name, material_properties);
 	}
-
-	//scene_callbacks.materials.reserve(gltf_model.materials.size());
-	//for (size_t i = 0; i < gltf_model.materials.size(); i++) {
-
-	//	MaterialProps material_props = material_from_gltf(gltf_model.materials.at(i));
-	//	scene_callbacks.on_new_material(device, command_buffer, material_props);
-	//}
 }
 
 void load_gltf_scene(const RhiDevice& device, RhiCommandBuffer& command_buffer,

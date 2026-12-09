@@ -1,19 +1,35 @@
 #include "rhi_shared_buffer_map.hpp"
 #include "rhi_shared_buffer.hpp"
 
-RhiSharedBufferMap::RhiSharedBufferMap(RhiSharedBuffer& buffer, size_t offset, size_t length)
-	: m_buffer(&buffer)
-	, m_offset(offset)
-	, m_length(length)
-	, m_data(static_cast<uint8_t*>(rhi_buffers_map_open(buffer, offset, length)))
-	, m_mapped(true) {
+RhiSharedBufferMap::RhiSharedBufferMap(RhiBuffer& buffer, size_t offset, size_t length)
+	: m_buffer(buffer) {
+
+	m_mapped = false;
+	m_offset = 0;
+	m_length = 0;
+	m_data = nullptr;
+	if (length == 0)
+		return;
+	if (buffer == nullptr)
+		throw std::invalid_argument("Shared buffer copy source is null");
+	if (offset >= buffer.get_length())
+		throw std::out_of_range("Shared buffer copy offset exceeds buffer capacity");
+	if (offset + length > buffer.get_length())
+		throw std::out_of_range("Shared buffer copy range exceeds buffer capacity");
+	m_data = static_cast<uint8_t*>(rhi_buffers_map_open(buffer, offset, length));
+	m_offset = offset;
+	m_length = length;
+	m_mapped = true;
 }
 
 RhiSharedBufferMap::~RhiSharedBufferMap() {
 
 	if (m_mapped == true) {
-		ASSERT_PTR(m_buffer);
-		m_buffer->unmap(*this);
-		m_mapped = false;
+		rhi_buffers_map_close(m_buffer, m_offset, m_length);
 	}
+}
+
+void RhiSharedBufferMap::copy(const uint8_t* data) {
+
+	memcpy(this->get_data(), data , m_length);
 }

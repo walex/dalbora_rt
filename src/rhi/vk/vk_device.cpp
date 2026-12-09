@@ -49,7 +49,7 @@ static bool device_check_ray_tracing_features_vk(const VkPhysicalDevice physical
 static bool check_device_mappeable_gpu_memory_vk(VkPhysicalDevice physical_device) {
     
     return vk_memory_resource_find_memory_type(physical_device, UINT32_MAX,
-		VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT) >= 0;
+        VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT | VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT) >= 0;
 }
 
 static bool device_check_device_features_vk(const VkPhysicalDevice physical_device, const size_t features,
@@ -130,15 +130,17 @@ static bool device_check_device_features_vk(const VkPhysicalDevice physical_devi
 
     feats ^= device_features_mappeable_gpu_memory;
 
+    VkPhysicalDeviceProperties device_roperties;
+    vkGetPhysicalDeviceProperties(physical_device, &device_roperties);
     if (feats & device_features_dedicated_gpu) {
-        VkPhysicalDeviceProperties deviceProperties;
-        vkGetPhysicalDeviceProperties(physical_device, &deviceProperties);
-		if (deviceProperties.deviceType != VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU) {
+		if (device_roperties.deviceType != VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU) {
 			std::cout << "Dedicated GPU required but not found." << std::endl;
 			return false;
 		}
     }
     feats ^= device_features_dedicated_gpu;
+
+    printf("Using Vulkan device: %s\n", device_roperties.deviceName);
 
     return true;    
 }

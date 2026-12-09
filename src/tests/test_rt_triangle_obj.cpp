@@ -28,12 +28,12 @@ void test_rt_triangle_obj(int timeout) {
 		RhiShaderProgramHLSL ray_gen_shader;
 		RhiShaderProgramHLSL miss_shader;
 		RhiShaderProgramHLSL closest_hit_shader;
-		RhiGPUBuffer vertex_buffer;
-		RhiGPUBuffer index_buffer;
+		RhiGPUBufferDevice vertex_buffer;
+		RhiGPUBufferDevice index_buffer;
 		std::vector<RhiRayTraceGeometryBuffer> geometry_buffers;
 		RhiRayTraceGeometrydBufferInstances geometry_instances;
 		RhiView geometry_instances_views;
-		RhiSharedBuffer camera_transforms;
+		RhiSharedBufferUpload camera_transforms;
 		RhiView camera_transform_view;
 		RhiRayTraceRenderPass rt_render_pass;
 		RhiShaderBindingTable sbt;
@@ -182,7 +182,7 @@ void test_rt_triangle_obj(int timeout) {
 			camera_transforms.create(device, sizeof(CameraCBRT));
 
 			// copy vertices to cpu visible memory
-			RhiSharedBuffer shared_vertex_buffer;
+			RhiSharedBufferUpload shared_vertex_buffer;
 			vertex_buffer.create(device, vertices_size, vertices_stride, resource_format_float3, resource_flags_rt_as);
 			shared_vertex_buffer.create(device, vertices_size);
 			{
@@ -191,7 +191,7 @@ void test_rt_triangle_obj(int timeout) {
 			}
 
 			// copy indices to cpu visible memory
-			RhiSharedBuffer shared_index_buffer;
+			RhiSharedBufferUpload shared_index_buffer;
 			index_buffer.create(device, indices_size, indices_stride, resource_format_uint16, resource_flags_rt_as);
 			shared_index_buffer.create(device, indices_size);
 			{

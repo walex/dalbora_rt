@@ -5,7 +5,7 @@
 #include "rhi_texture_view.hpp"
 
 class RhiDevice;
-class RhiSharedBuffer;
+class RhiSharedBufferUpload;
 class RhiCommandBuffer;
 class RhiMemoryDescriptors;
 class RhiTexture
@@ -30,7 +30,7 @@ public:
     virtual RhiTextureView new_rw_view(const RhiDevice& device, const RhiMemoryDescriptorSlot* memory_descriptor_slot);
     size_t get_hw_length();
     const std::vector<RHI_TEXTURE_MIPS>& get_mips() const;
-    void upload(RhiCommandBuffer& command_buffer, RhiSharedBuffer& buffer);
+    void upload(RhiCommandBuffer& command_buffer, RhiSharedBufferUpload& buffer);
 };
 
 #endif // __rhi_texture_hpp__

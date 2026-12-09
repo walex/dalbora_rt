@@ -128,7 +128,7 @@ void test_rt_triangle(int timeout) {
 
 			RHI_TEXTURE_2D_DESC tx_desc;
 			tx_desc.device = device.get();
-			tx_desc.memory_type = buffer_memory_type_gpu_read_only;
+			tx_desc.memory_type = buffer_memory_type_gpu;
 			tx_desc.type = buffer_type_image_2d;
 			tx_desc.width = swap_chain->buffer_width;
 			tx_desc.height = swap_chain->buffer_height;
@@ -218,7 +218,7 @@ void test_rt_triangle(int timeout) {
 			vb_desc.length = get_triangle_vertex_size();
 			vb_desc.stride = vb_desc.length / vb_desc.count;
 			vb_desc.format = resource_format_float3;
-			vb_desc.memory_type = buffer_memory_type_gpu_read_only;
+			vb_desc.memory_type = buffer_memory_type_gpu;
 			vb_desc.type = buffer_type_raw;
 			vb_desc.resource_flags |= resource_flags_rt_as;
 			vertex_buffer.reset(rhi_buffers_create_vertices(&vb_desc));
@@ -229,7 +229,7 @@ void test_rt_triangle(int timeout) {
 			ib_desc.length = get_triangle_indices_size();
 			ib_desc.stride = ib_desc.length / ib_desc.count;
 			ib_desc.format = resource_format_uint16;
-			ib_desc.memory_type = buffer_memory_type_gpu_read_only;
+			ib_desc.memory_type = buffer_memory_type_gpu;
 			ib_desc.type = buffer_type_raw;
 			ib_desc.resource_flags |= resource_flags_rt_as;
 			index_buffer.reset(rhi_buffers_create_indices(&ib_desc));
@@ -238,7 +238,7 @@ void test_rt_triangle(int timeout) {
 			RHI_BUFFER_DESC shared_camera_buffer_desc;
 			shared_camera_buffer_desc.device = device.get();
 			shared_camera_buffer_desc.length = sizeof(CameraCBRT);
-			shared_camera_buffer_desc.memory_type = buffer_memory_type_shared_rw;
+			shared_camera_buffer_desc.memory_type = buffer_memory_type_cpu_upload;
 			shared_camera_buffer_desc.type = buffer_type_raw;
 			shared_camera_buffer_desc.mips = 1;
 			shared_camera_constant_buffer.reset(rhi_buffers_create_constant(&shared_camera_buffer_desc));
@@ -303,7 +303,7 @@ void test_rt_triangle(int timeout) {
 							RHI_BUFFER_DESC shared_buffer_desc;
 							shared_buffer_desc.device = device.get();
 							shared_buffer_desc.length = vb_desc.length;
-							shared_buffer_desc.memory_type = buffer_memory_type_shared_rw;
+							shared_buffer_desc.memory_type = buffer_memory_type_cpu_upload;
 							shared_buffer_desc.type = buffer_type_raw;
 							shared_buffer_desc.mips = 1;
 							shared_vertex_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));
@@ -316,7 +316,7 @@ void test_rt_triangle(int timeout) {
 							RHI_BUFFER_DESC shared_buffer_desc;
 							shared_buffer_desc.device = device.get();
 							shared_buffer_desc.length = ib_desc.length;
-							shared_buffer_desc.memory_type = buffer_memory_type_shared_rw;
+							shared_buffer_desc.memory_type = buffer_memory_type_cpu_upload;
 							shared_buffer_desc.type = buffer_type_raw;
 							shared_buffer_desc.mips = 1;
 							shared_index_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));

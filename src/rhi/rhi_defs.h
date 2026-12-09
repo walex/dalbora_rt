@@ -70,13 +70,11 @@ enum buffer_type
 
 enum buffer_memory_type
 {
-	buffer_memory_type_gpu_read_only = 0,
-	buffer_memory_type_shared_rw,
-	buffer_memory_type_shared_read_only,
-	buffer_memory_type_gpu_rw,
-	buffer_memory_type_count,
-
-	buffer_memory_type_default = 0
+	buffer_memory_type_gpu = 0,
+	buffer_memory_type_cpu_upload,
+	buffer_memory_type_cpu_read_back,
+	buffer_memory_type_gpu_upload,
+	buffer_memory_type_count
 };
 
 enum queue_type

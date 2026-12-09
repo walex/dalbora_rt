@@ -108,7 +108,7 @@ void test_rt_scene_obj(int timeout) {
 				throw std::exception("3d model file deos not exists");
 			}
 			scene = std::make_unique<RayTraceScene>(*resources_manager, surface_format);
-			scene->set_max_size(6 * 1024 * 1024);
+			scene->set_temporal_storage_max_size(6 * 1024 * 1024);
 			scene->load(model_3d_file, renderer->get_command_queue());
 
 			// create camera

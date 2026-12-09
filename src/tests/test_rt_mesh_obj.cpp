@@ -72,7 +72,7 @@ void test_rt_mesh_obj(int timeout) {
 		RhiSwapChain swap_chain;
 		RhiRenderTarget rt_render_target;
 		RhiTextureView rt_render_target_view;
-		RhiSharedBuffer camera_transforms;
+		RhiSharedBufferUpload camera_transforms;
 		RhiView camera_transform_view;
 		RhiRayTraceRenderPass rt_render_pass;
 		std::unique_ptr<RayTraceScene> scene;
@@ -133,7 +133,7 @@ void test_rt_mesh_obj(int timeout) {
 			if (std::filesystem::exists(model_3d_file) == false) {
 				throw std::exception("3d model file does not exist");
 			}
-			scene->set_max_size(6 * 1024 * 1024);
+			scene->set_temporal_storage_max_size(6 * 1024 * 1024);
 			scene->load(model_3d_file, command_queue);
 
 			// create camera and setup transform

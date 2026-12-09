@@ -79,7 +79,7 @@ RHI_RT_BVH* dx12_rt_bvh_create(const RHI_RT_BVH_DESC* const desc)
 	buffer_desc.device = desc->device;
 	buffer_desc.type = buffer_type_bvh;
 	buffer_desc.format = resource_format_none;
-	buffer_desc.memory_type = buffer_memory_type_gpu_read_only;
+	buffer_desc.memory_type = buffer_memory_type_gpu;
 	buffer_desc.length = blasInfo.ResultDataMaxSizeInBytes;
 	buffer_desc.mips = 1;
 	std::unique_ptr<RHI_BUFFER> blas_buffer_impl;
@@ -156,7 +156,7 @@ RHI_BUFFER* dx12_rt_bvh_build_geometry_instances(const RHI_RT_BVH_GEOMETRY_DESC*
 	inputs_buffer_desc.device = desc->device;
 	inputs_buffer_desc.type = buffer_type_raw;
 	inputs_buffer_desc.length = desc->total_instances * sizeof(D3D12_RAYTRACING_INSTANCE_DESC);
-	inputs_buffer_desc.memory_type = buffer_memory_type_shared_rw;
+	inputs_buffer_desc.memory_type = buffer_memory_type_cpu_upload;
 	inputs_buffer_desc.mips = 1;
 	std::unique_ptr<RHI_BUFFER> tlas_inputs_buffer_impl;
 	tlas_inputs_buffer_impl.reset(dx12_buffers_create_linear(&inputs_buffer_desc));
@@ -194,7 +194,7 @@ RHI_BUFFER* dx12_rt_bvh_build_geometry_instances(const RHI_RT_BVH_GEOMETRY_DESC*
 	RHI_BUFFER_DESC buffer_desc;
 	buffer_desc.device = desc->device;
 	buffer_desc.type = buffer_type_bvh;
-	buffer_desc.memory_type = buffer_memory_type_gpu_read_only;
+	buffer_desc.memory_type = buffer_memory_type_gpu;
 	buffer_desc.length = tlas_info.ResultDataMaxSizeInBytes;
 	buffer_desc.mips = 1;
 	std::unique_ptr<RHI_BUFFER> tlas_buffer_impl;

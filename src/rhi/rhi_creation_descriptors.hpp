@@ -32,7 +32,7 @@ struct RHI_DEVICE_DESC  {
 struct RHI_BUFFER_DESC  {
 	RHI_DEVICE* device = nullptr;
 	size_t length = 0, mips = 0, stride = 0;
-	buffer_memory_type memory_type = buffer_memory_type_default;
+	buffer_memory_type memory_type = buffer_memory_type_gpu;
 	resource_format format = resource_format_none;
 	buffer_type type = buffer_type_raw;
 	uint32_t resource_flags = resource_flags_none;

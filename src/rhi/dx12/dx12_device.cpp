@@ -16,7 +16,7 @@ static bool check_device_mappeable_gpu_memory_dx12(ID3D12Device* device) {
 	DX_DEVICE device_impl;
 	device_impl.set_handle(device);
 	device->AddRef();
-	return dx12_memory_resource_check_type(&device_impl, buffer_memory_type_gpu_rw);
+	return dx12_memory_resource_check_type(&device_impl, buffer_memory_type_gpu_upload);
 }
 
 static void check_device_features_dx12(ID3D12Device* i_device, const __int64 features, hlsl_shader_model shader_model) {
@@ -144,6 +144,8 @@ RHI_DEVICE* dx12_device_create(const RHI_DEVICE_DESC* const desc) {
 	DXGI_ADAPTER_DESC ad;
 	chosenAdapter->GetDesc(&ad);
 	chosenAdapter->Release();
+
+	printf("Using D3D12 device: %ls\n", ad.Description);
 
 	DX_DEVICE* dx_device = new DX_DEVICE;
 	ASSERT_PTR(dx_device);

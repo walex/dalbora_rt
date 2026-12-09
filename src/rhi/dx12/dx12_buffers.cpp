@@ -82,6 +82,7 @@ static T* buffers_create_2d_dx12(const RHI_BUFFER_2D_DESC* const desc)
 	buffer_impl->format = desc->format;
 	buffer_impl->stride = desc->stride;
 	buffer_impl->type = desc->type;
+	buffer_impl->memory_type = desc->memory_type;
 	buffer_impl->set_handle(i_resource);
 
 	return buffer_impl;
@@ -294,7 +295,7 @@ static RHI_VIEW* buffers_create_cbv_srv_uav_dx12(const RHI_VIEW_DESC* const desc
 
 RHI_BUFFER* dx12_buffers_create_linear(const RHI_BUFFER_DESC* const desc) {
 	ASSERT_PTR(desc);
-	if (desc->memory_type == buffer_memory_type_gpu_rw && desc->device->mappeable_gpu_memory == false)
+	if (desc->memory_type == buffer_memory_type_gpu_upload && desc->device->mappeable_gpu_memory == false)
 		throw std::runtime_error("[DX12] GPU Upload Heap not supported on this device. Use Staging Buffer instead.");
 	return buffers_create_dx12<DX_BUFFER>(desc);
 }
@@ -348,7 +349,7 @@ RHI_BUFFER* dx12_buffers_create_depth(const RHI_BUFFER_2D_DESC* const desc)
 
 	// overwrite desc to match must have depth buffer requeriments
 	RHI_BUFFER_2D_DESC db_desc_mutable = *desc;
-	db_desc_mutable.memory_type = buffer_memory_type_default;
+	db_desc_mutable.memory_type = buffer_memory_type_gpu;
 	db_desc_mutable.type = buffer_type_depth_stencil;
 	db_desc_mutable.mips = 1;
 	db_desc_mutable.width = desc->width;
