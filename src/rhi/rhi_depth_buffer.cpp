@@ -5,7 +5,8 @@ RhiDepthBuffer::RhiDepthBuffer(RHI_BUFFER* handle)
 	: RhiGPUBufferDevice(handle) {}
 
 void RhiDepthBuffer::create(const RhiDevice& device, const size_t width, 
-	const size_t height, resource_format format, const resource_flags flags) {
+	const size_t height, resource_format format, const resource_flags flags,
+	RhiGPUMemoryPool* const pool) {
 
 	RHI_TEXTURE_2D_DESC desc;
 	desc.device = device;

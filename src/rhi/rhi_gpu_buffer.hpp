@@ -9,14 +9,18 @@ class RhiDevice;
 class RhiSharedBufferUpload;
 class RhiCommandBuffer;
 class RhiMemoryDescriptors;
-class RhiGPUBuffer: public RhiBuffer {
+class RhiGPUMemoryPool;
+class RhiGPUBuffer
+	: public RhiBuffer
+	, public ICreateRhiObject<const RhiDevice&, const size_t,
+	const size_t, const resource_format, const resource_flags, RhiGPUMemoryPool* const>{
 public:
 	IMPLEMENT_MOVABLE_CLASS(RhiGPUBuffer);
 
 	virtual ~RhiGPUBuffer() = default;
 	virtual void create(const RhiDevice& device, const size_t length,
 		const size_t stride, const resource_format format = resource_format_none,
-		const resource_flags resource_flags = resource_flags_none);
+		const resource_flags resource_flags = resource_flags_none, RhiGPUMemoryPool* const pool = nullptr);
 
 	virtual void upload(const RhiCommandBuffer& command_buffer, const RhiSharedBufferUpload& sb) = 0;
 	virtual void upload(const RhiCommandBuffer& command_buffer, const RhiSharedBufferUpload& sb,

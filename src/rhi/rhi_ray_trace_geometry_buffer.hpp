@@ -24,10 +24,6 @@ public:
 	void update(const RhiDevice& device, const RhiCommandBuffer& command_buffer,
 		RhiRayTraceGeometryBuffer& geometry_buffer, const std::vector<float*>& instance_transforms);
 	RhiView new_view(const RhiDevice& device, const RhiMemoryDescriptorSlot* memory_descriptor_slot);
-private:
-	void create(const RhiDevice& UNUSED_PARAM(device), const size_t UNUSED_PARAM(length),
-		const size_t UNUSED_PARAM(stride), const resource_format UNUSED_PARAM(format),
-		const resource_flags UNUSED_PARAM(resource_flags)) override {}
 };
 
 class RhiRayTraceGeometryBuffer 

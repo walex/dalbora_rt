@@ -12,7 +12,7 @@ public:
 	virtual ~RhiDepthBuffer() = default;
 	void create(const RhiDevice& device, const size_t width, 
 		const size_t height, const resource_format format,
-		const resource_flags flags = resource_flags_none) override;
+		const resource_flags flags = resource_flags_none, RhiGPUMemoryPool* const pool = nullptr) override;
 	void upload(const RhiCommandBuffer& command_buffer, const RhiSharedBufferUpload& sb) override;
 	RhiTextureView new_view(const RhiDevice& device, const RhiMemoryDescriptorSlot* descriptor_slot);
 private:

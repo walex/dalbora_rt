@@ -70,7 +70,7 @@ void RayTraceScene::on_new_pbr_material(const std::string& name, const PBRMateri
 
 	std::unique_ptr<PBRMaterial> material = std::make_unique<PBRMaterial>(name);
 	material->set_properties(material_properties);
-	m_materials.push_back(std::move(material));
+	m_materials.emplace_back(std::move(material));
 }
 
 void RayTraceScene::on_geometry_loaded(std::unique_ptr<Mesh> mesh) {
