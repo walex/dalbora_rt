@@ -13,7 +13,7 @@ void test_raster_triangle(int timeout) {
 	device_desc.graphics_queue_count = 1;
 	device_desc.compute_queue_count = 1;
 	device_desc.copy_queue_count = 1;
-	device.reset(rhi_create_device(&device_desc));
+	device.reset(rhi_device_create(&device_desc));
 
 	memory_descriptors_init(device.get(), BUFFERS_DESCRIPTORS_COUNT_DEFAULT, SAMPLER_DESCRIPTORS_COUNT_DEFAULT,
 		RTV_HEAP_DESCRIPTORS_COUNT_DEFAULT, DSV_DESCRIPTORS_COUNT_DEFAULT);
@@ -32,7 +32,7 @@ void test_raster_triangle(int timeout) {
 		std::unique_ptr<RHI_SWAP_CHAIN> swap_chain;
 		std::unique_ptr<RHI_RENDER_PASS> render_pass;
 		std::vector<std::unique_ptr<RHI_VIEW>> views;
-		std::vector<std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT>> views_slots;
+		std::vector<std::unique_ptr<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT>> views_slots;
 
 		std::unique_ptr<RHI_RASTER_PIPELINE> pipeline;
 		std::unique_ptr<RHI_BUFFER> depth_buffer;
@@ -48,9 +48,9 @@ void test_raster_triangle(int timeout) {
 		RHI_VOID_PTR camera_constant_buffer_ptr;
 		RHI_VOID_PTR object_constant_buffer_ptr;
 
-		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT> camera_descriptor_slot;
-		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT> object_descriptor_slot;
-		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT> depth_descriptor_slot;
+		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT> camera_descriptor_slot;
+		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT> object_descriptor_slot;
+		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT> depth_descriptor_slot;
 
 		std::unique_ptr<RHI_BARRIER_GROUP> render_target_barrier_sync_before;
 		std::unique_ptr<RHI_BARRIER_GROUP> render_target_barrier_sync_after;
@@ -169,7 +169,7 @@ void test_raster_triangle(int timeout) {
 			vb_desc.stride = vertex_size;
 			vb_desc.format = resource_format_float3;
 			vb_desc.memory_type = buffer_memory_type_gpu;
-			vb_desc.type = buffer_type_raw;
+			vb_desc.usage = buffer_usage_raw;
 			vertex_buffer.reset(rhi_buffers_create_vertices(&vb_desc));
 
 			RHI_INDEX_BUFFER_DESC ib_desc;
@@ -179,15 +179,15 @@ void test_raster_triangle(int timeout) {
 			ib_desc.stride = sizeof(uint16_t);
 			ib_desc.format = resource_format_uint16;
 			ib_desc.memory_type = buffer_memory_type_gpu;
-			ib_desc.type = buffer_type_raw;
+			ib_desc.usage = buffer_usage_raw;
 			index_buffer.reset(rhi_buffers_create_indices(&ib_desc));
 
 			// create shared memory for camera transforms
 			RHI_BUFFER_DESC shared_camera_buffer_desc;
 			shared_camera_buffer_desc.device = device.get();
 			shared_camera_buffer_desc.length = sizeof(CameraCB);
-			shared_camera_buffer_desc.memory_type = buffer_memory_type_cpu_upload;
-			shared_camera_buffer_desc.type = buffer_type_raw;
+			shared_camera_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
+			shared_camera_buffer_desc.usage = buffer_usage_raw;
 			shared_camera_buffer_desc.mips = 1;
 			shared_camera_constant_buffer.reset(rhi_buffers_create_constant(&shared_camera_buffer_desc));
 
@@ -197,7 +197,7 @@ void test_raster_triangle(int timeout) {
 			camera_cb_view_desc.buffer = shared_camera_constant_buffer.get();
 			camera_cb_view_desc.type = shader_view_type_constant_buffer;
 
-			RHI_MEMORY_DESCRIPTOR_SLOT* slot = nullptr;
+			RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* slot = nullptr;
 			get_buffers_memory_descriptors().next_descriptor_ptr(&slot);
 			ASSERT_PTR(slot);
 			camera_descriptor_slot.reset(slot);
@@ -209,8 +209,8 @@ void test_raster_triangle(int timeout) {
 			RHI_BUFFER_DESC shared_object_buffer_desc;
 			shared_object_buffer_desc.device = device.get();
 			shared_object_buffer_desc.length = sizeof(ObjectCB);
-			shared_object_buffer_desc.memory_type = buffer_memory_type_cpu_upload;
-			shared_object_buffer_desc.type = buffer_type_raw;
+			shared_object_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
+			shared_object_buffer_desc.usage = buffer_usage_raw;
 			shared_object_buffer_desc.mips = 1;
 			shared_object_constant_buffer.reset(rhi_buffers_create_constant(&shared_object_buffer_desc));
 
@@ -248,7 +248,7 @@ void test_raster_triangle(int timeout) {
 			db_desc.width = swap_chain->buffer_width;
 			db_desc.height = swap_chain->buffer_height;
 			db_desc.format = resource_format_d24_norm_s8_uint;
-			db_desc.type = buffer_type_depth_stencil;
+			db_desc.usage = buffer_usage_depth_stencil;
 			depth_buffer.reset(rhi_buffers_create_depth(&db_desc));
 
 			// depth view
@@ -315,8 +315,8 @@ void test_raster_triangle(int timeout) {
 									RHI_BUFFER_DESC shared_buffer_desc;
 									shared_buffer_desc.device = device.get();
 									shared_buffer_desc.length = vb_desc.length;
-									shared_buffer_desc.memory_type = buffer_memory_type_cpu_upload;
-									shared_buffer_desc.type = buffer_type_raw;
+									shared_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
+									shared_buffer_desc.usage = buffer_usage_raw;
 									shared_buffer_desc.mips = 1;
 									shared_vertex_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));
 									rhi_buffers_map_write(shared_vertex_buffer.get(), vertices_ptr, 0, shared_buffer_desc.length);
@@ -327,8 +327,8 @@ void test_raster_triangle(int timeout) {
 									RHI_BUFFER_DESC shared_buffer_desc;
 									shared_buffer_desc.device = device.get();
 									shared_buffer_desc.length = ib_desc.length;
-									shared_buffer_desc.memory_type = buffer_memory_type_cpu_upload;
-									shared_buffer_desc.type = buffer_type_raw;
+									shared_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
+									shared_buffer_desc.usage = buffer_usage_raw;
 									shared_buffer_desc.mips = 1;
 									shared_index_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));
 									rhi_buffers_map_write(shared_index_buffer.get(), get_triangle_indices(), 0, shared_buffer_desc.length);
@@ -421,5 +421,7 @@ void test_raster_triangle(int timeout) {
 	delete command_allocator_pool[queue_type_compute];
 	delete command_allocator_pool[queue_type_copy];
 	memory_descriptors_end();
+
+	rhi_device_destroy(device.get());
 }
 

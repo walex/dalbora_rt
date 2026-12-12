@@ -20,7 +20,7 @@ heap_create_descriptor_dx12(const DX_DEVICE* const device_impl, const D3D12_DESC
 	return i_heap;
 }
 
-static RHI_MEMORY_DESCRIPTOR* heap_create_descriptor_table_dx12(const DX_DEVICE* const device_impl,
+static RHI_MEMORY_DESCRIPTOR_TABLE* heap_create_descriptor_table_dx12(const DX_DEVICE* const device_impl,
 	const memory_descriptor_type heap_type,
 	const size_t slots_size,
 	const bool shader_visible) {
@@ -70,23 +70,16 @@ static RHI_MEMORY_DESCRIPTOR* heap_create_descriptor_table_dx12(const DX_DEVICE*
 	return result;
 }
 
-RHI_MEMORY_DESCRIPTOR* dx12_memory_resource_create(const RHI_MEMORY_RESOURCE_DESC* const desc) {
+RHI_MEMORY_DESCRIPTOR_TABLE* dx12_memory_resource_create(const RHI_MEMORY_DESCRIPTOR_TABLE_DESC* const desc) {
 	
 	ASSERT_PTR(desc);
 	ASSERT_PTR(desc->device);
 
-	switch (desc->type) {
-	case memory_resource_type_descriptor_table:
-		return heap_create_descriptor_table_dx12(static_cast<const DX_DEVICE*>(desc->device), desc->descriptor_desc.type,
-			desc->descriptor_desc.count, desc->descriptor_desc.shader_visible);
-	case memory_resource_type_pool:
-		throw std::exception("memory resource type pool not implemented");
-	default:
-		throw std::exception("memory resource type not supported");
-	}
+	return heap_create_descriptor_table_dx12(static_cast<const DX_DEVICE*>(desc->device), desc->descriptor_desc.type,
+		desc->descriptor_desc.count, desc->descriptor_desc.shader_visible);
 }
 
-RHI_MEMORY_DESCRIPTOR_SLOT* dx12_memory_resource_get_descriptor(const RHI_MEMORY_DESCRIPTOR* const heap, const size_t index) {
+RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* dx12_memory_resource_get_descriptor(const RHI_MEMORY_DESCRIPTOR_TABLE* const heap, const size_t index) {
 	
 	ASSERT_EXPR(index < heap->descriptor_count);
 	ASSERT_PTR(heap);
@@ -117,8 +110,8 @@ bool dx12_memory_resource_check_type(const DX_DEVICE* const device_impl, const b
 	
 	switch (memory_type) {
 	case buffer_memory_type_gpu:
-	case buffer_memory_type_cpu_upload:
-	case buffer_memory_type_cpu_read_back:
+	case buffer_memory_type_cpu_to_gpu:
+	case buffer_memory_type_gpu_to_cpu:
 		return true;
 	case buffer_memory_type_gpu_upload: {
 		ASSERT_PTR(device_impl);

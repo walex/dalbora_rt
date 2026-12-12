@@ -32,6 +32,7 @@ protected:
 		}
 	}
 	T* get_handle() const { return m_handle.get(); }
+	bool is_owner() const { return m_owner; }
 private:
 	bool m_owner = false;
 	std::unique_ptr<T> m_handle;

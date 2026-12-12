@@ -1,5 +1,5 @@
 #include "vk_swap_chain.hpp"
-#include "vk_heap.hpp"
+#include "vk_memory.hpp"
 
 //TODO: move to helpers
 size_t vk_bytes_per_pixel_from_format(VkFormat format)
@@ -355,7 +355,7 @@ uint32_t vk_swap_chain_get_current_buffer_id(const RHI_SWAP_CHAIN* const swap_ch
 }
 
 RHI_VIEW* vk_swap_chain_create_view(const RHI_DEVICE* const device, const RHI_SWAP_CHAIN* const swap_chain, 
-	const RHI_MEMORY_DESCRIPTOR_SLOT* memory_descriptor,
+	const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* memory_descriptor,
 	resource_format format, const size_t buffer_id) {
 
     ASSERT_PTR(swap_chain);
@@ -391,13 +391,14 @@ RHI_VIEW* vk_swap_chain_create_view(const RHI_DEVICE* const device, const RHI_SW
     view_info.subresourceRange.baseArrayLayer = 0;
     view_info.subresourceRange.layerCount = 1;
 
+
     VkImageView image_view;
     if (vkCreateImageView(*device_impl, &view_info, nullptr, &image_view) != VK_SUCCESS) {
         throw std::runtime_error("Error creating ImageView for Swapchain");
     }
     ASSERT_PTR(image_view);
     
-    vk_memory_resource_write_image_descriptor(device_impl, memory_descriptor, &view_info, true);
+    vk_memory_write_image_descriptor_slot(device_impl, memory_descriptor, &view_info, true);
 
     size_t offset = 0;
     size_t mip_count = swap_chain->buffer_mip_count;
@@ -435,10 +436,10 @@ RHI_VIEW* vk_swap_chain_create_view(const RHI_DEVICE* const device, const RHI_SW
     view_desc.format = format;
     view_desc.memory_descriptor = memory_descriptor;
     view_desc.buffer = texture;
-    VK_IMAGE_VIEW* result = new VK_IMAGE_VIEW();
+    VK_TEXTURE_VIEW* result = new VK_TEXTURE_VIEW();
     result->set_handle(image_view);
     result->buffer = make_releseable_observer_ptr<RHI_BUFFER>(texture);
-    result->memory_descriptor = const_cast<RHI_MEMORY_DESCRIPTOR_SLOT*>(memory_descriptor);
+    result->memory_descriptor = const_cast<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT*>(memory_descriptor);
 	result->parent_device = device_impl;
     return result;
 }

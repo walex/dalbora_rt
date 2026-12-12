@@ -154,3 +154,9 @@ RHI_DEVICE* dx12_device_create(const RHI_DEVICE_DESC* const desc) {
 	return dx_device;
 }
 
+void dx12_device_destroy(const RHI_DEVICE* const device) {
+	ASSERT_PTR(device);
+	DX_DEVICE* dx_device = static_cast<DX_DEVICE*>(const_cast<RHI_DEVICE*>(device));
+	ASSERT_PTR(dx_device);
+
+}

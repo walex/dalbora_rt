@@ -1,6 +1,6 @@
 #include "vk_rhi.hpp"
 #include "vk_device.hpp"
-#include "vk_heap.hpp"
+#include "vk_memory.hpp"
 #include "vk_command_queue.hpp"
 #include "vk_command_allocator.hpp"
 #include "vk_command_buffer.hpp"
@@ -66,11 +66,12 @@ void vk_rhi_init() {
     app_instance = create_vk_instance();
 
     // device
-    rhi_create_device = &vk_device_create;
+    rhi_device_create = &vk_device_create;
+    rhi_device_destroy = &vk_device_destroy;
 
     // heap
-    rhi_memory_resource_create = &vk_memory_resource_create;
-    rhi_memory_resource_get_descriptor = &vk_memory_resource_get_descriptor;
+    rhi_memory_resource_create = &vk_memory_create_descriptor_table;
+    rhi_memory_resource_get_descriptor = &vk_memory_get_descriptor_table_slot;
 
     // command allocator
     rhi_command_allocator_create = &vk_command_allocator_create;
@@ -147,4 +148,27 @@ void vk_rhi_end() {
 
 RHI_APP_INSTANCE vk_rhi_get_app_instance() {
 	return app_instance;
+}
+
+uint32_t vk_rhi_get_vulkan_api_version() {
+    
+    return vk_memory_get_vulkan_api_version();
+}
+
+VK_BUFFER::~VK_BUFFER() {
+    vk_buffers_destroy_buffer(this);
+}
+
+VK_TEXTURE::~VK_TEXTURE() {
+    if (is_owner == false)
+        return;
+    vk_buffers_destroy_texture(this);
+}
+
+VK_TEXTURE_VIEW::~VK_TEXTURE_VIEW() {
+    vk_buffers_destroy_texture_view(this);
+}
+
+VK_BUFFER_VIEW::~VK_BUFFER_VIEW() {
+    vk_buffers_destroy_buffer_view(this);
 }

@@ -1,7 +1,7 @@
 #include "rhi_texture.hpp"
 #include "rhi.hpp"
 
-RhiTexture::RhiTexture(RHI_TEXTURE_2D* handle) : RhiImpl<RHI_TEXTURE_2D>(handle) {}
+RhiTexture::RhiTexture(RHI_TEXTURE* handle) : RhiImpl<RHI_TEXTURE>(handle) {}
 
 void RhiTexture::create(const RhiDevice& device, const resource_format format,
     const size_t width, const size_t height,
@@ -12,7 +12,7 @@ void RhiTexture::create(const RhiDevice& device, const resource_format format,
     RHI_TEXTURE_2D_DESC desc;
     desc.device = device;
     desc.memory_type = buffer_memory_type_gpu;
-    desc.type = buffer_type_image_2d;
+    desc.usage = buffer_usage_image_2d;
     desc.format = format;
     desc.width = width;
     desc.height = height;
@@ -32,29 +32,29 @@ RhiTextureView RhiTexture::new_view(const RhiDevice& device, const RhiMemoryDesc
 RhiTextureView RhiTexture::new_read_only_view(const RhiDevice& device, const RhiMemoryDescriptorSlot* memory_descriptor_slot) {
 
     RhiTextureView view;
-    RhiBufferWrapper buffer(dynamic_cast<RHI_BUFFER*>(static_cast<RHI_TEXTURE_2D*>(*this)));
+    RhiBufferWrapper buffer(dynamic_cast<RHI_BUFFER*>(static_cast<RHI_TEXTURE*>(*this)));
     view.create(device, buffer, memory_descriptor_slot,
-        shader_view_type_read_only_texture_buffer, static_cast<RHI_TEXTURE_2D*>(*this)->hw_format,
-        static_cast<RHI_TEXTURE_2D*>(*this)->mip_maps.size());
+        shader_view_type_read_only_texture_buffer, static_cast<RHI_TEXTURE*>(*this)->hw_format,
+        static_cast<RHI_TEXTURE*>(*this)->mip_maps.size());
     return view;
 }
 
 RhiTextureView RhiTexture::new_rw_view(const RhiDevice& device, const RhiMemoryDescriptorSlot* memory_descriptor_slot) {
     RhiTextureView view;
-    RhiBufferWrapper buffer(dynamic_cast<RHI_BUFFER*>(static_cast<RHI_TEXTURE_2D*>(*this)));
+    RhiBufferWrapper buffer(dynamic_cast<RHI_BUFFER*>(static_cast<RHI_TEXTURE*>(*this)));
     view.create(device, buffer, memory_descriptor_slot,
-        shader_view_type_rw_texture_buffer, static_cast<RHI_TEXTURE_2D*>(*this)->hw_format,
-        static_cast<RHI_TEXTURE_2D*>(*this)->mip_maps.size());
+        shader_view_type_rw_texture_buffer, static_cast<RHI_TEXTURE*>(*this)->hw_format,
+        static_cast<RHI_TEXTURE*>(*this)->mip_maps.size());
     return view;
 }
 
 size_t RhiTexture::get_hw_length() {
-    return static_cast<RHI_TEXTURE_2D*>(*this)->hw_length;
+    return static_cast<RHI_TEXTURE*>(*this)->hw_length;
 }
 
 const std::vector<RHI_TEXTURE_MIPS>& RhiTexture::get_mips() const {
 
-    return static_cast<RHI_TEXTURE_2D*>(*this)->mip_maps; ;
+    return static_cast<RHI_TEXTURE*>(*this)->mip_maps; ;
 }
 
 void RhiTexture::upload(RhiCommandBuffer& command_buffer, RhiSharedBufferUpload& buffer) {

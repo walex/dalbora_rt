@@ -8,16 +8,16 @@ class RhiMemoryDescriptorSlot;
 class RhiMemoryDescriptors
 	: public ICreateRhiObject<const RhiDevice&, const memory_descriptor_type,
 	const size_t>
-	, public RhiImpl<RHI_MEMORY_DESCRIPTOR> {
+	, public RhiImpl<RHI_MEMORY_DESCRIPTOR_TABLE> {
 public:
 	RhiMemoryDescriptors(const RhiDevice& device, const memory_descriptor_type type,
 		const size_t descriptors_count, const std::vector<size_t>& slot_group_group_offsets = {});
 	virtual ~RhiMemoryDescriptors();
-	void next_descriptor_ptr(RHI_MEMORY_DESCRIPTOR_SLOT** slot, const size_t group_index = 0);
+	void next_descriptor_ptr(RHI_MEMORY_DESCRIPTOR_TABLE_SLOT** slot, const size_t group_index = 0);
 	RhiMemoryDescriptorSlot* next_descriptor_ptr(size_t group_index = 0);
 	std::unique_ptr<RhiMemoryDescriptorSlot> next_descriptor(size_t group_index = 0);
 	void restore_descriptor_slot(const size_t slot_id, const size_t group_index);
-	operator RHI_MEMORY_DESCRIPTOR* () {
+	operator RHI_MEMORY_DESCRIPTOR_TABLE* () {
 		return this->get_handle();
 	}
 
@@ -31,14 +31,14 @@ private:
 };
 
 class RhiMemoryDescriptorSlot
-	: public RhiImpl<RHI_MEMORY_DESCRIPTOR_SLOT> {
+	: public RhiImpl<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT> {
 	
 public:
 	IMPLEMENT_MOVABLE_CLASS(RhiMemoryDescriptorSlot);
-	RhiMemoryDescriptorSlot(RHI_MEMORY_DESCRIPTOR_SLOT* handle, RhiMemoryDescriptors& table, size_t group_index) 
-		: RhiImpl<RHI_MEMORY_DESCRIPTOR_SLOT>(handle, true), m_table(table), m_group_index(group_index) {}
+	RhiMemoryDescriptorSlot(RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* handle, RhiMemoryDescriptors& table, size_t group_index) 
+		: RhiImpl<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT>(handle, true), m_table(table), m_group_index(group_index) {}
 	virtual ~RhiMemoryDescriptorSlot() {
-		m_table.restore_descriptor_slot(reinterpret_cast<RHI_MEMORY_DESCRIPTOR_SLOT*>(this)->slot_id, m_group_index);
+		m_table.restore_descriptor_slot(reinterpret_cast<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT*>(this)->slot_id, m_group_index);
 	}
 private:
 	RhiMemoryDescriptors& m_table;

@@ -16,7 +16,7 @@ RhiSharedBufferMap::RhiSharedBufferMap(RhiBuffer& buffer, size_t offset, size_t 
 		throw std::out_of_range("Shared buffer copy offset exceeds buffer capacity");
 	if (offset + length > buffer.get_length())
 		throw std::out_of_range("Shared buffer copy range exceeds buffer capacity");
-	m_data = static_cast<uint8_t*>(rhi_buffers_map_open(buffer, offset, length));
+	m_data = static_cast<uint8_t*>(rhi_buffers_map_open(buffer, 0, length));
 	m_offset = offset;
 	m_length = length;
 	m_mapped = true;
@@ -31,5 +31,5 @@ RhiSharedBufferMap::~RhiSharedBufferMap() {
 
 void RhiSharedBufferMap::copy(const uint8_t* data) {
 
-	memcpy(this->get_data(), data , m_length);
+	memcpy(this->get_data() + m_offset, data , m_length);
 }

@@ -39,8 +39,8 @@ struct RHI_DEVICE {
 	bool mappeable_gpu_memory = false;
 };
 
-struct RHI_MEMORY_DESCRIPTOR {
-	virtual ~RHI_MEMORY_DESCRIPTOR() = default;
+struct RHI_MEMORY_DESCRIPTOR_TABLE {
+	virtual ~RHI_MEMORY_DESCRIPTOR_TABLE() = default;
 	size_t descriptor_count = 0;
 	size_t descriptor_size = 0;
 	size_t descriptor_capacity = 0;
@@ -49,9 +49,14 @@ struct RHI_MEMORY_DESCRIPTOR {
 	uint64_t gpu_handle = 0;
 };
 
-struct RHI_MEMORY_DESCRIPTOR_SLOT: public RHI_MEMORY_DESCRIPTOR {
-	virtual ~RHI_MEMORY_DESCRIPTOR_SLOT() = default;
+struct RHI_MEMORY_DESCRIPTOR_TABLE_SLOT {
+	virtual ~RHI_MEMORY_DESCRIPTOR_TABLE_SLOT() = default;
 	size_t slot_id = 0;
+	size_t descriptor_count = 0;
+	size_t descriptor_size = 0;
+	size_t descriptor_alignment = 0;
+	uint64_t cpu_handle = 0;
+	uint64_t gpu_handle = 0;
 };
 
 struct RHI_MEMORY_POOL {
@@ -75,10 +80,10 @@ struct RHI_COMMAND_QUEUE {
 
 struct RHI_COMMAND_BUFFER {
 	virtual ~RHI_COMMAND_BUFFER() = default;
-	observer_ptr<RHI_MEMORY_DESCRIPTOR> buffer_memory_descriptor = nullptr;
-	observer_ptr<RHI_MEMORY_DESCRIPTOR> sampler_memory_descriptor = nullptr;
-	observer_ptr<RHI_MEMORY_DESCRIPTOR> rtv_memory_descriptor = nullptr;
-	observer_ptr<RHI_MEMORY_DESCRIPTOR> dsv_memory_descriptor = nullptr;
+	observer_ptr<RHI_MEMORY_DESCRIPTOR_TABLE> buffer_memory_descriptor = nullptr;
+	observer_ptr<RHI_MEMORY_DESCRIPTOR_TABLE> sampler_memory_descriptor = nullptr;
+	observer_ptr<RHI_MEMORY_DESCRIPTOR_TABLE> rtv_memory_descriptor = nullptr;
+	observer_ptr<RHI_MEMORY_DESCRIPTOR_TABLE> dsv_memory_descriptor = nullptr;
 	RHI_COMMAND_ALLOCATOR* command_allocator = nullptr;
 	queue_type command_queue_type = queue_type_graphics;
 };
@@ -114,7 +119,7 @@ struct RHI_BUFFER {
 	size_t length = 0;
 	size_t stride = 0;
 	resource_format format = resource_format_none;
-	buffer_type type = buffer_type_raw;
+	buffer_usage usage = buffer_usage_raw;
 	buffer_memory_type memory_type = buffer_memory_type_gpu;
 };
 
@@ -122,14 +127,11 @@ struct RHI_BUFFER {
 struct RHI_TEXTURE {
 	virtual ~RHI_TEXTURE() = default;
 	size_t hw_length = 0;
-	resource_format hw_format = resource_format_none;
-	std::vector<RHI_TEXTURE_MIPS> mip_maps;
-};
-
-struct RHI_TEXTURE_2D: public RHI_TEXTURE {
-	virtual ~RHI_TEXTURE_2D() = default;
 	size_t width = 0;
 	size_t height = 0;
+	size_t depth = 0;
+	resource_format hw_format = resource_format_none;
+	std::vector<RHI_TEXTURE_MIPS> mip_maps;
 };
 
 struct RHI_VIEW {
@@ -138,7 +140,7 @@ struct RHI_VIEW {
 	shader_view_type type = shader_view_type_none;
 	resource_format format = resource_format_none;
 	size_t mip_map_count = 0;
-	const RHI_MEMORY_DESCRIPTOR_SLOT* memory_descriptor = nullptr;
+	const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* memory_descriptor = nullptr;
 };
 
 struct RHI_COMPILED_SHADER_BUFFER {

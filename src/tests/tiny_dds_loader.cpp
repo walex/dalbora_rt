@@ -48,7 +48,7 @@ void copy_bc1_image_data_with_mips(tinyddsloader::DDSFile& dds, const RHI_TEXTUR
     }
 }
 
-void copy_bc1_image_data(tinyddsloader::DDSFile& dds, RHI_TEXTURE_2D& texture, RHI_VOID_PTR buff_ptr) {
+void copy_bc1_image_data(tinyddsloader::DDSFile& dds, RHI_TEXTURE& texture, RHI_VOID_PTR buff_ptr) {
 
     copy_bc1_image_data_with_mips(dds, texture.mip_maps.data(),
         texture.mip_maps.size(), buff_ptr);

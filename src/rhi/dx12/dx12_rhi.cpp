@@ -26,7 +26,8 @@ void dx12_rhi_init()
 	// set function pointers
 
 	// device
-	rhi_create_device = &dx12_device_create;
+	rhi_device_create = &dx12_device_create;
+	rhi_device_destroy = &dx12_device_destroy;
 
 	// heap
 	rhi_memory_resource_create = &dx12_memory_resource_create;
@@ -51,11 +52,6 @@ void dx12_rhi_init()
 	rhi_command_buffer_record = &dx12_command_buffer_record;
 	rhi_command_buffer_ray_trace = &dx12_command_buffer_ray_trace;
 	rhi_command_buffer_copy_texture = &dx12_command_buffer_copy_texture;
-
-	rhi_buffers_gpu_upload_region = &dx12_buffers_gpu_upload_region;
-	rhi_buffers_gpu_upload = &dx12_buffers_gpu_upload;
-	rhi_buffers_map_write = &dx12_buffers_map_write;
-	rhi_buffers_map_read = &dx12_buffers_map_read;
 	rhi_command_buffer_draw_triangle_list = &dx12_command_buffer_draw_triangle_list;
 
 	// render pass

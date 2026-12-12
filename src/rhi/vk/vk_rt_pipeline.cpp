@@ -1,6 +1,6 @@
 #include "vk_rt_pipeline.hpp"
 #include "vk_buffers.hpp"
-#include "vk_heap.hpp"
+#include "vk_memory.hpp"
 
 
 static VkShaderModule create_shader_module_vk(const VkDevice device, const RHI_COMPILED_SHADER_BUFFER* const blob) {
@@ -101,7 +101,7 @@ RHI_RT_PIPELINE* vk_rt_pipeline_create(const RHI_RT_PIPELINE_DESC* const desc) {
 
 	size_t descriptor_stride = 0;
 	size_t descriptor_alignment = 0;
-	vk_calculate_max_descriptor_layout_properties(vk_device->physical_device, &descriptor_stride, &descriptor_alignment);
+	vk_memory_calculate_max_descriptor_layout_properties(vk_device->physical_device, &descriptor_stride, &descriptor_alignment);
 	std::vector<VkDescriptorSetAndBindingMappingEXT> mappings;
 	auto add_mapping = [&](VkSpirvResourceTypeFlagsEXT resource_mask, size_t heap_start, size_t count) {
 		if (count == 0)
@@ -256,10 +256,10 @@ RHI_SBT_TABLE* vk_rt_pipeline_create_sbt(const RHI_DEVICE* const device, const R
 	RHI_BUFFER_DESC buffer_desc;
 	buffer_desc.device = const_cast<RHI_DEVICE*>(device);
 	buffer_desc.length = total_size + table_alignment - 1;
-	buffer_desc.memory_type = buffer_memory_type_cpu_upload;
-	buffer_desc.type = buffer_type_sbt;
+	buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
+	buffer_desc.usage = buffer_usage_shader_binding_table;
 	buffer_desc.mips = 1;
-	buffer_desc.resource_flags |= resource_flags_rt_as;
+	buffer_desc.resource_flags |= resource_flags_acceletarion_structure_binding;
 	std::unique_ptr<RHI_BUFFER> shared_buffer;
 	shared_buffer.reset(vk_buffers_create_linear(&buffer_desc));
 	ASSERT_PTR(shared_buffer);

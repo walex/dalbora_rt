@@ -1,56 +1,6 @@
 #include "vk_texture_2d.hpp"
 #include "vk_buffers.hpp"
 
-//void transition_image_layout_vk(
-//    VkCommandBuffer cmd,
-//    VkImage image,
-//    VkImageLayout old_layout,
-//    VkImageLayout new_layout
-//) {
-//    VkImageMemoryBarrier barrier{};
-//    barrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-//    barrier.oldLayout = old_layout;
-//    barrier.newLayout = new_layout;
-//    barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-//    barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-//    barrier.image = image;
-//    barrier.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-//    barrier.subresourceRange.baseMipLevel = 0;
-//    barrier.subresourceRange.levelCount = 1;
-//    barrier.subresourceRange.baseArrayLayer = 0;
-//    barrier.subresourceRange.layerCount = 1;
-//
-//    VkPipelineStageFlags source_stage;
-//    VkPipelineStageFlags destination_stage;
-//
-//    if (old_layout == VK_IMAGE_LAYOUT_UNDEFINED && new_layout == VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL) {
-//        barrier.srcAccessMask = 0;
-//        barrier.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-//        source_stage = VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;
-//        destination_stage = VK_PIPELINE_STAGE_TRANSFER_BIT;
-//    }
-//    else if (old_layout == VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL && new_layout == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL) {
-//        barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-//        barrier.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
-//        source_stage = VK_PIPELINE_STAGE_TRANSFER_BIT;
-//        destination_stage = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
-//    }
-//    else {
-//        source_stage = VK_PIPELINE_STAGE_NONE;
-//        destination_stage = VK_PIPELINE_STAGE_NONE;
-//    }
-//
-//    vkCmdPipelineBarrier(
-//        cmd,
-//        source_stage, destination_stage,
-//        0,
-//        0, nullptr,
-//        0, nullptr,
-//        1, &barrier
-//    );
-//}
-
-
 void get_texture_format_vk(VkFormat format, uint32_t& blockWidth, uint32_t& blockHeight, uint32_t& bytesPerBlock) {
     switch (format) {
     case VK_FORMAT_R8G8B8A8_UNORM:
@@ -83,20 +33,20 @@ void get_texture_format_vk(VkFormat format, uint32_t& blockWidth, uint32_t& bloc
 }
 
 
-RHI_TEXTURE_2D* vk_texture_2d_create(const RHI_TEXTURE_2D_DESC* const desc) {
+RHI_TEXTURE* vk_texture_2d_create(const RHI_TEXTURE_2D_DESC* const desc) {
 
 	ASSERT_PTR(desc);
 	ASSERT_PTR(desc->device);
 
-	RHI_BUFFER_2D_DESC buff_desc = {};
+	RHI_BUFFER_DESC buff_desc = {};
 	buff_desc.device = desc->device;
 	buff_desc.format = desc->format;
 	buff_desc.width = desc->width;
 	buff_desc.height = desc->height;
 	buff_desc.mips = desc->mips;
-	buff_desc.type = buffer_type_image_2d;
+	buff_desc.usage = buffer_usage_image_2d;
 	buff_desc.resource_flags = desc->resource_flags;
-	VK_TEXTURE_2D* result = static_cast<VK_TEXTURE_2D*>(vk_buffers_create_2d(&buff_desc));
+	VK_TEXTURE* result = vk_buffers_create_texture_2d(&buff_desc);
 	ASSERT_PTR(result);
 
 	std::vector<RHI_TEXTURE_MIPS> mips(desc->mips);
@@ -145,7 +95,7 @@ RHI_TEXTURE_2D* vk_texture_2d_create(const RHI_TEXTURE_2D_DESC* const desc) {
 
 void vk_texture_2d_gpu_upload(RHI_COMMAND_BUFFER* const command_buffer,
     const RHI_BUFFER* const src_buffer,
-    RHI_TEXTURE_2D* const dest_buffer) {
+    RHI_TEXTURE* const dest_buffer) {
 
     ASSERT_PTR(command_buffer);
     ASSERT_PTR(src_buffer);
@@ -153,7 +103,7 @@ void vk_texture_2d_gpu_upload(RHI_COMMAND_BUFFER* const command_buffer,
 
 	VK_COMMAND_BUFFER* command_buffer_impl = static_cast<VK_COMMAND_BUFFER*>(command_buffer);
 	const VK_BUFFER* src_buffer_impl = static_cast<const VK_BUFFER*>(src_buffer);
-    VK_TEXTURE_2D* dest_buffer_impl = static_cast<VK_TEXTURE_2D*>(dest_buffer);
+    VK_TEXTURE* dest_buffer_impl = static_cast<VK_TEXTURE*>(dest_buffer);
 
     //// PASO A: Transicionar de UNDEFINED a TRANSFER_DST_OPTIMAL
     //transition_image_layout_vk(
@@ -190,5 +140,5 @@ void vk_texture_2d_gpu_upload(RHI_COMMAND_BUFFER* const command_buffer,
     //    VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
     //    VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
     //);
-    dest_buffer_impl->mip_zero_layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+    //dest_buffer_impl->mip_zero_layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
 }

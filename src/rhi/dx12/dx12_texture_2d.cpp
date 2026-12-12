@@ -2,20 +2,20 @@
 #include "dx12_buffers.hpp"
 #include "dx12_command_buffer.hpp"
 
-RHI_TEXTURE_2D* dx12_texture_2d_create(const RHI_TEXTURE_2D_DESC* const desc)
+RHI_TEXTURE* dx12_texture_2d_create(const RHI_TEXTURE_2D_DESC* const desc)
 {
 	ASSERT_PTR(desc->device);
 	DX_DEVICE* device_impl = static_cast<DX_DEVICE*>(desc->device);
 	ID3D12Device *i_device = *device_impl;
 	ASSERT_PTR(i_device);
 
-	RHI_BUFFER_2D_DESC buff_desc = {};
+	RHI_BUFFER_DESC buff_desc = {};
 	buff_desc.device = desc->device;
 	buff_desc.format = desc->format;
 	buff_desc.width = desc->width;
 	buff_desc.height = desc->height;
 	buff_desc.mips = desc->mips;
-	buff_desc.type = buffer_type_image_2d;
+	buff_desc.usage = buffer_usage_image_2d;
 	buff_desc.resource_flags = desc->resource_flags;
 	std::unique_ptr<RHI_BUFFER> buffer;
 	buffer.reset(dx12_buffers_create_2d(&buff_desc));
@@ -80,7 +80,7 @@ RHI_TEXTURE_2D* dx12_texture_2d_create(const RHI_TEXTURE_2D_DESC* const desc)
 
 void dx12_texture_2d_gpu_upload(RHI_COMMAND_BUFFER* const command_buffer,
 	const RHI_BUFFER* const src_buffer,
-	RHI_TEXTURE_2D* const dest_buffer) {
+	RHI_TEXTURE* const dest_buffer) {
 
 	ASSERT_PTR(command_buffer);
 	ASSERT_PTR(src_buffer);

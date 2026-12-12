@@ -3,7 +3,7 @@
 
 RhiMemoryDescriptors::RhiMemoryDescriptors(const RhiDevice& device, const memory_descriptor_type type,
 	const size_t descriptors_count, const std::vector<size_t>& slot_group_group_offsets)
-	: RhiImpl<RHI_MEMORY_DESCRIPTOR>(nullptr) {
+	: RhiImpl<RHI_MEMORY_DESCRIPTOR_TABLE>(nullptr) {
 
 	ASSERT_EXPR(descriptors_count > 0, "Descriptors count must be greater than zero");
 	this->create(device, type, descriptors_count);
@@ -38,16 +38,15 @@ RhiMemoryDescriptors::~RhiMemoryDescriptors() {
 void RhiMemoryDescriptors::create(const RhiDevice& device, const memory_descriptor_type type,
 	const size_t descriptors_count) {
 
-	RHI_MEMORY_RESOURCE_DESC desc = {};
+	RHI_MEMORY_DESCRIPTOR_TABLE_DESC desc = {};
 	desc.device = device;
-	desc.type = memory_resource_type_descriptor_table;
 	desc.descriptor_desc.type = type;
 	desc.descriptor_desc.count = descriptors_count;
 	desc.descriptor_desc.shader_visible = true;
 	this->set_handle(rhi_memory_resource_create(&desc));
 }
 
-void RhiMemoryDescriptors::next_descriptor_ptr(RHI_MEMORY_DESCRIPTOR_SLOT** slot, const size_t group_index) {
+void RhiMemoryDescriptors::next_descriptor_ptr(RHI_MEMORY_DESCRIPTOR_TABLE_SLOT** slot, const size_t group_index) {
 	ASSERT_EXPR(group_index < m_descriptor_group_offsets.size(), "Invalid group index");
 	{
 		std::lock_guard<std::mutex> lock(m_descriptor_group_mutex);
@@ -61,7 +60,7 @@ void RhiMemoryDescriptors::next_descriptor_ptr(RHI_MEMORY_DESCRIPTOR_SLOT** slot
 
 RhiMemoryDescriptorSlot* RhiMemoryDescriptors::next_descriptor_ptr(const size_t group_index) {
 
-	RHI_MEMORY_DESCRIPTOR_SLOT* slot = nullptr;
+	RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* slot = nullptr;
 	this->next_descriptor_ptr(&slot, group_index);
 	ASSERT_PTR(slot, "Failed to get next descriptor slot");
 	return new RhiMemoryDescriptorSlot(slot, *this, group_index);

@@ -9,7 +9,7 @@ class RhiSharedBufferUpload;
 class RhiCommandBuffer;
 class RhiMemoryDescriptors;
 class RhiTexture
-    : public RhiImpl<RHI_TEXTURE_2D>
+    : public RhiImpl<RHI_TEXTURE>
     , public ICreateRhiObject<const RhiDevice&, const resource_format,
                             const size_t, const size_t,
                             const bool, const size_t,
@@ -18,7 +18,7 @@ class RhiTexture
 
 public:
 	IMPLEMENT_MOVABLE_CLASS(RhiTexture);
-	RhiTexture(RHI_TEXTURE_2D* handle = nullptr);
+	RhiTexture(RHI_TEXTURE* handle = nullptr);
 	virtual ~RhiTexture() = default;
     void create(const RhiDevice& device, const resource_format format,
         const size_t width, const size_t height,

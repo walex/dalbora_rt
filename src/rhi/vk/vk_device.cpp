@@ -1,6 +1,6 @@
 #include "vk_device.hpp"
 #include "vk_command_queue.hpp"
-#include "vk_heap.hpp"
+#include "vk_memory.hpp"
 
 static bool device_check_dynamic_rendering_local_read_vk(const VkPhysicalDevice physical_device) {
     VkPhysicalDeviceDynamicRenderingLocalReadFeaturesKHR local_read_features{};
@@ -48,7 +48,7 @@ static bool device_check_ray_tracing_features_vk(const VkPhysicalDevice physical
 
 static bool check_device_mappeable_gpu_memory_vk(VkPhysicalDevice physical_device) {
     
-    return vk_memory_resource_find_memory_type(physical_device, UINT32_MAX,
+    return vk_memory_find_device_memory_type(physical_device, UINT32_MAX,
         VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT | VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT) >= 0;
 }
 
@@ -353,12 +353,26 @@ RHI_DEVICE* vk_device_create(const RHI_DEVICE_DESC* const desc) {
         &compute_queue_family_index, &copy_queue_family_index);
     ASSERT_PTR(device);
 
-	VK_DEVICE* vk_device = new VK_DEVICE();
-	vk_device->set_handle(device);
-	vk_device->physical_device = physical_device;
-    vk_device->queue_family_index[queue_type_graphics] = graphics_queue_family_index;
-	vk_device->queue_family_index[queue_type_compute] = compute_queue_family_index;
-	vk_device->queue_family_index[queue_type_copy] = copy_queue_family_index;
-	vk_device->mappeable_gpu_memory = check_device_mappeable_gpu_memory_vk(physical_device);
-    return vk_device;
+	VK_DEVICE* device_impl = new VK_DEVICE();
+	device_impl->set_handle(device);
+	device_impl->physical_device = physical_device;
+    device_impl->queue_family_index[queue_type_graphics] = graphics_queue_family_index;
+	device_impl->queue_family_index[queue_type_compute] = compute_queue_family_index;
+	device_impl->queue_family_index[queue_type_copy] = copy_queue_family_index;
+	device_impl->mappeable_gpu_memory = check_device_mappeable_gpu_memory_vk(physical_device);
+
+	vk_memory_init_allocators(device_impl);
+
+    return device_impl;
+}
+
+void vk_device_destroy(const RHI_DEVICE* const device) {
+
+	ASSERT_PTR(device);
+	VK_DEVICE* device_impl = static_cast<VK_DEVICE*>(const_cast<RHI_DEVICE*>(device));
+	ASSERT_PTR(device_impl);
+	vk_memory_end_allocators();
+    VkDevice i_device = *device_impl;
+    vkDestroyDevice(i_device, nullptr);
+    
 }

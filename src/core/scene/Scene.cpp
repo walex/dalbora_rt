@@ -73,11 +73,10 @@ void Scene::on_geometry_attrib_loaded(Mesh& mesh, const std::string& attr,
 	}
 	else {
 
-		if (m_tmp_buffer.get_length() - tmp_buffer_offset < length) {
-			tmp_buffer_offset = 0;
-		}
+		ASSERT_EXPR(tmp_buffer_offset + length <= m_tmp_buffer.get_length());
 		// copy vertices from shared memory to gpu read only memory
 		m_tmp_buffer.map(tmp_buffer_offset, length).copy(data);
+		
 		if (attr == "POSITION") {
 			mesh.upload_vertices_to_gpu_staged(m_resources_manager.get_device(), m_command_buffer,
 				m_tmp_buffer, tmp_buffer_offset,
@@ -100,9 +99,6 @@ void Scene::on_geometry_attrib_loaded(Mesh& mesh, const std::string& attr,
 				length, stride, format, m_geometry_resource_flags);
 		}
 		tmp_buffer_offset += length;
-		if (tmp_buffer_offset >= m_tmp_buffer.get_length()) {
-			tmp_buffer_offset = 0;
-		}
 	}
 }
 

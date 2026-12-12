@@ -1,7 +1,7 @@
 #include "rhi_render_target.hpp"
 #include "rhi.hpp"
 
-RhiRenderTarget::RhiRenderTarget(RHI_TEXTURE_2D* handle) : RhiTexture(handle) {}
+RhiRenderTarget::RhiRenderTarget(RHI_TEXTURE* handle) : RhiTexture(handle) {}
 
 void RhiRenderTarget::create(const RhiDevice& device, const resource_format format,
     const size_t width, const size_t height) {
@@ -9,7 +9,7 @@ void RhiRenderTarget::create(const RhiDevice& device, const resource_format form
     RHI_TEXTURE_2D_DESC desc;
     desc.device = device;
     desc.memory_type = buffer_memory_type_gpu;
-    desc.type = buffer_type_image_2d;
+    desc.usage = buffer_usage_image_2d;
     desc.width = width;
     desc.height = height;
     desc.format = format;

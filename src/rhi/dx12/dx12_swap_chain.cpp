@@ -140,7 +140,7 @@ RHI_SWAP_CHAIN* dx12_swap_chain_create(const RHI_SWAP_CHAIN_DESC* const desc) {
 }
 
 RHI_VIEW* dx12_swap_chain_create_view(const RHI_DEVICE* const device, const RHI_SWAP_CHAIN* const swap_chain, 
-	const RHI_MEMORY_DESCRIPTOR_SLOT* memory_descriptor, resource_format format,
+	const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* memory_descriptor, resource_format format,
 	const size_t buffer_id) {
 
 	const DX_DEVICE* device_impl = static_cast<const DX_DEVICE*>(device);

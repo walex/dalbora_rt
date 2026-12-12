@@ -3,7 +3,7 @@
 #include "dx12_heap.hpp"
 
 template <typename T>
-static T* buffers_create_2d_dx12(const RHI_BUFFER_2D_DESC* const desc)
+static T* buffers_create_2d_dx12(const RHI_BUFFER_DESC* const desc)
 {
 	ASSERT_PTR(desc);
 	ASSERT_PTR(desc->device);
@@ -11,17 +11,17 @@ static T* buffers_create_2d_dx12(const RHI_BUFFER_2D_DESC* const desc)
 	D3D12_RESOURCE_FLAGS flags = D3D12_RESOURCE_FLAG_NONE;
 	D3D12_BARRIER_LAYOUT initial_state = D3D12_BARRIER_LAYOUT_UNDEFINED;
 	std::unique_ptr<D3D12_CLEAR_VALUE> clear_value;
-	buffer_type buffer_type = desc->type;
-	if (buffer_type == buffer_type_depth_stencil) {
+	buffer_usage buffer_usage = desc->usage;
+	if (buffer_usage == buffer_usage_depth_stencil) {
 		flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
 		clear_value = std::make_unique<D3D12_CLEAR_VALUE>();
 		clear_value->Format = dx12_resource_format_type[desc->format];
 		clear_value->DepthStencil.Depth = 1.0f;
 		clear_value->DepthStencil.Stencil = 0;
-		buffer_type = buffer_type_image_2d;
+		buffer_usage = buffer_usage_image_2d;
 		initial_state = D3D12_BARRIER_LAYOUT_DEPTH_STENCIL_WRITE;
 	}
-	else if (buffer_type == buffer_type_bvh) {
+	else if (buffer_usage == buffer_usage_rt_accel_struct) {
 		flags = D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS | D3D12_RESOURCE_FLAG_RAYTRACING_ACCELERATION_STRUCTURE;
 	}
 	if ((desc->resource_flags & resource_flags_shader_read_write
@@ -40,7 +40,7 @@ static T* buffers_create_2d_dx12(const RHI_BUFFER_2D_DESC* const desc)
 	heapProps.VisibleNodeMask = 1;
 
 	D3D12_RESOURCE_DESC1 bufferDesc = {};
-	bufferDesc.Dimension = dx12_buffer_type[buffer_type];
+	bufferDesc.Dimension = dx12_buffer_type[buffer_usage];
 	bufferDesc.Alignment = 0;
 	bufferDesc.Width = static_cast<UINT>(desc->width);
 	bufferDesc.Height = static_cast<UINT>(desc->height);
@@ -81,7 +81,7 @@ static T* buffers_create_2d_dx12(const RHI_BUFFER_2D_DESC* const desc)
 	buffer_impl->length = desc->length;
 	buffer_impl->format = desc->format;
 	buffer_impl->stride = desc->stride;
-	buffer_impl->type = desc->type;
+	buffer_impl->usage = desc->usage;
 	buffer_impl->memory_type = desc->memory_type;
 	buffer_impl->set_handle(i_resource);
 
@@ -94,13 +94,13 @@ static T* buffers_create_dx12(const RHI_BUFFER_DESC* const desc) {
 	ASSERT_PTR(desc);
 	ASSERT_PTR(desc->device);
 
-	RHI_BUFFER_2D_DESC desc_2d;
+	RHI_BUFFER_DESC desc_2d;
 	desc_2d.device = desc->device;
 	desc_2d.length = desc->length;
 	desc_2d.mips = desc->mips;
 	desc_2d.memory_type = desc->memory_type;
 	desc_2d.format = desc->format;
-	desc_2d.type = desc->type;
+	desc_2d.usage = desc->usage;
 	desc_2d.width = desc->length;
 	desc_2d.height = 1;
 	desc_2d.stride = desc->stride;
@@ -300,7 +300,7 @@ RHI_BUFFER* dx12_buffers_create_linear(const RHI_BUFFER_DESC* const desc) {
 	return buffers_create_dx12<DX_BUFFER>(desc);
 }
 
-RHI_BUFFER* dx12_buffers_create_2d(const RHI_BUFFER_2D_DESC* const desc) {
+RHI_BUFFER* dx12_buffers_create_2d(const RHI_BUFFER_DESC* const desc) {
 	return buffers_create_2d_dx12<DX_BUFFER>(desc);
 }
 
@@ -317,7 +317,7 @@ RHI_BUFFER* dx12_buffers_create_indices(const RHI_INDEX_BUFFER_DESC* const desc)
 	ib_desc.device = desc->device;
 	ib_desc.length = desc->count * desc->stride;
 	ib_desc.memory_type = desc->memory_type;
-	ib_desc.type = desc->type;
+	ib_desc.usage = desc->usage;
 	ib_desc.format = desc->format;
 	ib_desc.mips = 1;
 	ib_desc.stride = desc->stride;
@@ -334,23 +334,23 @@ RHI_BUFFER* dx12_buffers_create_vertices(const RHI_VERTEX_BUFFER_DESC* const des
 	vb_desc.device = desc->device;
 	vb_desc.length = desc->count * desc->stride;
 	vb_desc.memory_type = desc->memory_type;
-	vb_desc.type = desc->type;
+	vb_desc.usage = desc->usage;
 	vb_desc.format = desc->format;
 	vb_desc.mips = 1;
 	vb_desc.stride = desc->stride;
 	return buffers_create_dx12<DX_BUFFER>(&vb_desc);
 }
 
-RHI_BUFFER* dx12_buffers_create_depth(const RHI_BUFFER_2D_DESC* const desc)
+RHI_BUFFER* dx12_buffers_create_depth(const RHI_BUFFER_DESC* const desc)
 {
 	ASSERT_PTR(desc);
 	ASSERT_EXPR(desc->format >= resource_format_d32_float_s8_uint
 		&& desc->format < resource_format_d16_norm);
 
 	// overwrite desc to match must have depth buffer requeriments
-	RHI_BUFFER_2D_DESC db_desc_mutable = *desc;
+	RHI_BUFFER_DESC db_desc_mutable = *desc;
 	db_desc_mutable.memory_type = buffer_memory_type_gpu;
-	db_desc_mutable.type = buffer_type_depth_stencil;
+	db_desc_mutable.usage = buffer_usage_depth_stencil;
 	db_desc_mutable.mips = 1;
 	db_desc_mutable.width = desc->width;
 	db_desc_mutable.height = desc->height;

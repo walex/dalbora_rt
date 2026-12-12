@@ -136,7 +136,7 @@ void vk_barrier_group_add(const RHI_BARRIER_GROUP* group, const RHI_BARRIER_DESC
 
         VkBuffer resource;
         if (desc->buffer) {
-			if (desc->buffer->type == buffer_type_bvh) {
+			if (desc->buffer->usage == buffer_usage_rt_accel_struct) {
 				resource = *reinterpret_cast<VK_BVH_BUFFER*>(desc->buffer);
 			}
 			else {
@@ -170,7 +170,7 @@ void vk_barrier_group_add(const RHI_BARRIER_GROUP* group, const RHI_BARRIER_DESC
 
         VkImage resource;
         if (desc->buffer) {
-            resource = *dynamic_cast<VK_TEXTURE_2D*>(desc->buffer);
+            resource = *dynamic_cast<VK_TEXTURE*>(desc->buffer);
             ASSERT_PTR(resource);
         }
         else {
@@ -232,7 +232,7 @@ void vk_barrier_update_buffer(const RHI_BARRIER_GROUP* group, const size_t group
     }
         break;
     case barrier_type_texture: {
-        VkImage resource = *dynamic_cast<const VK_TEXTURE_2D*>(buffer);
+        VkImage resource = *dynamic_cast<const VK_TEXTURE*>(buffer);
         ASSERT_PTR(resource);
         VkImageMemoryBarrier2* result = const_cast<VkImageMemoryBarrier2*>(group_impl->pTextureBarriers);
         ASSERT_PTR(result);

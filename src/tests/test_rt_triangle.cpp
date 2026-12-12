@@ -14,7 +14,7 @@ void test_rt_triangle(int timeout) {
 	device_desc.compute_queue_count = 1;
 	device_desc.copy_queue_count = 1;
 	device_desc.shader_model = hlsl_shader_model_6_8;
-	device.reset(rhi_create_device(&device_desc));
+	device.reset(rhi_device_create(&device_desc));
 	memory_descriptors_init(device.get(), BUFFERS_DESCRIPTORS_COUNT_DEFAULT, SAMPLER_DESCRIPTORS_COUNT_DEFAULT,
 		RTV_HEAP_DESCRIPTORS_COUNT_DEFAULT, DSV_DESCRIPTORS_COUNT_DEFAULT);
 	{
@@ -23,13 +23,13 @@ void test_rt_triangle(int timeout) {
 		std::unique_ptr<RHI_COMMAND_BUFFER> command_buffer;
 		std::unique_ptr<RHI_RENDER_PASS> render_pass;
 		std::vector<std::unique_ptr<RHI_VIEW>> views;
-		std::vector<std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT>> views_slots;
+		std::vector<std::unique_ptr<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT>> views_slots;
 		RHI_COMMAND_ALLOCATOR_POOL* command_allocator_pool[queue_type_count];
 
 		std::unique_ptr<RHI_BUFFER> vertex_buffer;
 		std::unique_ptr<RHI_BUFFER> index_buffer;
 		std::unique_ptr<RHI_PIPELINE_LAYOUT> pipeline_layout;
-		std::shared_ptr<RHI_TEXTURE_2D> render_target;
+		std::shared_ptr<RHI_TEXTURE> render_target;
 		std::shared_ptr<RHI_VIEW> render_target_view;
 		std::unique_ptr<RHI_RENDER_PASS> rt_render_pass;
 		std::unique_ptr<RHI_RT_BVH> bvh;
@@ -39,9 +39,9 @@ void test_rt_triangle(int timeout) {
 		std::unique_ptr<RHI_RT_PIPELINE> pipeline;
 		std::unique_ptr<RHI_BUFFER> shared_camera_constant_buffer;
 		std::unique_ptr<RHI_VIEW> camera_constant_buffer_view;
-		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT> bvh_descriptor_slot;
-		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT> render_target_descriptor_slot;
-		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT> camera_constant_buffer_descriptor_slot;
+		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT> bvh_descriptor_slot;
+		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT> render_target_descriptor_slot;
+		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT> camera_constant_buffer_descriptor_slot;
 		RHI_VOID_PTR camera_constant_buffer_ptr;
 		float4x4 rotation_matrix = float4x4::Identity();
 
@@ -129,7 +129,7 @@ void test_rt_triangle(int timeout) {
 			RHI_TEXTURE_2D_DESC tx_desc;
 			tx_desc.device = device.get();
 			tx_desc.memory_type = buffer_memory_type_gpu;
-			tx_desc.type = buffer_type_image_2d;
+			tx_desc.usage = buffer_usage_image_2d;
 			tx_desc.width = swap_chain->buffer_width;
 			tx_desc.height = swap_chain->buffer_height;
 			tx_desc.format = resource_format_R8G8B8A8_norm;
@@ -219,8 +219,8 @@ void test_rt_triangle(int timeout) {
 			vb_desc.stride = vb_desc.length / vb_desc.count;
 			vb_desc.format = resource_format_float3;
 			vb_desc.memory_type = buffer_memory_type_gpu;
-			vb_desc.type = buffer_type_raw;
-			vb_desc.resource_flags |= resource_flags_rt_as;
+			vb_desc.usage = buffer_usage_raw;
+			vb_desc.resource_flags |= resource_flags_acceletarion_structure_binding;
 			vertex_buffer.reset(rhi_buffers_create_vertices(&vb_desc));
 
 			RHI_INDEX_BUFFER_DESC ib_desc;
@@ -230,16 +230,16 @@ void test_rt_triangle(int timeout) {
 			ib_desc.stride = ib_desc.length / ib_desc.count;
 			ib_desc.format = resource_format_uint16;
 			ib_desc.memory_type = buffer_memory_type_gpu;
-			ib_desc.type = buffer_type_raw;
-			ib_desc.resource_flags |= resource_flags_rt_as;
+			ib_desc.usage = buffer_usage_raw;
+			ib_desc.resource_flags |= resource_flags_acceletarion_structure_binding;
 			index_buffer.reset(rhi_buffers_create_indices(&ib_desc));
 
 			// create shared memory for camera transforms
 			RHI_BUFFER_DESC shared_camera_buffer_desc;
 			shared_camera_buffer_desc.device = device.get();
 			shared_camera_buffer_desc.length = sizeof(CameraCBRT);
-			shared_camera_buffer_desc.memory_type = buffer_memory_type_cpu_upload;
-			shared_camera_buffer_desc.type = buffer_type_raw;
+			shared_camera_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
+			shared_camera_buffer_desc.usage = buffer_usage_raw;
 			shared_camera_buffer_desc.mips = 1;
 			shared_camera_constant_buffer.reset(rhi_buffers_create_constant(&shared_camera_buffer_desc));
 
@@ -303,8 +303,8 @@ void test_rt_triangle(int timeout) {
 							RHI_BUFFER_DESC shared_buffer_desc;
 							shared_buffer_desc.device = device.get();
 							shared_buffer_desc.length = vb_desc.length;
-							shared_buffer_desc.memory_type = buffer_memory_type_cpu_upload;
-							shared_buffer_desc.type = buffer_type_raw;
+							shared_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
+							shared_buffer_desc.usage = buffer_usage_raw;
 							shared_buffer_desc.mips = 1;
 							shared_vertex_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));
 							rhi_buffers_map_write(shared_vertex_buffer.get(), vertices_ptr, 0, shared_buffer_desc.length);
@@ -316,8 +316,8 @@ void test_rt_triangle(int timeout) {
 							RHI_BUFFER_DESC shared_buffer_desc;
 							shared_buffer_desc.device = device.get();
 							shared_buffer_desc.length = ib_desc.length;
-							shared_buffer_desc.memory_type = buffer_memory_type_cpu_upload;
-							shared_buffer_desc.type = buffer_type_raw;
+							shared_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
+							shared_buffer_desc.usage = buffer_usage_raw;
 							shared_buffer_desc.mips = 1;
 							shared_index_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));
 							rhi_buffers_map_write(shared_index_buffer.get(), get_triangle_indices(), 0, shared_buffer_desc.length);
@@ -362,7 +362,7 @@ void test_rt_triangle(int timeout) {
 			bvh_instances_view_desc.buffer = bvh_instances.get();
 			bvh_instances_view_desc.type = shader_view_type_bvh_buffer;
 
-			RHI_MEMORY_DESCRIPTOR_SLOT* slot = nullptr;
+			RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* slot = nullptr;
 			resources_memory_descriptor.next_descriptor_ptr(&slot);
 			ASSERT_PTR(slot);
 			bvh_descriptor_slot.reset(slot);
@@ -459,7 +459,7 @@ void test_rt_triangle(int timeout) {
 							rhi_barrier_update_buffer(render_target_barrier_sync_after.get(), 0, dynamic_cast<RHI_BUFFER*>(render_target.get()));
 							rhi_barrier_update_buffer(render_target_barrier_sync_after.get(), 1, render_pass->render_target_view->buffer);
 							rhi_barrier_group_emit(command_buffer.get(), render_target_barrier_sync_before.get());
-							rhi_command_buffer_copy_texture(command_buffer.get(), dynamic_cast<RHI_TEXTURE_2D*>(render_pass->render_target_view->buffer.get()), render_target.get());
+							rhi_command_buffer_copy_texture(command_buffer.get(), dynamic_cast<RHI_TEXTURE*>(render_pass->render_target_view->buffer.get()), render_target.get());
 							rhi_barrier_group_emit(command_buffer.get(), render_target_barrier_sync_after.get());
 						});
 					command_buffer_list->push_back(command_buffer.get());
@@ -505,5 +505,7 @@ void test_rt_triangle(int timeout) {
 		swap_chain.reset();
 	}
 	memory_descriptors_end();
+
+	rhi_device_destroy(device.get());
 }
 

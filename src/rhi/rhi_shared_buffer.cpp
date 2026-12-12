@@ -19,8 +19,8 @@ void RhiSharedBuffer::create(const RhiDevice& device, const size_t length,
 	RHI_BUFFER_DESC desc;
 	desc.device = device;
 	desc.length = length;
-	desc.memory_type = buffer_memory_type_cpu_upload;
-	desc.type = buffer_type_raw;
+	desc.memory_type = buffer_memory_type_cpu_to_gpu;
+	desc.usage = buffer_usage_raw;
 	desc.format = format;
 	desc.stride = stride;
 	desc.mips = 1;
@@ -38,11 +38,11 @@ RhiSharedBufferMap RhiSharedBuffer::map(const size_t offset, const size_t length
 }
 
 RhiSharedBufferUpload::RhiSharedBufferUpload(RHI_BUFFER* handle)
-	: RhiSharedBuffer(buffer_memory_type_cpu_upload, handle) {
+	: RhiSharedBuffer(buffer_memory_type_cpu_to_gpu, handle) {
 }
 
 RhiSharedBufferReadback::RhiSharedBufferReadback(RHI_BUFFER* handle)
-	: RhiSharedBuffer(buffer_memory_type_cpu_read_back, handle) {
+	: RhiSharedBuffer(buffer_memory_type_gpu_to_cpu, handle) {
 }
 
 //void RhiSharedBufferGPU::create(const RhiDevice& device, const size_t length, 

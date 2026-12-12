@@ -75,5 +75,5 @@ void RhiTextureBarrierGroup::add_barrier(const barrier_sync_stage sync_before, c
 }
 
 void RhiTextureBarrierGroup::set_texture(RhiTexture& texture, const size_t position) {
-	rhi_barrier_update_buffer(this->get_handle(), position, dynamic_cast<RHI_BUFFER*>(static_cast<RHI_TEXTURE_2D*>(texture)));
+	rhi_barrier_update_buffer(this->get_handle(), position, dynamic_cast<RHI_BUFFER*>(static_cast<RHI_TEXTURE*>(texture)));
 }

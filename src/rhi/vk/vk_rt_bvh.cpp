@@ -1,15 +1,16 @@
 #include "vk_rt_bvh.hpp"
 #include "vk_buffers.hpp"
+#include "vk_memory.hpp"
 
-static std::unique_ptr<RHI_BUFFER> create_bvh_buffer(RHI_DEVICE* device, buffer_type type,
+static std::unique_ptr<RHI_BUFFER> create_bvh_buffer(RHI_DEVICE* device, buffer_usage usage,
 	buffer_memory_type memory_type, VkDeviceSize size) {
 	RHI_BUFFER_DESC desc;
 	desc.device = device;
-	desc.type = type;
+	desc.usage = usage;
 	desc.memory_type = memory_type;
 	desc.length = static_cast<size_t>(size);
 	desc.mips = 1;
-	desc.resource_flags |= resource_flags_rt_as;
+	desc.resource_flags |= resource_flags_acceletarion_structure_binding;
 	return std::unique_ptr<RHI_BUFFER>(vk_buffers_create_linear(&desc));
 }
 
@@ -63,24 +64,6 @@ static VkAccelerationStructureKHR create_acceleration_structure(const VK_DEVICE*
 	return handle;
 }
 
-//static void build_barrier(VkCommandBuffer command_buffer, bool before_build) {
-//	VkMemoryBarrier2 barrier{};
-//	barrier.sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER_2;
-//	barrier.srcStageMask = before_build ? VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT | VK_PIPELINE_STAGE_2_HOST_BIT
-//		: VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR;
-//	barrier.srcAccessMask = before_build ? VK_ACCESS_2_MEMORY_WRITE_BIT | VK_ACCESS_2_HOST_WRITE_BIT
-//		: VK_ACCESS_2_ACCELERATION_STRUCTURE_WRITE_BIT_KHR;
-//	barrier.dstStageMask = before_build ? VK_PIPELINE_STAGE_2_ACCELERATION_STRUCTURE_BUILD_BIT_KHR
-//		: VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
-//	barrier.dstAccessMask = before_build ? VK_ACCESS_2_ACCELERATION_STRUCTURE_READ_BIT_KHR | VK_ACCESS_2_ACCELERATION_STRUCTURE_WRITE_BIT_KHR
-//		: VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT;
-//	VkDependencyInfo dependency{};
-//	dependency.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
-//	dependency.memoryBarrierCount = 1;
-//	dependency.pMemoryBarriers = &barrier;
-//	vkCmdPipelineBarrier2(command_buffer, &dependency);
-//}
-
 static void write_instances(const RHI_RT_BVH_GEOMETRY_DESC* desc, VK_BVH_BUFFER* tlas, bool update) {
 	VK_DEVICE* device = static_cast<VK_DEVICE*>(desc->device);
 	std::vector<VkAccelerationStructureInstanceKHR> instances(tlas->instance_count);
@@ -115,13 +98,11 @@ static void write_instances(const RHI_RT_BVH_GEOMETRY_DESC* desc, VK_BVH_BUFFER*
 	if (!update && offset != instances.size())
 		throw std::runtime_error("Acceleration structure instance count does not match the groups");
 	VK_BUFFER* input = static_cast<VK_BUFFER*>(tlas->inputs.get());
-	void* mapped = nullptr;
-	if (vkMapMemory(*device, *input->memory_pool, 0, VK_WHOLE_SIZE, 0, &mapped) != VK_SUCCESS)
-		throw std::runtime_error("Failed to map acceleration structure instances");
+	RHI_VOID_PTR mapped = vk_buffers_map_open(input, 0, VK_WHOLE_SIZE);
 	for (size_t i = 0; i < instances.size(); ++i)
 		if (changed[i])
 			static_cast<VkAccelerationStructureInstanceKHR*>(mapped)[i] = instances[i];
-	vkUnmapMemory(*device, *input->memory_pool);
+	vk_buffers_map_close(input, 0, VK_WHOLE_SIZE);
 }
 
 RHI_RT_BVH* vk_rt_bvh_create(const RHI_RT_BVH_DESC* const desc) {
@@ -179,16 +160,14 @@ RHI_RT_BVH* vk_rt_bvh_create(const RHI_RT_BVH_DESC* const desc) {
 	vkGetAccelerationStructureBuildSizesKHR(*device, VK_ACCELERATION_STRUCTURE_BUILD_TYPE_DEVICE_KHR, &build, primitive_counts.data(), &sizes);
 	auto result = std::make_unique<VK_RT_BVH>();
 	result->parent_device = device;
-	result->storage = create_bvh_buffer(desc->device, buffer_type_bvh, buffer_memory_type_gpu, sizes.accelerationStructureSize);
+	result->storage = create_bvh_buffer(desc->device, buffer_usage_rt_accel_struct, buffer_memory_type_gpu, sizes.accelerationStructureSize);
 	const VkDeviceSize alignment = scratch_alignment(device);
-	result->scratch = create_bvh_buffer(desc->device, buffer_type_raw, buffer_memory_type_gpu, sizes.buildScratchSize + alignment - 1);
+	result->scratch = create_bvh_buffer(desc->device, buffer_usage_raw, buffer_memory_type_gpu, sizes.buildScratchSize + alignment - 1);
 	result->set_handle(create_acceleration_structure(device, result->storage.get(), build.type, sizes.accelerationStructureSize));
 	build.dstAccelerationStructure = *result;
 	build.scratchData.deviceAddress = scratch_address(device, result->scratch.get(), alignment);
 	const VkAccelerationStructureBuildRangeInfoKHR* range = ranges.data();
-	//build_barrier(command_buffer, true);
 	vkCmdBuildAccelerationStructuresKHR(command_buffer, 1, &build, &range);
-	//build_barrier(command_buffer, false);
 	return result.release();
 }
 
@@ -202,11 +181,12 @@ RHI_BUFFER* vk_rt_bvh_build_geometry_instances(const RHI_RT_BVH_GEOMETRY_DESC* c
 	VkCommandBuffer command_buffer = *static_cast<VK_COMMAND_BUFFER*>(desc->command_buffer);
 	auto result = std::make_unique<VK_BVH_BUFFER>();
 	result->parent_device = device;
-	result->type = buffer_type_bvh;
+	result->usage = buffer_usage_rt_accel_struct;
 	result->instance_count = static_cast<uint32_t>(desc->total_instances);
 	result->allow_update = !desc->read_only;
 	result->length = desc->total_instances * sizeof(VkAccelerationStructureInstanceKHR);
-	result->inputs = create_bvh_buffer(desc->device, buffer_type_raw, buffer_memory_type_cpu_upload, result->length);
+	result->inputs = create_bvh_buffer(desc->device, buffer_usage_raw, buffer_memory_type_cpu_to_gpu, result->length);
+	result->memory_type = buffer_memory_type_cpu_to_gpu;
 	write_instances(desc, result.get(), false);
 	VkAccelerationStructureGeometryKHR geometry{};
 	geometry.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_KHR;
@@ -225,19 +205,17 @@ RHI_BUFFER* vk_rt_bvh_build_geometry_instances(const RHI_RT_BVH_GEOMETRY_DESC* c
 	VkAccelerationStructureBuildSizesInfoKHR sizes{};
 	sizes.sType = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_BUILD_SIZES_INFO_KHR;
 	vkGetAccelerationStructureBuildSizesKHR(*device, VK_ACCELERATION_STRUCTURE_BUILD_TYPE_DEVICE_KHR, &build, &result->instance_count, &sizes);
-	result->storage = create_bvh_buffer(desc->device, buffer_type_bvh, buffer_memory_type_gpu, sizes.accelerationStructureSize);
+	result->storage = create_bvh_buffer(desc->device, buffer_usage_rt_accel_struct, buffer_memory_type_gpu, sizes.accelerationStructureSize);
 	const VkDeviceSize alignment = scratch_alignment(device);
 	const VkDeviceSize scratch_size = sizes.buildScratchSize > sizes.updateScratchSize ? sizes.buildScratchSize : sizes.updateScratchSize;
-	result->scratch = create_bvh_buffer(desc->device, buffer_type_raw, buffer_memory_type_gpu, scratch_size + alignment - 1);
+	result->scratch = create_bvh_buffer(desc->device, buffer_usage_raw, buffer_memory_type_gpu, scratch_size + alignment - 1);
 	result->set_handle(create_acceleration_structure(device, result->storage.get(), build.type, sizes.accelerationStructureSize));
 	build.dstAccelerationStructure = *result;
 	build.scratchData.deviceAddress = scratch_address(device, result->scratch.get(), alignment);
 	VkAccelerationStructureBuildRangeInfoKHR range{};
 	range.primitiveCount = result->instance_count;
 	const VkAccelerationStructureBuildRangeInfoKHR* range_ptr = &range;
-	//build_barrier(command_buffer, true);
 	vkCmdBuildAccelerationStructuresKHR(command_buffer, 1, &build, &range_ptr);
-	//build_barrier(command_buffer, false);
 	return result.release();
 }
 

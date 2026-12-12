@@ -12,7 +12,7 @@ static const std::string k_closest_hit_entry_point = "RT_ClosestHit";
 RayTraceScene::RayTraceScene(ResourceManager& rm, const resource_format surface_format)
  : Scene(rm) {
 
-	this->m_geometry_resource_flags = resource_flags_rt_as;
+	this->m_geometry_resource_flags = resource_flags_acceletarion_structure_binding;
 	this->m_blas_buffers.reserve(300);
 	this->m_tlas_transforms.reserve(300);
 

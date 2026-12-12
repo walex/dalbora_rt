@@ -4,11 +4,11 @@
 #include "dx12_rhi.hpp"
 
 RHI_BUFFER* dx12_buffers_create_linear(const RHI_BUFFER_DESC* const desc);
-RHI_BUFFER* dx12_buffers_create_2d(const RHI_BUFFER_2D_DESC* const desc);
+RHI_BUFFER* dx12_buffers_create_2d(const RHI_BUFFER_DESC* const desc);
 RHI_BUFFER* dx12_buffers_create_constant(const RHI_BUFFER_DESC* const desc);
 RHI_BUFFER* dx12_buffers_create_indices(const RHI_INDEX_BUFFER_DESC* const desc);
 RHI_BUFFER* dx12_buffers_create_vertices(const RHI_VERTEX_BUFFER_DESC* const desc);
-RHI_BUFFER* dx12_buffers_create_depth(const RHI_BUFFER_2D_DESC* const desc);
+RHI_BUFFER* dx12_buffers_create_depth(const RHI_BUFFER_DESC* const desc);
 void dx12_buffers_copy_buffer_region(RHI_COMMAND_BUFFER* const command_buffer, const RHI_BUFFER* const src_buffer,
 	size_t offset_src, RHI_BUFFER* const dest_buffer, 
 	size_t offset_dest, size_t length);

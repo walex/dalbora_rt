@@ -54,25 +54,25 @@ enum shader_view_type
 	shader_view_type_count
 };
 
-enum buffer_type
+enum buffer_usage
 {
 
-	buffer_type_raw = 0,
-	buffer_type_bvh,
-	buffer_type_sbt,
+	buffer_usage_raw = 0,
+	buffer_usage_rt_accel_struct,
+	buffer_usage_shader_binding_table,
 	// image buffers
-	buffer_type_image_1d,
-	buffer_type_image_2d,
-	buffer_type_image_3d,
-	buffer_type_depth_stencil,
-	buffer_type_count
+	buffer_usage_image_1d,
+	buffer_usage_image_2d,
+	buffer_usage_image_3d,
+	buffer_usage_depth_stencil,
+	buffer_usage_count
 };
 
 enum buffer_memory_type
 {
 	buffer_memory_type_gpu = 0,
-	buffer_memory_type_cpu_upload,
-	buffer_memory_type_cpu_read_back,
+	buffer_memory_type_cpu_to_gpu,
+	buffer_memory_type_gpu_to_cpu,
 	buffer_memory_type_gpu_upload,
 	buffer_memory_type_count
 };
@@ -100,7 +100,7 @@ enum resource_flags {
 	resource_flags_shader_read_write = 0x1,
 	resource_flags_render_target = 0x2,
 	resource_flags_texture_sampling = 0x4,
-	resource_flags_rt_as = 0x8
+	resource_flags_acceletarion_structure_binding = 0x8
 };
 
 enum fence_flags
@@ -135,12 +135,6 @@ enum hlsl_shader_model
 	hlsl_shader_model_6_7 = 0x67,
 	hlsl_shader_model_6_8 = 0x68,
 	hlsl_shader_model_6_9 = 0x69
-};
-
-enum memory_resource_type {
-	memory_resource_type_descriptor_table,
-	memory_resource_type_pool,
-	memory_resource_type_count
 };
 
 enum memory_descriptor_type

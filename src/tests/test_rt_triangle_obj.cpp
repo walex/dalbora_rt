@@ -183,7 +183,7 @@ void test_rt_triangle_obj(int timeout) {
 
 			// copy vertices to cpu visible memory
 			RhiSharedBufferUpload shared_vertex_buffer;
-			vertex_buffer.create(device, vertices_size, vertices_stride, resource_format_float3, resource_flags_rt_as);
+			vertex_buffer.create(device, vertices_size, vertices_stride, resource_format_float3, resource_flags_acceletarion_structure_binding);
 			shared_vertex_buffer.create(device, vertices_size);
 			{
 				auto v_map_info = shared_vertex_buffer.map(0, vertices_size);
@@ -192,7 +192,7 @@ void test_rt_triangle_obj(int timeout) {
 
 			// copy indices to cpu visible memory
 			RhiSharedBufferUpload shared_index_buffer;
-			index_buffer.create(device, indices_size, indices_stride, resource_format_uint16, resource_flags_rt_as);
+			index_buffer.create(device, indices_size, indices_stride, resource_format_uint16, resource_flags_acceletarion_structure_binding);
 			shared_index_buffer.create(device, indices_size);
 			{
 				auto i_map_info = shared_index_buffer.map(0, indices_size);

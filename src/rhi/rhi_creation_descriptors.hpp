@@ -12,8 +12,7 @@ struct RHI_MEMORY_POOL_DESC {
 	size_t size;
 };
 
-struct RHI_MEMORY_RESOURCE_DESC {
-	memory_resource_type type;
+struct RHI_MEMORY_DESCRIPTOR_TABLE_DESC {
 	RHI_DEVICE* device;
 	RHI_MEMORY_DESCRIPTOR_DESC descriptor_desc;
 	RHI_MEMORY_POOL_DESC pool_desc;
@@ -32,15 +31,13 @@ struct RHI_DEVICE_DESC  {
 struct RHI_BUFFER_DESC  {
 	RHI_DEVICE* device = nullptr;
 	size_t length = 0, mips = 0, stride = 0;
-	buffer_memory_type memory_type = buffer_memory_type_gpu;
-	resource_format format = resource_format_none;
-	buffer_type type = buffer_type_raw;
-	uint32_t resource_flags = resource_flags_none;
-};
-
-struct RHI_BUFFER_2D_DESC : RHI_BUFFER_DESC {
 	size_t width = 0;
 	size_t height = 0;
+	size_t depth = 1;
+	buffer_memory_type memory_type = buffer_memory_type_gpu;
+	buffer_usage usage = buffer_usage_raw;
+	resource_format format = resource_format_none;
+	uint32_t resource_flags = resource_flags_none;
 };
 
 struct RHI_VERTEX_BUFFER_DESC : public RHI_BUFFER_DESC {
@@ -109,8 +106,8 @@ struct RHI_RASTER_PIPELINE_DESC  {
 	size_t index_stride = 0;
 	char vertex_shader_entry_point[MAX_INPUT_NAME_LENGTH];
 	char pixel_shader_entry_point[MAX_INPUT_NAME_LENGTH];
-	observer_ptr<RHI_MEMORY_DESCRIPTOR> resources_memory_descriptor = nullptr;
-	observer_ptr<RHI_MEMORY_DESCRIPTOR> sampler_memory_descriptor = nullptr;
+	observer_ptr<RHI_MEMORY_DESCRIPTOR_TABLE> resources_memory_descriptor = nullptr;
+	observer_ptr<RHI_MEMORY_DESCRIPTOR_TABLE> sampler_memory_descriptor = nullptr;
 };
 
 struct RHI_MESH_SHADER_RASTER_PIPELINE_DESC  {
@@ -162,7 +159,7 @@ struct RHI_PIPELINE_LAYOUT_DESC  {
 	size_t descriptor_count = 0;
 };
 
-struct RHI_TEXTURE_2D_DESC : public RHI_BUFFER_2D_DESC {
+struct RHI_TEXTURE_2D_DESC : public RHI_BUFFER_DESC {
 	size_t dims, depth;
 	bool is_cube_map;
 };
@@ -204,7 +201,7 @@ struct RHI_RENDER_PASS_DESC  {
 
 struct RHI_SAMPLER_DESC {
 	RHI_DEVICE* device = nullptr;
-	RHI_MEMORY_DESCRIPTOR_SLOT* memory_descriptor_slot = nullptr;
+	RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* memory_descriptor_slot = nullptr;
 };
 
 #define MAX_SBT_RAY_GEN_ENTRIES 8
@@ -217,7 +214,7 @@ struct RHI_RT_SBT_DESC {
 	size_t miss_shader_count = 0;
 	const char* hit_group_ids[MAX_SBT_GROUPS_ENTRIES];
 	size_t hit_group_count = 0;
-	RHI_MEMORY_DESCRIPTOR_SLOT* memory_descriptor = nullptr;
+	RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* memory_descriptor = nullptr;
 };
 
 struct RHI_VIEW_DESC  {
@@ -226,7 +223,7 @@ struct RHI_VIEW_DESC  {
 	size_t mip_maps_count  = 0;
 	RHI_DEVICE* device = nullptr;
 	RHI_BUFFER* buffer = nullptr;
-	const RHI_MEMORY_DESCRIPTOR_SLOT* memory_descriptor = nullptr;
+	const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* memory_descriptor = nullptr;
 };
 
 struct RHI_BARRIER_DESC {

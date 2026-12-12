@@ -28,6 +28,7 @@ struct SCENE_LOAD_CALLBACKS {
 	virtual const std::vector<std::unique_ptr<Mesh>>& get_meshes(const size_t UNUSED_PARAM(group_id)) const = 0;
 };
 
+// TODO: inehrit from https://www.flecs.dev/flecs/
 class Renderer;
 class BaseCamera;
 class RhiMemoryDescriptors;

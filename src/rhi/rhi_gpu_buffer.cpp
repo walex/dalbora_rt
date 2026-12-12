@@ -13,13 +13,14 @@ RhiGPUBuffer::RhiGPUBuffer(buffer_memory_type type, RHI_BUFFER* handle)
 
 void RhiGPUBuffer::create(const RhiDevice& device, const size_t length,
 	const size_t stride, const resource_format format,
-	const resource_flags resource_flags, RhiGPUMemoryPool* const pool) {
+	const resource_flags resource_flags, buffer_usage usage,
+	RhiGPUMemoryPool* const pool) {
 
 	RHI_BUFFER_DESC desc;
 	desc.device = device;
 	desc.length = length;
 	desc.memory_type = m_buffer_memory_type;
-	desc.type = buffer_type_raw;
+	desc.usage = usage;
 	desc.format = format;
 	desc.mips = 1;
 	desc.stride = stride;

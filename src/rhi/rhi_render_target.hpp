@@ -12,7 +12,7 @@ class RhiRenderTarget
                             const size_t, const size_t> {
 
 public:
-    RhiRenderTarget(RHI_TEXTURE_2D* handle = nullptr);
+    RhiRenderTarget(RHI_TEXTURE* handle = nullptr);
 	virtual ~RhiRenderTarget() = default;
     void create(const RhiDevice& device, const resource_format format,
         const size_t width, const size_t height);

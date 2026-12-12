@@ -33,6 +33,7 @@
 void vk_rhi_init();
 void vk_rhi_end();
 RHI_APP_INSTANCE vk_rhi_get_app_instance();
+uint32_t vk_rhi_get_vulkan_api_version();
 
 struct VK_DEVICE;
 
@@ -57,7 +58,7 @@ struct VK_DEVICE
 	, public VK_HANDLE<VkDevice> {
 	
 	~VK_DEVICE() {
-		vkDestroyDevice(*this, nullptr);
+		rhi_device_destroy(this);
 	}
 	VkPhysicalDevice physical_device;
 	int32_t queue_family_index[queue_type_count] = { -1, -1, -1 };
@@ -71,7 +72,7 @@ struct VK_NON_DISPATCHABLE_HANDLE
 };
 
 struct VK_MEMORY_DESCRIPTOR
-	: public RHI_MEMORY_DESCRIPTOR
+	: public RHI_MEMORY_DESCRIPTOR_TABLE
 	, public VK_NON_DISPATCHABLE_HANDLE<VkBuffer> {
 
 	size_t reserved_range = 0;
@@ -105,18 +106,9 @@ struct VK_MEMORY_DESCRIPTOR
 };
 
 struct VK_MEMORY_DESCRIPTOR_SLOT
-	: public RHI_MEMORY_DESCRIPTOR_SLOT {
+	: public RHI_MEMORY_DESCRIPTOR_TABLE_SLOT {
 
 	RHI_VOID_PTR memory_ptr = nullptr;
-};
-
-struct VK_MEMORY_POOL 
-	: public VK_NON_DISPATCHABLE_HANDLE<VkDeviceMemory> {
-
-	~VK_MEMORY_POOL() {
-		ASSERT_PTR(this->parent_device);
-		vkFreeMemory(*this->parent_device, *this, nullptr);
-	}
 };
 
 struct VK_PIPELINE_STAGE_SYNC {
@@ -194,52 +186,35 @@ struct VK_AGNOSTIC_BUFFER_VIEW
 	VkDeviceSize range;
 };
 
-struct VK_IMAGE_VIEW
+struct VK_TEXTURE_VIEW
 	: public RHI_VIEW
 	, public VK_NON_DISPATCHABLE_HANDLE<VkImageView> {
 
-	~VK_IMAGE_VIEW() {
-		ASSERT_PTR(this->parent_device);
-		vkDestroyImageView(*this->parent_device, *this, nullptr);
-	}
+	~VK_TEXTURE_VIEW();
 };
 
-struct VK_VIEW
+struct VK_BUFFER_VIEW
 	: public RHI_VIEW
 	, public VK_NON_DISPATCHABLE_HANDLE<VkBufferView> {
 
-	~VK_VIEW() {			
-		ASSERT_PTR(this->parent_device);
-		vkDestroyBufferView(*this->parent_device, *this, nullptr);
-	}
+	~VK_BUFFER_VIEW();
 };
 
 struct VK_BUFFER
 	: public RHI_BUFFER
 	, public VK_NON_DISPATCHABLE_HANDLE<VkBuffer> {
 
-	~VK_BUFFER() {
-		if (this->parent_device && this->handle)
-			vkDestroyBuffer(*this->parent_device, this->handle, nullptr);
-	}
-	observer_ptr<VK_MEMORY_POOL> memory_pool;
+	~VK_BUFFER();
+	void* allocation;
 };
 
-struct VK_TEXTURE_2D
+struct VK_TEXTURE
 	: public VK_NON_DISPATCHABLE_HANDLE<VkImage>
-	, public RHI_TEXTURE_2D
+	, public RHI_TEXTURE
 	, public RHI_BUFFER {
 
-	virtual ~VK_TEXTURE_2D() {
-		if (is_owner == false)
-			return;
-		ASSERT_PTR(this->parent_device);
-		vkDestroyImage(*this->parent_device, *this, nullptr);
-	}
-
-	observer_ptr<VK_MEMORY_POOL> memory_pool;
-	VkImageLayout mip_zero_layout = VK_IMAGE_LAYOUT_UNDEFINED;
-	std::vector<VkImageLayout> other_mip_layouts;
+	virtual ~VK_TEXTURE();
+	void* allocation;
 protected:
 	bool is_owner = true;
 };
@@ -255,11 +230,10 @@ struct VK_SAMPLER
 };
 
 struct VK_SWAP_CHAIN_TEXTURE_2D
-	: public VK_TEXTURE_2D {
+	: public VK_TEXTURE {
 
 	VK_SWAP_CHAIN_TEXTURE_2D() {is_owner = false;}
 	~VK_SWAP_CHAIN_TEXTURE_2D() = default;
-	VkImageLayout mip_zero_layout = VK_IMAGE_LAYOUT_UNDEFINED;
 	VkImageUsageFlags image_usage = 0;
 };
 
@@ -445,7 +419,7 @@ const VkQueueFlags vk_queue_type[queue_type_count] = {
 	VK_QUEUE_TRANSFER_BIT  // queue_type_copy
 };
 
-const VkImageType vulkan_buffer_type[buffer_type_count] = {
+const VkImageType vulkan_buffer_type[buffer_usage_count] = {
 	VK_IMAGE_TYPE_MAX_ENUM, // buffer_type_raw
 	VK_IMAGE_TYPE_MAX_ENUM, // buffer_type_bvh
 	VK_IMAGE_TYPE_MAX_ENUM, // buffer_type_sbt

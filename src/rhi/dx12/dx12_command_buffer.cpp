@@ -117,7 +117,7 @@ void dx12_command_buffer_draw_triangle_list(
 
 void dx12_command_buffer_ray_trace(
 	RHI_COMMAND_BUFFER* const command_buffer, 
-	RHI_TEXTURE_2D* const render_target,
+	RHI_TEXTURE* const render_target,
 	const RHI_SBT_TABLE* const sbt) {
 
 	ASSERT_PTR(command_buffer);
@@ -172,8 +172,8 @@ void dx12_command_buffer_ray_trace(
 
 void dx12_command_buffer_copy_texture(
 	RHI_COMMAND_BUFFER* const command_buffer, 
-	RHI_TEXTURE_2D* const dest_texture,
-	const RHI_TEXTURE_2D* const src_texture) {
+	RHI_TEXTURE* const dest_texture,
+	const RHI_TEXTURE* const src_texture) {
 
 	ASSERT_PTR(command_buffer);
 	ASSERT_PTR(dest_texture);
