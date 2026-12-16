@@ -12,15 +12,16 @@ resource_format dx12_helpers_resource_format_from_dxgi_format(const DXGI_FORMAT 
     return static_cast<resource_format>(std::distance(s.begin(), it));
 }
 
-void dx12_helpers_copy_4x4Matrix_to_rt_instance(const float*const* transforms, const size_t instance_count,
-    D3D12_GPU_VIRTUAL_ADDRESS gpu_mem, ID3D12Resource* i_buffer,
-    size_t offset) {
+void dx12_helpers_copy_rt_instance_data(RHI_RT_BVH_GEOMETRY_INSTANCE_DESC* const instance_desc,  D3D12_GPU_VIRTUAL_ADDRESS gpu_mem, 
+    ID3D12Resource* i_buffer, size_t offset) {
+    
+    ASSERT_PTR(instance_desc);
 
     D3D12_RAYTRACING_INSTANCE_DESC* instances = nullptr;
 
     D3D12_RANGE range {
         .Begin = offset,
-        .End = (instance_count * sizeof(D3D12_RAYTRACING_INSTANCE_DESC))
+        .End = (instance_desc->transforms_count * sizeof(D3D12_RAYTRACING_INSTANCE_DESC))
     };
 
     i_buffer->Map(
@@ -33,11 +34,11 @@ void dx12_helpers_copy_4x4Matrix_to_rt_instance(const float*const* transforms, c
             reinterpret_cast<uint8_t*>(instances) + offset);
 
     UINT iid = 0;
-    for (size_t i = 0; i < instance_count; i++)
+    for (size_t i = 0; i < instance_desc->transforms_count; i++)
     {
-        const float* transform_values = transforms[i];
+        const float* transform_values = instance_desc->transforms[i];
         D3D12_RAYTRACING_INSTANCE_DESC& instance = base_ptr[i];
-        instance.InstanceID = iid++;
+        instance.InstanceID = static_cast<UINT>(instance_desc->user_id);
         instance.InstanceMask = 0xFF;
         instance.AccelerationStructure = gpu_mem;
 

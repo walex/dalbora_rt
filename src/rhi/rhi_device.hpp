@@ -12,6 +12,7 @@ public:
 	RhiDevice(RHI_DEVICE* handle = nullptr);
 	virtual ~RhiDevice() = default;
 	void create(const RHI_DEVICE_DESC& desc) override;
+	bool gpu_buffer_direct_upload_supported() const;
 };
 
 #endif // __rhi_device_hpp__

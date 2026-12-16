@@ -42,7 +42,7 @@ void RayTraceScene::create_blas_buffer(RhiCommandBuffer& command_buffer,
 void RayTraceScene::create_tlas_buffer(RhiCommandBuffer& command_buffer) {
 
 	this->m_tlas_buffers.create(m_resources_manager.get_device(), command_buffer, this->m_blas_buffers, this->m_tlas_transforms);
-	this->m_tlas_view = this->m_tlas_buffers.new_view(m_resources_manager.get_device(), m_resources_manager.get_read_only_buffer_descriptor_slot()); // t0
+	this->m_tlas_view = this->m_tlas_buffers.new_view(m_resources_manager.get_device(), m_resources_manager.new_read_only_buffer_descriptor_slot()); // t0
 }
 
 void RayTraceScene::add_tlas_transform(const size_t blas_id, const float4x4& data) {
@@ -66,20 +66,13 @@ void RayTraceScene::on_new_scene_node(SceneNode& node) {
 	}
 }
 
-void RayTraceScene::on_new_pbr_material(const std::string& name, const PBRMaterialProperties& material_properties) {
-
-	std::unique_ptr<PBRMaterial> material = std::make_unique<PBRMaterial>(name);
-	material->set_properties(material_properties);
-	m_materials.emplace_back(std::move(material));
-}
-
-void RayTraceScene::on_geometry_loaded(std::unique_ptr<Mesh> mesh) {
+void RayTraceScene::on_mesh_loaded(std::unique_ptr<Mesh> mesh) {
 
 	// call parent callback to store the mesh in the scene
-	Scene::on_geometry_loaded(std::move(mesh));
+	Scene::on_mesh_loaded(std::move(mesh));
 }
 
-void RayTraceScene::on_geometry_group_loaded(size_t group_id) {
+void RayTraceScene::on_meshes_group_loaded(size_t group_id) {
 	
 	// TODO: investigate if we can create the BLAS using gpu buffer directly without staging the data in cpu visible memory
 	this->create_blas_buffer(m_command_buffer, this->get_meshes(group_id));
@@ -154,6 +147,7 @@ void RayTraceScene::setup_pipeline(resource_format surface_format) {
 	ray_trace_shader_programs.ray_gen_shader = &m_ray_gen_shader;
 	ray_trace_shader_programs.miss_shader = &m_miss_shader;
 	ray_trace_shader_programs.closest_hit_shader = &m_closest_hit_shader;
+	ray_trace_shader_programs.ray_payload_size = sizeof(SceneRayPayload);
 
 	// create pipeline
 	m_pipeline.create(m_resources_manager.get_device(), m_pipeline_layout, ray_trace_shader_programs);
@@ -171,6 +165,11 @@ void RayTraceScene::initialize(resource_format surface_format) {
 void RayTraceScene::load(const std::string& scene_path,	RhiCommandQueue& command_queue) {
 
 	Scene::load(scene_path, command_queue);
+}
+
+std::unique_ptr<Material> RayTraceScene::add_material_instance(const std::string& name,	const size_t buffer_offset) {
+
+	return std::make_unique<PBRMaterial>(name, *m_materials_buffer, buffer_offset);
 }
 
 void RayTraceScene::draw(Renderer& render, RhiTextureView& surface_view, const RHI_VIEWPORT& viewport) {

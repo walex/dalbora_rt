@@ -208,7 +208,7 @@ void test_raster_textured_triangle(int timeout) {
 			vb_desc.stride = vertex_size;
 			vb_desc.format = resource_format_float3;
 			vb_desc.memory_type = buffer_memory_type_gpu;
-			vb_desc.usage = buffer_usage_raw;
+			vb_desc.type = buffer_type_raw;
 			vertex_buffer.reset(rhi_buffers_create_vertices(&vb_desc));
 
 			RHI_INDEX_BUFFER_DESC ib_desc;
@@ -218,7 +218,7 @@ void test_raster_textured_triangle(int timeout) {
 			ib_desc.stride = sizeof(uint16_t);
 			ib_desc.format = resource_format_uint16;
 			ib_desc.memory_type = buffer_memory_type_gpu;
-			ib_desc.usage = buffer_usage_raw;
+			ib_desc.type = buffer_type_raw;
 			index_buffer.reset(rhi_buffers_create_indices(&ib_desc));
 
 			// create shared memory for camera transforms
@@ -226,7 +226,7 @@ void test_raster_textured_triangle(int timeout) {
 			shared_camera_buffer_desc.device = device.get();
 			shared_camera_buffer_desc.length = sizeof(CameraCB);
 			shared_camera_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
-			shared_camera_buffer_desc.usage = buffer_usage_raw;
+			shared_camera_buffer_desc.type = buffer_type_raw;
 			shared_camera_buffer_desc.mips = 1;
 			shared_camera_constant_buffer.reset(rhi_buffers_create_constant(&shared_camera_buffer_desc));
 
@@ -249,7 +249,7 @@ void test_raster_textured_triangle(int timeout) {
 			shared_object_buffer_desc.device = device.get();
 			shared_object_buffer_desc.length = sizeof(ObjectCB);
 			shared_object_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
-			shared_object_buffer_desc.usage = buffer_usage_raw;
+			shared_object_buffer_desc.type = buffer_type_raw;
 			shared_object_buffer_desc.mips = 1;
 			shared_object_constant_buffer.reset(rhi_buffers_create_constant(&shared_object_buffer_desc));
 
@@ -287,7 +287,7 @@ void test_raster_textured_triangle(int timeout) {
 			db_desc.width = swap_chain->buffer_width;
 			db_desc.height = swap_chain->buffer_height;
 			db_desc.format = resource_format_d24_norm_s8_uint;
-			db_desc.usage = buffer_usage_depth_stencil;
+			db_desc.type = buffer_type_depth_stencil;
 			depth_buffer.reset(rhi_buffers_create_depth(&db_desc));
 
 			// depth view
@@ -358,7 +358,7 @@ void test_raster_textured_triangle(int timeout) {
 									shared_buffer_desc.device = device.get();
 									shared_buffer_desc.length = vb_desc.length;
 									shared_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
-									shared_buffer_desc.usage = buffer_usage_raw;
+									shared_buffer_desc.type = buffer_type_raw;
 									shared_buffer_desc.mips = 1;
 									shared_vertex_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));
 									rhi_buffers_map_write(shared_vertex_buffer.get(), vertices_ptr, 0, shared_buffer_desc.length);
@@ -370,7 +370,7 @@ void test_raster_textured_triangle(int timeout) {
 									shared_buffer_desc.device = device.get();
 									shared_buffer_desc.length = ib_desc.length;
 									shared_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
-									shared_buffer_desc.usage = buffer_usage_raw;
+									shared_buffer_desc.type = buffer_type_raw;
 									shared_buffer_desc.mips = 1;
 									shared_index_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));
 									rhi_buffers_map_write(shared_index_buffer.get(), get_triangle_indices(), 0, shared_buffer_desc.length);
@@ -402,7 +402,7 @@ void test_raster_textured_triangle(int timeout) {
 				RHI_TEXTURE_2D_DESC texture_desc;
 				texture_desc.device = device.get();
 				texture_desc.memory_type = buffer_memory_type_gpu;
-				texture_desc.usage = buffer_usage_image_2d;
+				texture_desc.type = buffer_type_image_2d;
 				texture_desc.format = dxgi_to_resource(dds.GetFormat());
 				texture_desc.width = static_cast<size_t>(dds.GetWidth());
 				texture_desc.height = static_cast<size_t>(dds.GetHeight());
@@ -456,7 +456,7 @@ void test_raster_textured_triangle(int timeout) {
 								shared_buffer_desc.device = device.get();
 								shared_buffer_desc.length = texture->hw_length;
 								shared_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
-								shared_buffer_desc.usage = buffer_usage_raw;
+								shared_buffer_desc.type = buffer_type_raw;
 								shared_buffer_desc.format = texture->hw_format;
 								shared_buffer_desc.mips = texture->mip_maps.size();
 								shared_texture_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));

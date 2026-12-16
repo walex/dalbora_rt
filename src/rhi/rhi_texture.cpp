@@ -12,7 +12,7 @@ void RhiTexture::create(const RhiDevice& device, const resource_format format,
     RHI_TEXTURE_2D_DESC desc;
     desc.device = device;
     desc.memory_type = buffer_memory_type_gpu;
-    desc.usage = buffer_usage_image_2d;
+    desc.type = buffer_type_image_2d;
     desc.format = format;
     desc.width = width;
     desc.height = height;

@@ -14,7 +14,7 @@ class RhiGPUBuffer
 	: public RhiBuffer
 	, public ICreateRhiObject<const RhiDevice&, const size_t,
 	const size_t, const resource_format, const resource_flags, 
-	const buffer_usage, RhiGPUMemoryPool* const>{
+	const buffer_type, RhiGPUMemoryPool* const>{
 public:
 	IMPLEMENT_MOVABLE_CLASS(RhiGPUBuffer);
 
@@ -22,7 +22,7 @@ public:
 
 	virtual void create(const RhiDevice& device, const size_t length,
 		const size_t stride, const resource_format format,
-		const resource_flags resource_flags = resource_flags_none, const buffer_usage usage = buffer_usage_raw,
+		const resource_flags resource_flags = resource_flags_none, const buffer_type usage = buffer_type_raw,
 		RhiGPUMemoryPool* const pool = nullptr);
 
 	virtual void upload(const RhiCommandBuffer& command_buffer, const RhiSharedBufferUpload& sb) = 0;
@@ -41,10 +41,10 @@ public:
 		const size_t ofsset_src, const size_t offset_dest, const size_t length);
 };
 
-class RhiGPUBufferDeviceCPUWrite : public RhiGPUBufferDevice {
+class RhiGPUBufferDeviceShared : public RhiGPUBufferDevice {
 public:
 	using RhiGPUBufferDevice::upload;
-	RhiGPUBufferDeviceCPUWrite(RHI_BUFFER* handle = nullptr);
+	RhiGPUBufferDeviceShared(RHI_BUFFER* handle = nullptr);
 	void upload(const uint8_t* buffer, 
 		const size_t offset, const size_t length);
 	void upload(const uint8_t* buffer,

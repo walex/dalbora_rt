@@ -61,3 +61,13 @@ RHI_APP_INSTANCE rhi_get_app_instance() {
 		throw std::exception("Unsupported device type");
 	}
 }
+
+void rhi_command_buffer_record(RHI_COMMAND_BUFFER* const command_buffer, fptr_command_buffer_on_record callback) {
+
+	if (rhi_command_buffer_open(command_buffer)) {
+
+		if (callback)
+			callback(static_cast<RHI_VOID_PTR>(*static_cast<DX_COMMAND_BUFFER*>(command_buffer)));
+		rhi_command_buffer_close(command_buffer);
+	}
+}

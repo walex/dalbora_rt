@@ -20,7 +20,7 @@ private:
 		const RhiMemoryDescriptorSlot* descriptor_table) override;
 	void create(const RhiDevice& device, const size_t width,
 		const size_t height, const resource_format format,
-		const resource_flags flags, buffer_usage usage,
+		const resource_flags flags, buffer_type usage,
 		RhiGPUMemoryPool* const pool = nullptr) override;
 };
 

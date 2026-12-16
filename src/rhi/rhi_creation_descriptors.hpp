@@ -8,14 +8,19 @@ struct RHI_MEMORY_DESCRIPTOR_DESC {
 	size_t count;
 	bool shader_visible;
 };
+
 struct RHI_MEMORY_POOL_DESC {
-	size_t size;
+	buffer_memory_type memory_type = buffer_memory_type_gpu;
+	memory_pool_usage usage = memory_pool_usage_buffer | memory_pool_usage_texture;
+	size_t block_size = 0;
+	size_t intial_block_count = 0;
+	size_t max_block_count = SIZE_MAX;
 };
 
 struct RHI_MEMORY_DESCRIPTOR_TABLE_DESC {
-	RHI_DEVICE* device;
 	RHI_MEMORY_DESCRIPTOR_DESC descriptor_desc;
-	RHI_MEMORY_POOL_DESC pool_desc;
+	RHI_DEVICE* device = nullptr;
+	RHI_MEMORY_POOL* memory_pool = nullptr;
 };
 
 struct RHI_DEVICE_DESC  {
@@ -35,7 +40,7 @@ struct RHI_BUFFER_DESC  {
 	size_t height = 0;
 	size_t depth = 1;
 	buffer_memory_type memory_type = buffer_memory_type_gpu;
-	buffer_usage usage = buffer_usage_raw;
+	buffer_type type = buffer_type_raw;
 	resource_format format = resource_format_none;
 	uint32_t resource_flags = resource_flags_none;
 };
@@ -140,6 +145,8 @@ struct RHI_RT_PIPELINE_DESC  {
 	size_t miss_shader_count = 0;
 	RHI_RT_SHADER_UNIT_DESC ray_gen[MAX_RAY_GEN_GROUPS];
 	size_t ray_gen_count = 0;
+	size_t ray_payload_size = 32;
+	size_t max_recursion_depth = 1;
 };
 
 struct RHI_SHADER_DESCRIPTOR_DESC  {
@@ -184,6 +191,7 @@ struct RHI_RT_BVH_GEOMETRY_INSTANCE_DESC {
 	size_t transforms_count = 0;;
 	const float*const* transforms = nullptr;
 	size_t update_index = 0;
+	uint32_t user_id = 0;
 };
 
 struct RHI_RT_BVH_GEOMETRY_DESC  {

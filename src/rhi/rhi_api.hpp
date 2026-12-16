@@ -38,7 +38,9 @@ inline uint64_t (*rhi_command_queue_wait_idle)(const RHI_COMMAND_QUEUE* const co
 
 // command buffer
 inline RHI_COMMAND_BUFFER* (*rhi_command_buffer_create)(const RHI_COMMAND_BUFFER_DESC* const cb_desc);
-inline void (*rhi_command_buffer_record)(RHI_COMMAND_BUFFER* const command_buffer,
+inline bool (*rhi_command_buffer_open)(RHI_COMMAND_BUFFER* const command_buffer);
+inline void (*rhi_command_buffer_close)(RHI_COMMAND_BUFFER* const command_buffer);
+void rhi_command_buffer_record(RHI_COMMAND_BUFFER* const command_buffer,
 										 fptr_command_buffer_on_record callback);
 inline void (*rhi_command_buffer_draw_triangle_list)(RHI_COMMAND_BUFFER* const command_buffer, RHI_BUFFER* const vb,
 	RHI_BUFFER* const ib);

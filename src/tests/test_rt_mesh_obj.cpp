@@ -78,11 +78,6 @@ void test_rt_mesh_obj(int timeout) {
 		std::unique_ptr<RayTraceScene> scene;
 		std::unique_ptr<RhiSharedBufferMap> camera_constant_buffer_map;
 		_CameraData camera_matrices;
-		
-
-		size_t read_only_shaders = 800;
-		size_t rw_shaders = 100;
-		size_t constant_shaders = 1;
 
 		RhiTextureBarrierGroup copy_render_target_barrier_before(2), copy_render_target_barrier_after(2);
 
@@ -104,10 +99,19 @@ void test_rt_mesh_obj(int timeout) {
 
 		RHI_WINDOW_CALLBACKS window_callbacks;
 		window_callbacks.on_init = [&](RHI_WINDOW* const UNUSED_PARAM(hwindow)) {
+			
+			const size_t max_scene_culled_geometries_heap_slots = 1000;
+			const size_t max_materials_heap_slots = 1000;
+			// max scene geometries culled (GPU read only)
+			const size_t read_only_shaders_hrap_slots = max_scene_culled_geometries_heap_slots + max_materials_heap_slots;
+			// ray tracing image buffer (GPU read write)
+			const size_t rw_shaders_hrap_slots = 1;
+			// camera constant buffer (GPU read only)
+			const size_t constant_shaders_heap_slots = 1;
 
 			// create resource manager
 			resources_manager = std::make_unique<ResourceManager>(device);
-			resources_manager->create_descriptor_tables(constant_shaders, read_only_shaders, rw_shaders);
+			resources_manager->create_descriptor_tables(constant_shaders_heap_slots, read_only_shaders_hrap_slots, rw_shaders_hrap_slots);
 			
 			rtv_memory_descriptors = std::make_unique<RhiMemoryDescriptors>(device, memory_descriptor_type_rtv,
 				RTV_HEAP_DESCRIPTORS_COUNT_DEFAULT);
@@ -122,19 +126,18 @@ void test_rt_mesh_obj(int timeout) {
 
 			// create scene
 			scene = std::make_unique<RayTraceScene>(*resources_manager, swap_chain.get_format());
-
-			// create render target
-			rt_render_target.create(device, swap_chain.get_format(),
-				swap_chain.get_width(), swap_chain.get_height());
-
 			// load scene from file
 			std::filesystem::path model_3d_folder = get_executable_folder("test_3d_models");
 			std::string model_3d_file = (model_3d_folder / "scene.gltf").string();
 			if (std::filesystem::exists(model_3d_file) == false) {
 				throw std::exception("3d model file does not exist");
 			}
-			scene->set_temporal_storage_max_size(6 * 1024 * 1024);
+			scene->set_temporal_storage_max_size(1024 * 1024);
 			scene->load(model_3d_file, command_queue);
+
+			// create render target
+			rt_render_target.create(device, swap_chain.get_format(),
+				swap_chain.get_width(), swap_chain.get_height());
 
 			// create camera and setup transform
 			camera_transforms.create(device, sizeof(_CameraData));

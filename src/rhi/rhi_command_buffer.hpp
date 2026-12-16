@@ -20,6 +20,8 @@ public:
 	RhiCommandBuffer(RHI_COMMAND_BUFFER* handle = nullptr);
 	virtual ~RhiCommandBuffer() = default;
 	void create(const RhiDevice& device, const RhiCommandQueue& command_queue) override;
+	bool open();
+	void close();
 	void record(RhiCommandBufferRecordCallback callback);
 	void draw_triangle_list(RhiGPUBuffer& vertex_buffer, RhiGPUBuffer* index_buffer = nullptr);
 	void ray_trace(RhiRenderTarget& render_target, const RhiShaderBindingTable& sbt);

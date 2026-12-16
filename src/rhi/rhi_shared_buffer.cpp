@@ -20,7 +20,7 @@ void RhiSharedBuffer::create(const RhiDevice& device, const size_t length,
 	desc.device = device;
 	desc.length = length;
 	desc.memory_type = buffer_memory_type_cpu_to_gpu;
-	desc.usage = buffer_usage_raw;
+	desc.type = buffer_type_raw;
 	desc.format = format;
 	desc.stride = stride;
 	desc.mips = 1;

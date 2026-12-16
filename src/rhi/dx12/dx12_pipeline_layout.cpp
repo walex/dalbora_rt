@@ -24,6 +24,9 @@ RHI_PIPELINE_LAYOUT* dx12_pipeline_layout_create(const RHI_PIPELINE_LAYOUT_DESC*
 	for (size_t i = 0; i < desc->descriptor_count; i++) {
 
 		const RHI_SHADER_DESCRIPTOR_DESC& descriptor = desc->descriptors[i];
+		if (descriptor.shader_register_max == 0) {
+			continue;
+		}
 		D3D12_DESCRIPTOR_RANGE_TYPE range_type;
 		switch (descriptor.shader_view_type) {
 		case shader_view_type_bvh_buffer:

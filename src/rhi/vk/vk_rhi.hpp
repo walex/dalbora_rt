@@ -169,6 +169,11 @@ struct VK_SWAP_CHAIN
 	VkImageUsageFlags image_usage = 0;
 };
 
+struct VK_MEMORY_POOL
+	: public RHI_MEMORY_POOL {
+	virtual ~VK_MEMORY_POOL() = default;
+};
+
 struct VK_FENCE
 	: public RHI_FENCE
 	, public VK_NON_DISPATCHABLE_HANDLE<VkSemaphore> {
@@ -244,7 +249,6 @@ struct VK_RENDER_PASS
 struct VK_COMMAND_ALLOCATOR
 	: public VK_NON_DISPATCHABLE_HANDLE<VkCommandPool>
 	, public RHI_COMMAND_ALLOCATOR {
-
 
 	~VK_COMMAND_ALLOCATOR() {
 
@@ -419,7 +423,7 @@ const VkQueueFlags vk_queue_type[queue_type_count] = {
 	VK_QUEUE_TRANSFER_BIT  // queue_type_copy
 };
 
-const VkImageType vulkan_buffer_type[buffer_usage_count] = {
+const VkImageType vulkan_buffer_type[buffer_type_count] = {
 	VK_IMAGE_TYPE_MAX_ENUM, // buffer_type_raw
 	VK_IMAGE_TYPE_MAX_ENUM, // buffer_type_bvh
 	VK_IMAGE_TYPE_MAX_ENUM, // buffer_type_sbt

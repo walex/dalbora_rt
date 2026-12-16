@@ -89,7 +89,8 @@ void vk_rhi_init() {
 
     // command buffer
     rhi_command_buffer_create = &vk_command_buffer_create;
-    rhi_command_buffer_record = &vk_command_buffer_record;
+    rhi_command_buffer_open = &vk_command_buffer_open;
+    rhi_command_buffer_close = &vk_command_buffer_close;
 	rhi_command_buffer_draw_triangle_list = &vk_command_buffer_draw_triangle_list;
     rhi_command_buffer_ray_trace = &vk_command_buffer_ray_trace;
     rhi_command_buffer_copy_texture = &vk_command_buffer_copy_texture;

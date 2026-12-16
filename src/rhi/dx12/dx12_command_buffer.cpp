@@ -30,29 +30,6 @@ RHI_COMMAND_BUFFER* dx12_command_buffer_create(const RHI_COMMAND_BUFFER_DESC* co
 	return result;
 }
 
-void dx12_command_buffer_record(
-	RHI_COMMAND_BUFFER* const command_buffer,
-	fptr_command_buffer_on_record callback) {
-
-	ASSERT_PTR(command_buffer);
-
-	DX_COMMAND_BUFFER* cmd_buffer_impl = static_cast<DX_COMMAND_BUFFER*>(command_buffer);
-	ASSERT_PTR(cmd_buffer_impl->command_allocator);
-
-	ID3D12GraphicsCommandList* i_cmd_list = *cmd_buffer_impl;
-	ASSERT_PTR(i_cmd_list);
-
-	ID3D12CommandAllocator* i_cmd_alloc = *static_cast<DX_COMMAND_ALLOCATOR*>(cmd_buffer_impl->command_allocator);
-	ASSERT_PTR(i_cmd_alloc);
-
-	i_cmd_alloc->Reset();
-	i_cmd_list->Reset(i_cmd_alloc, nullptr);
-
-	callback(static_cast<RHI_VOID_PTR>(i_cmd_list));
-
-	i_cmd_list->Close();
-}
-
 void dx12_command_buffer_draw_triangle_list(
 	RHI_COMMAND_BUFFER* const command_buffer, 
 	RHI_BUFFER* const vb,
@@ -97,22 +74,6 @@ void dx12_command_buffer_draw_triangle_list(
 				i_command_buffer->DrawInstanced(vb_view.SizeInBytes / vb_view.StrideInBytes, 1, 0, 0);
 			}
 
-///---------------------------------------------------------------
-
-	//std::vector<DX_RESOURCE*> resources;
-	//resources.reserve(2);
-	//resources.push_back(vb_impl);
-	//if (ib_impl != nullptr) {
-	//	resources.push_back(ib_impl);
-	//}
-
-	//dx12_command_buffer_resource_barrier_transition(i_command_buffer,
-	//	resources,
-	//	{D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER,D3D12_RESOURCE_STATE_INDEX_BUFFER },
-	//	[&]() {
-	//	
-	//		
-	//	});
 }
 
 void dx12_command_buffer_ray_trace(
@@ -154,20 +115,6 @@ void dx12_command_buffer_ray_trace(
 			desc.Depth = 1;
 			i_command_buffer->DispatchRays(&desc);
 		
-	///---------------------------------------------------------------
-
-	//dx12_command_buffer_resource_barrier_transition_and_restore(i_command_buffer.Get(),
-	//	{ render_target_impl },
-	//	{ D3D12_RESOURCE_STATE_UNORDERED_ACCESS },
-	//	[&]() {
-
-	//		
-	//	
-	//		D3D12_RESOURCE_BARRIER uav_barrier = {};
-	//		uav_barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
-	//		uav_barrier.UAV.pResource = *render_target_impl;
-	//		i_command_buffer->ResourceBarrier(1, &uav_barrier);
-	//	});
 }
 
 void dx12_command_buffer_copy_texture(
@@ -188,14 +135,28 @@ void dx12_command_buffer_copy_texture(
 				*dest_texture_impl,
 				*src_texture_impl);
 
-	///---------------------------------------------------------------
-	
-	//dx12_command_buffer_resource_barrier_transition_and_restore(i_command_buffer,
-	//	{ src_texture_impl, dest_texture_impl },
-	//	{D3D12_RESOURCE_STATE_COPY_SOURCE,D3D12_RESOURCE_STATE_COPY_DEST},
-	//	[&]() {
-	//		
-	//	});
 	}
 
 
+bool dx12_command_buffer_open(RHI_COMMAND_BUFFER* const command_buffer) {
+	ASSERT_PTR(command_buffer);
+	DX_COMMAND_BUFFER* cmd_buffer_impl = static_cast<DX_COMMAND_BUFFER*>(command_buffer);
+	ASSERT_PTR(cmd_buffer_impl->command_allocator);
+	ID3D12GraphicsCommandList* i_cmd_list = *cmd_buffer_impl;
+	ASSERT_PTR(i_cmd_list);
+	ID3D12CommandAllocator* i_cmd_alloc = *static_cast<DX_COMMAND_ALLOCATOR*>(cmd_buffer_impl->command_allocator);
+	ASSERT_PTR(i_cmd_alloc);
+	ASSERT_HRESULT_SUCCESS(i_cmd_alloc->Reset());
+	return i_cmd_list->Reset(i_cmd_alloc, nullptr) == S_OK;
+}
+
+void dx12_command_buffer_close(RHI_COMMAND_BUFFER* const command_buffer) {
+	ASSERT_PTR(command_buffer);
+	DX_COMMAND_BUFFER* cmd_buffer_impl = static_cast<DX_COMMAND_BUFFER*>(command_buffer);
+	ASSERT_PTR(cmd_buffer_impl->command_allocator);
+	ID3D12GraphicsCommandList* i_cmd_list = *cmd_buffer_impl;
+	ASSERT_PTR(i_cmd_list);
+	ID3D12CommandAllocator* i_cmd_alloc = *static_cast<DX_COMMAND_ALLOCATOR*>(cmd_buffer_impl->command_allocator);
+	ASSERT_PTR(i_cmd_alloc);
+	ASSERT_HRESULT_SUCCESS(i_cmd_list->Close());
+}

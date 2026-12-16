@@ -25,6 +25,14 @@ void RhiCommandBuffer::set_sampler_memory_descriptor(RhiMemoryDescriptors& sampl
 	static_cast<RHI_COMMAND_BUFFER*>(*this)->sampler_memory_descriptor = sampler_memory;
 }
 
+bool RhiCommandBuffer::open() {
+	return rhi_command_buffer_open(*this);
+}
+
+void RhiCommandBuffer::close() {
+	rhi_command_buffer_close(*this);
+}
+
 void RhiCommandBuffer::record(RhiCommandBufferRecordCallback callback) {
 	
 	rhi_command_buffer_record(*this,

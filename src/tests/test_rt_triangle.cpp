@@ -129,7 +129,7 @@ void test_rt_triangle(int timeout) {
 			RHI_TEXTURE_2D_DESC tx_desc;
 			tx_desc.device = device.get();
 			tx_desc.memory_type = buffer_memory_type_gpu;
-			tx_desc.usage = buffer_usage_image_2d;
+			tx_desc.type = buffer_type_image_2d;
 			tx_desc.width = swap_chain->buffer_width;
 			tx_desc.height = swap_chain->buffer_height;
 			tx_desc.format = resource_format_R8G8B8A8_norm;
@@ -153,21 +153,21 @@ void test_rt_triangle(int timeout) {
 
 			// descriptors ( order mathers )
 
-			// 1 - GPU read only (Scene BVH)
+			// 1 - GPU read only (for Scene BVH)
 			RHI_SHADER_DESCRIPTOR_DESC& s_desc = pl_desc.descriptors[pl_desc.descriptor_count++];
 			s_desc.shader_view_type = shader_view_type_read_only_buffer;
 			s_desc.shader_register_start = 0;
 			s_desc.shader_register_max = 5; // max registers for this type, can be used for any resource of this type,
 			// just need to specify the correct register in the shader
 
-			// 2 - GPU read write (Render Target)
+			// 2 - GPU read write (for Render Target)
 			RHI_SHADER_DESCRIPTOR_DESC& o_desc = pl_desc.descriptors[pl_desc.descriptor_count++];
 			o_desc.shader_view_type = shader_view_type_rw_buffer;
 			o_desc.shader_register_start = 0;
 			o_desc.shader_register_max = 5; // max registers for this type, can be used for any resource of this type,
 			// just need to specify the correct register in the shader
 
-			// 3 - Constant buffer (Camera)
+			// 3 - Constant buffer (for Camera)
 			RHI_SHADER_DESCRIPTOR_DESC& c_desc = pl_desc.descriptors[pl_desc.descriptor_count++];
 			c_desc.shader_view_type = shader_view_type_constant_buffer;
 			c_desc.shader_register_start = 0;
@@ -180,6 +180,7 @@ void test_rt_triangle(int timeout) {
 			RHI_RT_PIPELINE_DESC p_desc;
 			p_desc.device = device.get();
 			p_desc.layout = pipeline_layout.get();
+			p_desc.ray_payload_size = sizeof(RayPayload);
 
 			const char ray_gen_id[16] = "RayGen";
 			const char miss_id[16] = "Miss";
@@ -219,7 +220,7 @@ void test_rt_triangle(int timeout) {
 			vb_desc.stride = vb_desc.length / vb_desc.count;
 			vb_desc.format = resource_format_float3;
 			vb_desc.memory_type = buffer_memory_type_gpu;
-			vb_desc.usage = buffer_usage_raw;
+			vb_desc.type = buffer_type_raw;
 			vb_desc.resource_flags |= resource_flags_acceletarion_structure_binding;
 			vertex_buffer.reset(rhi_buffers_create_vertices(&vb_desc));
 
@@ -230,7 +231,7 @@ void test_rt_triangle(int timeout) {
 			ib_desc.stride = ib_desc.length / ib_desc.count;
 			ib_desc.format = resource_format_uint16;
 			ib_desc.memory_type = buffer_memory_type_gpu;
-			ib_desc.usage = buffer_usage_raw;
+			ib_desc.type = buffer_type_raw;
 			ib_desc.resource_flags |= resource_flags_acceletarion_structure_binding;
 			index_buffer.reset(rhi_buffers_create_indices(&ib_desc));
 
@@ -239,7 +240,7 @@ void test_rt_triangle(int timeout) {
 			shared_camera_buffer_desc.device = device.get();
 			shared_camera_buffer_desc.length = sizeof(CameraCBRT);
 			shared_camera_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
-			shared_camera_buffer_desc.usage = buffer_usage_raw;
+			shared_camera_buffer_desc.type = buffer_type_raw;
 			shared_camera_buffer_desc.mips = 1;
 			shared_camera_constant_buffer.reset(rhi_buffers_create_constant(&shared_camera_buffer_desc));
 
@@ -304,7 +305,7 @@ void test_rt_triangle(int timeout) {
 							shared_buffer_desc.device = device.get();
 							shared_buffer_desc.length = vb_desc.length;
 							shared_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
-							shared_buffer_desc.usage = buffer_usage_raw;
+							shared_buffer_desc.type = buffer_type_raw;
 							shared_buffer_desc.mips = 1;
 							shared_vertex_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));
 							rhi_buffers_map_write(shared_vertex_buffer.get(), vertices_ptr, 0, shared_buffer_desc.length);
@@ -317,7 +318,7 @@ void test_rt_triangle(int timeout) {
 							shared_buffer_desc.device = device.get();
 							shared_buffer_desc.length = ib_desc.length;
 							shared_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
-							shared_buffer_desc.usage = buffer_usage_raw;
+							shared_buffer_desc.type = buffer_type_raw;
 							shared_buffer_desc.mips = 1;
 							shared_index_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));
 							rhi_buffers_map_write(shared_index_buffer.get(), get_triangle_indices(), 0, shared_buffer_desc.length);

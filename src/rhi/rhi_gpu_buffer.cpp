@@ -13,14 +13,14 @@ RhiGPUBuffer::RhiGPUBuffer(buffer_memory_type type, RHI_BUFFER* handle)
 
 void RhiGPUBuffer::create(const RhiDevice& device, const size_t length,
 	const size_t stride, const resource_format format,
-	const resource_flags resource_flags, buffer_usage usage,
+	const resource_flags resource_flags, buffer_type usage,
 	RhiGPUMemoryPool* const pool) {
 
 	RHI_BUFFER_DESC desc;
 	desc.device = device;
 	desc.length = length;
 	desc.memory_type = m_buffer_memory_type;
-	desc.usage = usage;
+	desc.type = usage;
 	desc.format = format;
 	desc.mips = 1;
 	desc.stride = stride;
@@ -44,20 +44,20 @@ void RhiGPUBufferDevice::upload(const RhiCommandBuffer& command_buffer, const Rh
 	rhi_buffers_gpu_upload(command_buffer, sb, *this);
 }
 
-RhiGPUBufferDeviceCPUWrite::RhiGPUBufferDeviceCPUWrite(RHI_BUFFER* handle)
+RhiGPUBufferDeviceShared::RhiGPUBufferDeviceShared(RHI_BUFFER* handle)
 	: RhiGPUBufferDevice(handle) {
 
 	this->m_buffer_memory_type = buffer_memory_type_gpu_upload;
 }
 
 
-void RhiGPUBufferDeviceCPUWrite::upload(const uint8_t* buffer,
+void RhiGPUBufferDeviceShared::upload(const uint8_t* buffer,
 	const size_t offset, const size_t length) {
 
 	this->upload(buffer, 0, offset, length);
 }
 
-void RhiGPUBufferDeviceCPUWrite::upload(const uint8_t* buffer,
+void RhiGPUBufferDeviceShared::upload(const uint8_t* buffer,
 	const size_t ofsset_src, const size_t offset_dest,
 	const size_t length) {
 

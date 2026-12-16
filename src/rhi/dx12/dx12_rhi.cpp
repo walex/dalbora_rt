@@ -49,7 +49,8 @@ void dx12_rhi_init()
 
 	// command buffer
 	rhi_command_buffer_create = &dx12_command_buffer_create;
-	rhi_command_buffer_record = &dx12_command_buffer_record;
+	rhi_command_buffer_open = &dx12_command_buffer_open;
+	rhi_command_buffer_close = &dx12_command_buffer_close;
 	rhi_command_buffer_ray_trace = &dx12_command_buffer_ray_trace;
 	rhi_command_buffer_copy_texture = &dx12_command_buffer_copy_texture;
 	rhi_command_buffer_draw_triangle_list = &dx12_command_buffer_draw_triangle_list;

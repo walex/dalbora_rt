@@ -309,41 +309,48 @@ void load_geometries(const tinygltf::Model& gltf_model, SCENE_LOAD_CALLBACKS& sc
 				data, length,
 				stride, format);
 
-			scene_callbacks.on_geometry_loaded(std::move(mesh));
+			scene_callbacks.on_mesh_loaded(std::move(mesh));
 		}
-		scene_callbacks.on_geometry_group_loaded(i);
+		scene_callbacks.on_meshes_group_loaded(i);
 	}
+	scene_callbacks.on_geometries_loaded();
 }
 
 void load_materials(const tinygltf::Model& gltf_model, SCENE_LOAD_CALLBACKS& scene_callbacks) {
 	
 	for (size_t i = 0; i < gltf_model.materials.size(); i++) {
-		PBRMaterialProperties material_properties = {};
+		PBRMaterialInfo material_properties = {};
 		const tinygltf::Material& gltf_material = gltf_model.materials.at(i);
-
-		material_properties.albedo_b = static_cast<float>(gltf_material.pbrMetallicRoughness.baseColorFactor[2]);
-		material_properties.albedo_g = static_cast<float>(gltf_material.pbrMetallicRoughness.baseColorFactor[1]);
-		material_properties.albedo_r = static_cast<float>(gltf_material.pbrMetallicRoughness.baseColorFactor[0]);
-		material_properties.emissive_b = static_cast<float>(gltf_material.emissiveFactor[2]);
-		material_properties.emissive_g = static_cast<float>(gltf_material.emissiveFactor[1]);
-		material_properties.emissive_r = static_cast<float>(gltf_material.emissiveFactor[0]);
+		material_properties.albedo.z = static_cast<float>(gltf_material.pbrMetallicRoughness.baseColorFactor[2]);
+		material_properties.albedo.y = static_cast<float>(gltf_material.pbrMetallicRoughness.baseColorFactor[1]);
+		material_properties.albedo.x = static_cast<float>(gltf_material.pbrMetallicRoughness.baseColorFactor[0]);
+		material_properties.albedo.w = static_cast<float>(gltf_material.pbrMetallicRoughness.baseColorFactor[3]);
+		material_properties.emissive.z = static_cast<float>(gltf_material.emissiveFactor[2]);
+		material_properties.emissive.y = static_cast<float>(gltf_material.emissiveFactor[1]);
+		material_properties.emissive.x = static_cast<float>(gltf_material.emissiveFactor[0]);
 		material_properties.metallic = static_cast<float>(gltf_material.pbrMetallicRoughness.metallicFactor);
 		material_properties.roughness = static_cast<float>(gltf_material.pbrMetallicRoughness.roughnessFactor);
 		material_properties.ior = 1.5f; // Default IOR for most materials
-		material_properties.has_emissive = (material_properties.emissive_r > 0.0f || material_properties.emissive_g > 0.0f || material_properties.emissive_b > 0.0f) ? 1 : 0;
-		material_properties.is_transparent = (gltf_material.alphaMode == "BLEND") ? 1 : 0;
 		material_properties.albedo_map_id = (gltf_material.pbrMetallicRoughness.baseColorTexture.index >= 0) ? static_cast<uint32_t>(gltf_material.pbrMetallicRoughness.baseColorTexture.index) : 0;
 		material_properties.metallic_map_id = (gltf_material.pbrMetallicRoughness.metallicRoughnessTexture.index >= 0) ? static_cast<uint32_t>(gltf_material.pbrMetallicRoughness.metallicRoughnessTexture.index) : 0;
 		material_properties.roughness_map_id = (gltf_material.pbrMetallicRoughness.metallicRoughnessTexture.index >= 0) ? static_cast<uint32_t>(gltf_material.pbrMetallicRoughness.metallicRoughnessTexture.index) : 0;
 		material_properties.normal_map_id = (gltf_material.normalTexture.index >= 0) ? static_cast<uint32_t>(gltf_material.normalTexture.index) : 0;
 		material_properties.ao_map_id = (gltf_material.occlusionTexture.index >= 0) ? static_cast<uint32_t>(gltf_material.occlusionTexture.index) : 0;
 		material_properties.emissive_map_id = (gltf_material.emissiveTexture.index >= 0) ? static_cast<uint32_t>(gltf_material.emissiveTexture.index) : 0;
-		material_properties.emissive_intensity = 1.0f; // Default emissive intensity, can be adjusted based on your needs
+		material_properties.emissive.w = 1.0f; // Default emissive intensity, can be adjusted based on your needs
 		material_properties.transmission = (gltf_material.alphaMode == "BLEND") ? 1.0f : 0.0f; // Default transmission for transparent materials
-		scene_callbacks.on_new_pbr_material(gltf_material.name, material_properties);
-	}
-}
+		if (material_properties.emissive.x > 0.0f || material_properties.emissive.y > 0.0f || material_properties.emissive.z > 0.0f) {
+			material_properties.flags |= material_info_flags_has_emissive;
+		} 
+		if (gltf_material.alphaMode == "BLEND") {
+			material_properties.flags |= material_info_flags_transparent;
+		}
 
+		scene_callbacks.on_new_material(gltf_material.name, material_properties);
+	}
+	scene_callbacks.on_materials_loaded();
+}
+				
 void load_gltf_scene(const RhiDevice& device,
 	const std::string& file_path, const size_t scene_index, 
 	SceneNode& root_node,SCENE_LOAD_CALLBACKS& scene_callbacks) {

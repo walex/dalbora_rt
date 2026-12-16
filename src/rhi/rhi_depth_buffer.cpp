@@ -13,14 +13,14 @@ void RhiDepthBuffer::create(const RhiDevice& device, const size_t width,
 	desc.width = width;
 	desc.height = height;
 	desc.format = format;
-	desc.usage = buffer_usage_depth_stencil;
+	desc.type = buffer_type_depth_stencil;
 	desc.resource_flags = flags;
 	this->set_handle(rhi_buffers_create_depth(&desc));
 }
 
 void RhiDepthBuffer::create(const RhiDevice& device, const size_t width,
 	const size_t height, resource_format format, const resource_flags flags,
-	buffer_usage usage, RhiGPUMemoryPool* const pool) {
+	buffer_type usage, RhiGPUMemoryPool* const pool) {
 }
 
 void RhiDepthBuffer::upload(const RhiCommandBuffer& command_buffer, const RhiSharedBufferUpload& sb) {

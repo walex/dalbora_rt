@@ -104,7 +104,7 @@ RHI_RT_PIPELINE* vk_rt_pipeline_create(const RHI_RT_PIPELINE_DESC* const desc) {
 	vk_memory_calculate_max_descriptor_layout_properties(vk_device->physical_device, &descriptor_stride, &descriptor_alignment);
 	std::vector<VkDescriptorSetAndBindingMappingEXT> mappings;
 	auto add_mapping = [&](VkSpirvResourceTypeFlagsEXT resource_mask, size_t heap_start, size_t count) {
-		if (count == 0)
+		if (count == 0 || resource_mask == 0)
 			return;
 		VkDescriptorSetAndBindingMappingEXT& mapping = mappings.emplace_back();
 		mapping = {};
@@ -120,10 +120,12 @@ RHI_RT_PIPELINE* vk_rt_pipeline_create(const RHI_RT_PIPELINE_DESC* const desc) {
 	const RHI_PIPELINE_LAYOUT& layout = *desc->layout;
 	add_mapping(VK_SPIRV_RESOURCE_TYPE_UNIFORM_BUFFER_BIT_EXT,
 		layout.constant_heap_start, layout.constant_shader_registers_count);
-	add_mapping(VK_SPIRV_RESOURCE_TYPE_READ_ONLY_STORAGE_BUFFER_BIT_EXT | VK_SPIRV_RESOURCE_TYPE_ACCELERATION_STRUCTURE_BIT_EXT,
+	// DXC bug (DirectXShaderCompiler#8492): NonWritable isn't emitted on the OpVariable, so read-only buffers
+	// are seen as read-write storage buffers. Mappings sharing set 0 need disjoint masks, so this one owns that bit.
+	add_mapping(VK_SPIRV_RESOURCE_TYPE_READ_ONLY_STORAGE_BUFFER_BIT_EXT | VK_SPIRV_RESOURCE_TYPE_READ_WRITE_STORAGE_BUFFER_BIT_EXT |
+		VK_SPIRV_RESOURCE_TYPE_ACCELERATION_STRUCTURE_BIT_EXT,
 		layout.read_only_heap_start, layout.read_only_shader_registers_count);
-	add_mapping(VK_SPIRV_RESOURCE_TYPE_READ_WRITE_STORAGE_BUFFER_BIT_EXT |
-		(layout.rw_texture_shader_registers_count == 0 ? VK_SPIRV_RESOURCE_TYPE_READ_WRITE_IMAGE_BIT_EXT : 0),
+	add_mapping(layout.rw_texture_shader_registers_count == 0 ? VK_SPIRV_RESOURCE_TYPE_READ_WRITE_IMAGE_BIT_EXT : 0,
 		layout.rw_heap_start, layout.rw_shader_registers_count);
 	add_mapping(VK_SPIRV_RESOURCE_TYPE_SAMPLED_IMAGE_BIT_EXT,
 		layout.read_only_texture_heap_start, layout.read_only_texture_shader_registers_count);
@@ -150,7 +152,7 @@ RHI_RT_PIPELINE* vk_rt_pipeline_create(const RHI_RT_PIPELINE_DESC* const desc) {
 	pipeline_info.pStages = stages.data();
 	pipeline_info.groupCount = static_cast<uint32_t>(groups.size());
 	pipeline_info.pGroups = groups.data();
-	pipeline_info.maxPipelineRayRecursionDepth = 1; // 1 for primary rays only (no bounces)
+	pipeline_info.maxPipelineRayRecursionDepth = static_cast<uint32_t>(desc->max_recursion_depth); // 1 for primary rays only (no bounces)
 	if (!mappings.empty())
 		pipeline_info.pNext = &heap_flags;
 	else
@@ -257,7 +259,7 @@ RHI_SBT_TABLE* vk_rt_pipeline_create_sbt(const RHI_DEVICE* const device, const R
 	buffer_desc.device = const_cast<RHI_DEVICE*>(device);
 	buffer_desc.length = total_size + table_alignment - 1;
 	buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
-	buffer_desc.usage = buffer_usage_shader_binding_table;
+	buffer_desc.type = buffer_type_shader_binding_table;
 	buffer_desc.mips = 1;
 	buffer_desc.resource_flags |= resource_flags_acceletarion_structure_binding;
 	std::unique_ptr<RHI_BUFFER> shared_buffer;

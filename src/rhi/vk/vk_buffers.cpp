@@ -77,7 +77,10 @@ static RHI_VIEW* create_view_from_agnostic_buffer_vk(const RHI_VIEW_DESC* const 
 	result->offset = buffer_info.offset;
 	result->range = buffer_info.range;
 
-	vk_memory_write_constant_buffer_descriptor_slot(static_cast<VK_DEVICE*>(desc->device), slot, &buffer_info);
+	// Only CBVs are uniform buffers (limited to maxUniformBufferRange); SRV/UAV structured buffers are storage buffers.
+	const VkDescriptorType descriptor_type = desc->type == shader_view_type_constant_buffer
+		? VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER : VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+	vk_memory_write_constant_buffer_descriptor_slot(static_cast<VK_DEVICE*>(desc->device), slot, &buffer_info, descriptor_type);
 	
 	return result;
 }
@@ -112,12 +115,12 @@ VK_BUFFER* buffers_create_vk(const RHI_BUFFER_DESC* const desc) {
 	desc_2d.mips = desc->mips;
 	desc_2d.memory_type = desc->memory_type;
 	desc_2d.format = desc->format;
-	desc_2d.usage = desc->usage;
+	desc_2d.type = desc->type;
 	desc_2d.width = desc->length;
 	desc_2d.height = 1;
 	desc_2d.stride = desc->stride;
 	desc_2d.resource_flags = desc->resource_flags;
-	return memory_create_resource_buffer(&desc_2d);
+	return vk_memory_create_buffer_resource(&desc_2d);
 }
 
 static RHI_VIEW* buffers_create_dsv_from_handle_vk(
@@ -387,7 +390,7 @@ RHI_BUFFER* vk_buffers_create_linear(const RHI_BUFFER_DESC* const desc) {
 
 VK_TEXTURE* vk_buffers_create_texture_2d(const RHI_BUFFER_DESC* const desc) {
 
-	return memory_create_resource_image(desc);
+	return vk_memory_create_image_resource(desc);
 }
 
 RHI_BUFFER* vk_buffers_create_constant(const RHI_BUFFER_DESC* const desc) {
@@ -402,7 +405,7 @@ RHI_BUFFER* vk_buffers_create_indices(const RHI_INDEX_BUFFER_DESC* const desc) {
 	ib_desc.device = desc->device;
 	ib_desc.length = desc->count * desc->stride;
 	ib_desc.memory_type = desc->memory_type;
-	ib_desc.usage = buffer_usage_raw;
+	ib_desc.type = buffer_type_raw;
 	ib_desc.format = desc->format;
 	ib_desc.mips = 1;
 	ib_desc.stride = desc->stride;
@@ -419,7 +422,7 @@ RHI_BUFFER* vk_buffers_create_vertices(const RHI_VERTEX_BUFFER_DESC* const desc)
 	vb_desc.device = desc->device;
 	vb_desc.length = desc->count * desc->stride;
 	vb_desc.memory_type = desc->memory_type;
-	vb_desc.usage = buffer_usage_raw;
+	vb_desc.type = buffer_type_raw;
 	vb_desc.format = desc->format;
 	vb_desc.mips = 1;
 	vb_desc.stride = desc->stride;
@@ -435,12 +438,12 @@ RHI_BUFFER* vk_buffers_create_depth(const RHI_BUFFER_DESC* const desc) {
 	// overwrite desc to match must have depth buffer requeriments
 	RHI_BUFFER_DESC db_desc_mutable = *desc;
 	db_desc_mutable.memory_type = buffer_memory_type_gpu;
-	db_desc_mutable.usage = buffer_usage_depth_stencil;
+	db_desc_mutable.type = buffer_type_depth_stencil;
 	db_desc_mutable.mips = 1;
 	db_desc_mutable.width = desc->width;
 	db_desc_mutable.height = desc->height;
 	db_desc_mutable.format = desc->format;
-	return memory_create_resource_image(&db_desc_mutable);
+	return vk_memory_create_image_resource(&db_desc_mutable);
 }
 
 void vk_buffers_copy_buffer_region(RHI_COMMAND_BUFFER* const command_buffer, const RHI_BUFFER* const src_buffer,

@@ -16,7 +16,7 @@ public:
 		const RhiSharedBufferUpload& data, const size_t data_offset,
 		const size_t length, const size_t stride,
 		const resource_format format, const resource_flags flags = resource_flags_none);
-	void upload_indices_to_gpu_staged(const RhiDevice& device, RhiCommandBuffer& command_buffer,
+	void upload_indices_to_gpu_stagged(const RhiDevice& device, RhiCommandBuffer& command_buffer,
 		const RhiSharedBufferUpload& src_buffer, const size_t data_offset,
 		const size_t length, const size_t stride,
 		const resource_format format, const resource_flags flags = resource_flags_none);
@@ -66,12 +66,12 @@ protected:
 		const RhiSharedBufferUpload& src_buffer, const size_t src_buffer_offset, 
 		const size_t length, const size_t stride, 
 		const resource_format format, const resource_flags flags, 
-		buffer_usage usage);
-	std::unique_ptr<RhiGPUBuffer> upload_data_to_gpu_buffer_cpu_writable(const RhiDevice& device,
+		buffer_type usage);
+	std::unique_ptr<RhiGPUBuffer> upload_data_to_shared_gpu_buffer(const RhiDevice& device,
 		const uint8_t* src_buffer, const size_t src_buffer_offset,
 		const size_t length, const size_t stride,
 		const resource_format format, const resource_flags flags,
-		buffer_usage usage);
+		buffer_type usage);
 private:
 	size_t m_material_id;
 	std::unique_ptr<RhiGPUBuffer> vertex_buffer;

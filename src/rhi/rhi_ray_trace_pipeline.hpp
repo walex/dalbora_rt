@@ -12,6 +12,7 @@ public:
 	std::vector<RHI_RT_SHADER_UNIT_DESC> ray_gen_shaders_desc;
 	std::vector<RHI_RT_SHADER_UNIT_DESC> miss_shaders_desc;
 	std::vector<RHI_RT_HIT_GROUP_DESC> hit_groups_desc;
+	size_t ray_payload_size = 32;
 };
 class RhiDevice;
 class RhiPipelineLayout;

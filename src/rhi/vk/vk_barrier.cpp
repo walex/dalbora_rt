@@ -136,7 +136,7 @@ void vk_barrier_group_add(const RHI_BARRIER_GROUP* group, const RHI_BARRIER_DESC
 
         VkBuffer resource;
         if (desc->buffer) {
-			if (desc->buffer->usage == buffer_usage_rt_accel_struct) {
+			if (desc->buffer->usage == buffer_type_rt_accel_struct) {
 				resource = *reinterpret_cast<VK_BVH_BUFFER*>(desc->buffer);
 			}
 			else {

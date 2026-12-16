@@ -11,17 +11,17 @@ static T* buffers_create_2d_dx12(const RHI_BUFFER_DESC* const desc)
 	D3D12_RESOURCE_FLAGS flags = D3D12_RESOURCE_FLAG_NONE;
 	D3D12_BARRIER_LAYOUT initial_state = D3D12_BARRIER_LAYOUT_UNDEFINED;
 	std::unique_ptr<D3D12_CLEAR_VALUE> clear_value;
-	buffer_usage buffer_usage = desc->usage;
-	if (buffer_usage == buffer_usage_depth_stencil) {
+	buffer_type buffer_usage = desc->type;
+	if (buffer_usage == buffer_type_depth_stencil) {
 		flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
 		clear_value = std::make_unique<D3D12_CLEAR_VALUE>();
 		clear_value->Format = dx12_resource_format_type[desc->format];
 		clear_value->DepthStencil.Depth = 1.0f;
 		clear_value->DepthStencil.Stencil = 0;
-		buffer_usage = buffer_usage_image_2d;
+		buffer_usage = buffer_type_image_2d;
 		initial_state = D3D12_BARRIER_LAYOUT_DEPTH_STENCIL_WRITE;
 	}
-	else if (buffer_usage == buffer_usage_rt_accel_struct) {
+	else if (buffer_usage == buffer_type_rt_accel_struct) {
 		flags = D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS | D3D12_RESOURCE_FLAG_RAYTRACING_ACCELERATION_STRUCTURE;
 	}
 	if ((desc->resource_flags & resource_flags_shader_read_write
@@ -81,7 +81,7 @@ static T* buffers_create_2d_dx12(const RHI_BUFFER_DESC* const desc)
 	buffer_impl->length = desc->length;
 	buffer_impl->format = desc->format;
 	buffer_impl->stride = desc->stride;
-	buffer_impl->usage = desc->usage;
+	buffer_impl->usage = desc->type;
 	buffer_impl->memory_type = desc->memory_type;
 	buffer_impl->set_handle(i_resource);
 
@@ -100,7 +100,7 @@ static T* buffers_create_dx12(const RHI_BUFFER_DESC* const desc) {
 	desc_2d.mips = desc->mips;
 	desc_2d.memory_type = desc->memory_type;
 	desc_2d.format = desc->format;
-	desc_2d.usage = desc->usage;
+	desc_2d.type = desc->type;
 	desc_2d.width = desc->length;
 	desc_2d.height = 1;
 	desc_2d.stride = desc->stride;
@@ -218,7 +218,7 @@ static void buffers_create_cbv_srv_uav_from_handle_dx12(ID3D12Device* const i_de
 			D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
 		srv_desc.Buffer.FirstElement = 0;
 		srv_desc.Buffer.NumElements = static_cast<UINT>(buffer_length / buffer_stride);
-		srv_desc.Buffer.StructureByteStride = 0;
+		srv_desc.Buffer.StructureByteStride = (srv_desc.Format == DXGI_FORMAT_UNKNOWN) ? static_cast<UINT>(buffer_stride) : 0;
 		srv_desc.Buffer.Flags = D3D12_BUFFER_SRV_FLAG_NONE;
 		i_device->CreateShaderResourceView(i_resource, &srv_desc, handle);
 	}
@@ -317,7 +317,7 @@ RHI_BUFFER* dx12_buffers_create_indices(const RHI_INDEX_BUFFER_DESC* const desc)
 	ib_desc.device = desc->device;
 	ib_desc.length = desc->count * desc->stride;
 	ib_desc.memory_type = desc->memory_type;
-	ib_desc.usage = desc->usage;
+	ib_desc.type = desc->type;
 	ib_desc.format = desc->format;
 	ib_desc.mips = 1;
 	ib_desc.stride = desc->stride;
@@ -334,7 +334,7 @@ RHI_BUFFER* dx12_buffers_create_vertices(const RHI_VERTEX_BUFFER_DESC* const des
 	vb_desc.device = desc->device;
 	vb_desc.length = desc->count * desc->stride;
 	vb_desc.memory_type = desc->memory_type;
-	vb_desc.usage = desc->usage;
+	vb_desc.type = desc->type;
 	vb_desc.format = desc->format;
 	vb_desc.mips = 1;
 	vb_desc.stride = desc->stride;
@@ -350,7 +350,7 @@ RHI_BUFFER* dx12_buffers_create_depth(const RHI_BUFFER_DESC* const desc)
 	// overwrite desc to match must have depth buffer requeriments
 	RHI_BUFFER_DESC db_desc_mutable = *desc;
 	db_desc_mutable.memory_type = buffer_memory_type_gpu;
-	db_desc_mutable.usage = buffer_usage_depth_stencil;
+	db_desc_mutable.type = buffer_type_depth_stencil;
 	db_desc_mutable.mips = 1;
 	db_desc_mutable.width = desc->width;
 	db_desc_mutable.height = desc->height;
@@ -414,15 +414,6 @@ void dx12_buffers_gpu_upload(RHI_COMMAND_BUFFER* const command_buffer, const RHI
 
 	dx12_buffers_copy_buffer(command_buffer, src,
 		dest);
-
-	///---------------------------------------------------------------
-
-	//dx12_command_buffer_resource_barrier_transition_and_restore(i_command_buffer,
-	//	{ dest },
-	//	{ D3D12_RESOURCE_STATE_COPY_DEST },
-	//	[&]() {
-	//		
-	//	});
 }
 
 void dx12_buffers_gpu_download_region(RHI_COMMAND_BUFFER* const command_buffer, const RHI_BUFFER* const src_buffer,
@@ -439,15 +430,6 @@ void dx12_buffers_gpu_download_region(RHI_COMMAND_BUFFER* const command_buffer, 
 
 	dx12_buffers_copy_buffer_region(command_buffer, *src,
 		offset_src, *dest, offset_dest, length);
-
-	///---------------------------------------------------------------
-
-	//dx12_command_buffer_resource_barrier_transition_and_restore(i_command_buffer,
-	//	{ src },
-	//	{ D3D12_RESOURCE_STATE_COPY_SOURCE },
-	//	[&]() {
-	//		
-	//	});
 }
 
 void dx12_buffers_gpu_download(RHI_COMMAND_BUFFER* const command_buffer, const RHI_BUFFER* const src_buffer,
@@ -462,15 +444,6 @@ void dx12_buffers_gpu_download(RHI_COMMAND_BUFFER* const command_buffer, const R
 	DX_BUFFER* dest = static_cast<DX_BUFFER*>(dest_buffer);
 
 	dx12_buffers_copy_buffer(command_buffer, *src, *dest);
-
-	///---------------------------------------------------------------
-
-	//dx12_command_buffer_resource_barrier_transition_and_restore(i_command_buffer,
-	//	{ src },
-	//	{ D3D12_RESOURCE_STATE_COPY_SOURCE },
-	//	[&]() {
-	//		
-	//	});
 }
 
 RHI_VOID_PTR dx12_buffers_map_open(RHI_BUFFER* const buffer, const size_t offset,

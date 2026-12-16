@@ -54,18 +54,25 @@ enum shader_view_type
 	shader_view_type_count
 };
 
-enum buffer_usage
-{
+enum memory_pool_usage {
+	memory_pool_usage_buffer = 0x2,
+	memory_pool_usage_texture = 0x4
+};
 
-	buffer_usage_raw = 0,
-	buffer_usage_rt_accel_struct,
-	buffer_usage_shader_binding_table,
+IMPLEMENT_ENUM_CLASS_LOGICAL_OPERATIONS(memory_pool_usage)
+
+
+enum buffer_type
+{
+	buffer_type_raw = 0,
+	buffer_type_rt_accel_struct,
+	buffer_type_shader_binding_table,
 	// image buffers
-	buffer_usage_image_1d,
-	buffer_usage_image_2d,
-	buffer_usage_image_3d,
-	buffer_usage_depth_stencil,
-	buffer_usage_count
+	buffer_type_image_1d,
+	buffer_type_image_2d,
+	buffer_type_image_3d,
+	buffer_type_depth_stencil,
+	buffer_type_count
 };
 
 enum buffer_memory_type

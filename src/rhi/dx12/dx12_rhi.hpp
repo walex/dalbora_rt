@@ -243,7 +243,7 @@ constexpr D3D12_COMMAND_LIST_TYPE dx12_queue_type[queue_type_count] = {
 	D3D12_COMMAND_LIST_TYPE_COPY	 // queue_type_copy
 };
 
-constexpr D3D12_RESOURCE_DIMENSION dx12_buffer_type[buffer_usage_count] = {
+constexpr D3D12_RESOURCE_DIMENSION dx12_buffer_type[buffer_type_count] = {
 
 	D3D12_RESOURCE_DIMENSION_BUFFER,	// buffer_type_raw
 	D3D12_RESOURCE_DIMENSION_BUFFER,	// buffer_type_bvh

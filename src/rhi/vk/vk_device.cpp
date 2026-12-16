@@ -287,6 +287,7 @@ static VkDevice device_create_logical_device_vk(const VkInstance instance, const
     features12.timelineSemaphore = VK_TRUE;     // Sincronización por Timeline Semaphores nativa
     features12.bufferDeviceAddress = VK_TRUE;   // <--- ¡AQUÍ SE ACTIVA BDA AHORA SEGURO!
     features12.runtimeDescriptorArray = VK_TRUE;
+    features12.shaderSampledImageArrayNonUniformIndexing = VK_TRUE;
 
     // Ray tracing features -> apuntan a Vulkan 1.2
     VkPhysicalDeviceRayQueryFeaturesKHR ray_query_features{};

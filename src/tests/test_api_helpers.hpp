@@ -79,6 +79,16 @@ inline float4x4 rotate_triangle(float dt) {
 	return rotation;
 }
 
+struct ALIGN_AS_BEGIN(16) RayPayload
+{
+	float4 color;         // Color acumulado o contribución del tramo actual
+	float3 nextOrigin;    // Siguiente origen de rayo si hay rebote
+	float3 nextDir;       // Siguiente dirección de rayo si hay rebote
+	float3 bounceWeight;  // Multiplicador (throughput) para el siguiente rebote
+	uint   hasBounce;     // 1 si RayGen debe lanzar otro rayo, 0 si termina
+	uint   hitSky;        // 1 si impactó el Miss shader (cielo/fondo)
+}ALIGN_AS_END;
+
 struct RHI_DEVICE;
 struct RHI_BARRIER_GROUP;
 struct RHI_BUFFER;

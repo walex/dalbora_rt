@@ -172,7 +172,7 @@ void test_rt_triangle_obj(int timeout) {
 			ray_trace_shader_programs.ray_gen_shader = &ray_gen_shader;
 			ray_trace_shader_programs.miss_shader = &miss_shader;
 			ray_trace_shader_programs.closest_hit_shader = &closest_hit_shader;
-
+			ray_trace_shader_programs.ray_payload_size = sizeof(RayPayload);
 			ray_trace_pipeline.create(device, pipeline_layout, ray_trace_shader_programs);
 
 			// shader binding table

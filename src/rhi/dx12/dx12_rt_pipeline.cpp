@@ -148,15 +148,15 @@ RHI_RT_PIPELINE* dx12_rt_pipeline_create(const RHI_RT_PIPELINE_DESC* const desc)
 	// [Shader Config] - Define tamaños de datos compartidos
 	D3D12_RAYTRACING_SHADER_CONFIG shaderConfigDesc = {};
 	// Ajusta estos valores según tus estructuras en HLSL:
-	shaderConfigDesc.MaxPayloadSizeInBytes = 32;   // Ejemplo: float4 color + float profundidad
-	shaderConfigDesc.MaxAttributeSizeInBytes = 8;   // Requerido por defecto para coordenadas baricéntricas (2x float)
+	shaderConfigDesc.MaxPayloadSizeInBytes = static_cast<UINT>(desc->ray_payload_size);   // Ejemplo: float4 color + float profundidad
+	shaderConfigDesc.MaxAttributeSizeInBytes = sizeof(float) * 2; // bary;   // Requerido por defecto para coordenadas baricéntricas (2x float)
 
 	D3D12_STATE_SUBOBJECT shaderConfigSubobject = { D3D12_STATE_SUBOBJECT_TYPE_RAYTRACING_SHADER_CONFIG, &shaderConfigDesc };
 	sub_objects.push_back(shaderConfigSubobject);
 
 	// [Pipeline Config] - Define límites de recursividad
 	D3D12_RAYTRACING_PIPELINE_CONFIG pipelineConfigDesc = {};
-	pipelineConfigDesc.MaxTraceRecursionDepth = 1; // 1 para rayos primarios directos (sin rebotes)
+	pipelineConfigDesc.MaxTraceRecursionDepth = static_cast<UINT>(desc->max_recursion_depth); // 1 para rayos primarios directos (sin rebotes)
 
 	D3D12_STATE_SUBOBJECT pipelineConfigSubobject = { D3D12_STATE_SUBOBJECT_TYPE_RAYTRACING_PIPELINE_CONFIG, &pipelineConfigDesc };
 	sub_objects.push_back(pipelineConfigSubobject);
@@ -302,7 +302,7 @@ RHI_SBT_TABLE* dx12_rt_pipeline_create_sbt(const RHI_DEVICE* const device, const
 	buffer_desc.device = const_cast<RHI_DEVICE*>(device);
 	buffer_desc.length = total_size;
 	buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
-	buffer_desc.usage = buffer_usage_shader_binding_table;
+	buffer_desc.type = buffer_type_shader_binding_table;
 	buffer_desc.mips = 1;
 	buffer_desc.resource_flags |= resource_flags_acceletarion_structure_binding;
 	std::unique_ptr<RHI_BUFFER> shared_buffer;

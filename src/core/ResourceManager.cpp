@@ -21,7 +21,7 @@ void ResourceManager::create_descriptor_tables(const size_t constants_buffers_si
 	m_rw_buffers_size = rw_buffers_size;
 }
 
-RhiMemoryDescriptorSlot* ResourceManager::get_read_only_buffer_descriptor_slot() {
+RhiMemoryDescriptorSlot* ResourceManager::new_read_only_buffer_descriptor_slot() {
 
 	return m_buffers_memory_descriptors->next_descriptor_ptr(k_scene_buffers_descriptor_group_read_only_buffers);
 }

@@ -19,5 +19,6 @@ void RhiRayTracePipeline::create(const RhiDevice& device, const RhiPipelineLayou
 	memcpy(desc.hit_groups, shader_programs.hit_groups_desc.data(),
 		sizeof(RHI_RT_HIT_GROUP_DESC) * shader_programs.hit_groups_desc.size());
 	desc.hit_group_count = shader_programs.hit_groups_desc.size();
+	desc.ray_payload_size = shader_programs.ray_payload_size;
 	this->set_handle(rhi_rt_pipeline_create(&desc));
 }

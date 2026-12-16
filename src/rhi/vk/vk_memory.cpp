@@ -59,7 +59,7 @@ static VK_BUFFER* memory_create_resource_buffer_vk(const RHI_BUFFER_DESC* const 
 	VkPhysicalDevice physical_device = vk_device_wrapper->physical_device;
 	ASSERT_PTR(physical_device);
 
-	buffer_usage buffer_usage = desc->usage;
+	buffer_type buffer_usage = desc->type;
 	buffer_memory_type memory_type = desc->memory_type;
 
 	VkBufferUsageFlags usage_flags = 0;
@@ -93,14 +93,14 @@ static VK_BUFFER* memory_create_resource_buffer_vk(const RHI_BUFFER_DESC* const 
 	}
 
 	switch (buffer_usage) {
-	case buffer_usage_rt_accel_struct:
+	case buffer_type_rt_accel_struct:
 		usage_flags |= VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_STORAGE_BIT_KHR;
 		break;
-	case buffer_usage_raw:
+	case buffer_type_raw:
 		usage_flags |= VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT |
 			VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_2_UNIFORM_TEXEL_BUFFER_BIT;
 		break;
-	case buffer_usage_shader_binding_table:
+	case buffer_type_shader_binding_table:
 		usage_flags |= VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT |
 			VK_BUFFER_USAGE_SHADER_BINDING_TABLE_BIT_KHR;
 		break;
@@ -141,7 +141,7 @@ static VK_BUFFER* memory_create_resource_buffer_vk(const RHI_BUFFER_DESC* const 
 	buffer_impl->length = desc->length;
 	buffer_impl->format = desc->format;
 	buffer_impl->stride = desc->stride;
-	buffer_impl->usage = desc->usage;
+	buffer_impl->usage = desc->type;
 	buffer_impl->allocation = buffer_alloc;
 	buffer_impl->set_handle(vk_buffer);
 	buffer_impl->parent_device = vk_device_wrapper;
@@ -164,7 +164,7 @@ static VK_TEXTURE* memory_create_resource_image_vk(const RHI_BUFFER_DESC* const 
 	VkPhysicalDevice physical_device = vk_device_wrapper->physical_device;
 	ASSERT_PTR(physical_device);
 
-	buffer_usage buffer_usage = desc->usage;
+	buffer_type buffer_usage = desc->type;
 	buffer_memory_type memory_type = desc->memory_type;
 
 	VkImageUsageFlags usage_flags = 0;
@@ -182,18 +182,18 @@ static VK_TEXTURE* memory_create_resource_image_vk(const RHI_BUFFER_DESC* const 
 	}
 
 	switch (buffer_usage) {
-	case buffer_usage_depth_stencil:
+	case buffer_type_depth_stencil:
 		usage_flags |= VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
 		vma_alloc_flags |= VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT;
 		image_type = VK_IMAGE_TYPE_2D;
 		break;
-	case buffer_usage_image_1d:
+	case buffer_type_image_1d:
 		image_type = VK_IMAGE_TYPE_1D;
 		break;
-	case buffer_usage_image_2d:
+	case buffer_type_image_2d:
 		image_type = VK_IMAGE_TYPE_2D;
 		break;
-	case buffer_usage_image_3d:
+	case buffer_type_image_3d:
 		image_type = VK_IMAGE_TYPE_3D;
 		break;
 	default:
@@ -202,7 +202,7 @@ static VK_TEXTURE* memory_create_resource_image_vk(const RHI_BUFFER_DESC* const 
 	}
 
 	if ((desc->resource_flags & resource_flags_render_target) == resource_flags_render_target) {
-		ASSERT_EXPR(buffer_usage == buffer_usage_image_2d, "Invalid buffer type for render target");
+		ASSERT_EXPR(buffer_usage == buffer_type_image_2d, "Invalid buffer type for render target");
 		usage_flags |= VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
 		usage_flags |= VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
 		vma_alloc_flags |= VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT;
@@ -213,7 +213,7 @@ static VK_TEXTURE* memory_create_resource_image_vk(const RHI_BUFFER_DESC* const 
 	}
 
 	if ((desc->resource_flags & resource_flags_texture_sampling) == resource_flags_texture_sampling
-		|| buffer_usage == buffer_usage_depth_stencil) {
+		|| buffer_usage == buffer_type_depth_stencil) {
 		usage_flags |= VK_IMAGE_USAGE_SAMPLED_BIT;
 	}
 
@@ -253,7 +253,7 @@ static VK_TEXTURE* memory_create_resource_image_vk(const RHI_BUFFER_DESC* const 
 	buffer_impl->length = desc->length;
 	buffer_impl->format = desc->format;
 	buffer_impl->stride = desc->stride;
-	buffer_impl->usage = desc->usage;
+	buffer_impl->usage = desc->type;
 	buffer_impl->allocation = image_alloc;
 	buffer_impl->set_handle(vk_image);
 	buffer_impl->parent_device = vk_device_wrapper;
@@ -644,7 +644,7 @@ void vk_memory_write_uniform_buffer_descriptor_slot(const VK_DEVICE* const devic
 }
 
 void vk_memory_write_constant_buffer_descriptor_slot(const VK_DEVICE* const device_impl, const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* const slot,
-	const VkDescriptorBufferInfo* const cbv_view_info) {
+	const VkDescriptorBufferInfo* const cbv_view_info, const VkDescriptorType descriptor_type) {
 	ASSERT_PTR(device_impl);
 	ASSERT_PTR(slot);
 	ASSERT_PTR(cbv_view_info);
@@ -666,9 +666,9 @@ void vk_memory_write_constant_buffer_descriptor_slot(const VK_DEVICE* const devi
 	VkResourceDescriptorInfoEXT resource_info{};
 	resource_info.sType = VK_STRUCTURE_TYPE_RESOURCE_DESCRIPTOR_INFO_EXT;
 	resource_info.pNext = nullptr;
-	resource_info.type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+	resource_info.type = descriptor_type;
 	resource_info.data.pAddressRange = &address_range;
-	
+
 	VkHostAddressRangeEXT target_address{};
 	target_address.address = reinterpret_cast<void*>(slot->cpu_handle);
 	target_address.size = slot->descriptor_size;
@@ -778,183 +778,30 @@ void vk_memory_unmap_resource(RHI_BUFFER* const buffer, const size_t UNUSED_PARA
 	vmaUnmapMemory(g_memory_allocator, static_cast<VmaAllocation>(buffer_handle->allocation));
 }
 
-template <typename T>
-static T* buffers_create_2d_vk(const RHI_BUFFER_DESC* const desc)
-{
-	ASSERT_PTR(desc);
-	ASSERT_PTR(desc->device);
-
-	VkDevice device = *static_cast<VK_DEVICE*>(desc->device);
-	ASSERT_PTR(device);
-
-	VkPhysicalDevice physical_device = static_cast<VK_DEVICE*>(desc->device)->physical_device;
-	ASSERT_PTR(physical_device);
-
-	buffer_usage buffer_type = desc->usage;
-
-	bool is_image = buffer_type >= buffer_usage_image_1d;
-	VkBufferUsageFlags usage_flags = 0;
-
-	if (buffer_type == buffer_usage_depth_stencil) {
-		usage_flags |= VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
-	}
-	else if (buffer_type == buffer_usage_rt_accel_struct) {
-		usage_flags |= VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_STORAGE_BIT_KHR | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
-	}
-	else if (buffer_type == buffer_usage_raw) {
-		usage_flags |= VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT |
-			VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT |
-			VK_BUFFER_USAGE_UNIFORM_TEXEL_BUFFER_BIT;
-	}
-	else if (buffer_type == buffer_usage_shader_binding_table) {
-		usage_flags |= VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT |
-			VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT
-			| VK_BUFFER_USAGE_SHADER_BINDING_TABLE_BIT_KHR;
-	}
-	else if (buffer_type >= buffer_usage_count) {
-		ASSERT_EXPR(false, "Invalid buffer type.");
-	}
-	if ((desc->resource_flags & resource_flags_acceletarion_structure_binding) != 0) {
-		usage_flags |= VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_BUILD_INPUT_READ_ONLY_BIT_KHR;
-	}
-	if ((desc->resource_flags & resource_flags_shader_read_write
-		) == resource_flags_shader_read_write) {
-		if (is_image) {
-			usage_flags |= VK_IMAGE_USAGE_STORAGE_BIT;
-		}
-		else {
-			usage_flags |= VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
-		}
-	}
-	if ((desc->resource_flags & resource_flags_render_target) == resource_flags_render_target) {
-		ASSERT_EXPR(buffer_type == buffer_usage_image_2d, "Invalid buffer type for render target");
-		usage_flags |= VK_IMAGE_USAGE_STORAGE_BIT;
-		usage_flags |= VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
-	}
-
-	T* buffer_impl = new T();
-	ASSERT_PTR(buffer_impl);
-
-	if (is_image) {
-		if ((desc->resource_flags & resource_flags_texture_sampling) == resource_flags_texture_sampling
-			|| buffer_type == buffer_usage_depth_stencil) {
-			usage_flags |= VK_IMAGE_USAGE_SAMPLED_BIT;
-		}
-		if (buffer_type != buffer_usage_depth_stencil)
-			usage_flags |= VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
-
-		// Creación de la VkImage
-		VkImageCreateInfo image_info = { VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO };
-		image_info.imageType = VK_IMAGE_TYPE_2D;
-		image_info.format = vk_resource_format_type[desc->format];
-		image_info.extent.width = static_cast<uint32_t>(desc->width);
-		image_info.extent.height = static_cast<uint32_t>(desc->height);
-		image_info.extent.depth = 1;
-		image_info.mipLevels = static_cast<uint32_t>(desc->mips);
-		image_info.arrayLayers = 1;
-		image_info.samples = VK_SAMPLE_COUNT_1_BIT;
-		image_info.tiling = VK_IMAGE_TILING_OPTIMAL;
-		image_info.usage = usage_flags;
-		image_info.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
-		image_info.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-
-		VkImage vk_image = VK_NULL_HANDLE;
-		VkResult res = vkCreateImage(device, &image_info, nullptr, &vk_image);
-		ASSERT_VK_RESULT(res);
-
-		// Reservar memoria física para la imagen
-		VkMemoryRequirements mem_reqs;
-		vkGetImageMemoryRequirements(device, vk_image, &mem_reqs);
-
-		VkMemoryPropertyFlags memory_properties = vk_heap_type[desc->memory_type]; // e.g., VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT
-
-		VkMemoryAllocateInfo alloc_info = { VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO };
-		alloc_info.allocationSize = mem_reqs.size;
-		alloc_info.memoryTypeIndex = vk_memory_find_device_memory_type(physical_device, mem_reqs.memoryTypeBits, memory_properties);
-		ASSERT_EXPR(alloc_info.memoryTypeIndex != UINT32_MAX, "Failed to find suitable memory type for buffer");
-
-		VkDeviceMemory vk_memory = VK_NULL_HANDLE;
-		res = vkAllocateMemory(device, &alloc_info, nullptr, &vk_memory);
-		ASSERT_VK_RESULT(res);
-
-		res = vkBindImageMemory(device, vk_image, vk_memory, 0);
-		ASSERT_VK_RESULT(res);
-
-		buffer_impl->length = desc->length;
-		buffer_impl->format = desc->format;
-		buffer_impl->stride = desc->stride;
-		buffer_impl->usage = desc->usage;
-		buffer_impl->set_handle(vk_image);
-		// TODO: 
-		// if is_external_memory-pool == true
-		//	make_observer_ptr<VK_MEMORY_POOL>(vk_memory);
-		// else
-		buffer_impl->memory_pool = vk_memory;
-	}
-	else {
-
-		usage_flags |= VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
-
-		VkBufferCreateInfo buffer_info = { VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO };
-		buffer_info.size = desc->length;
-		buffer_info.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
-		buffer_info.usage = usage_flags;
-		VkBuffer vk_buffer = VK_NULL_HANDLE;
-		VkResult res = vkCreateBuffer(device, &buffer_info, nullptr, &vk_buffer);
-		ASSERT_VK_RESULT(res, "Failed to create buffer");
-
-		VkMemoryRequirements mem_reqs;
-		vkGetBufferMemoryRequirements(device, vk_buffer, &mem_reqs);
-
-		VkMemoryAllocateFlagsInfo alloc_flags_info = { VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_FLAGS_INFO };
-		alloc_flags_info.flags = VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT;
-
-		VkMemoryPropertyFlags memory_properties = vk_heap_type[desc->memory_type];
-
-		VkMemoryAllocateInfo alloc_info = { VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO };
-		alloc_info.pNext = &alloc_flags_info;
-		alloc_info.allocationSize = mem_reqs.size;
-		alloc_info.memoryTypeIndex = vk_memory_find_device_memory_type(physical_device, mem_reqs.memoryTypeBits, memory_properties);
-		ASSERT_EXPR(alloc_info.memoryTypeIndex != UINT32_MAX, "Failed to find suitable memory type for buffer");
-
-		VkDeviceMemory vk_memory = VK_NULL_HANDLE;
-		res = vkAllocateMemory(device, &alloc_info, nullptr, &vk_memory);
-		ASSERT_VK_RESULT(res, "Failed to allocate memory");
-
-		res = vkBindBufferMemory(device, vk_buffer, vk_memory, 0);
-		ASSERT_VK_RESULT(res, "Failed to bind buffer memory");
-
-		buffer_impl->length = desc->length;
-		buffer_impl->format = desc->format;
-		buffer_impl->stride = desc->stride;
-		buffer_impl->usage = desc->usage;
-		buffer_impl->set_handle(vk_buffer);
-		// TODO:
-		// if is_external_memory-pool == true
-		//	make_observer_ptr<VK_MEMORY_POOL>(vk_memory);
-		// else
-		buffer_impl->memory_pool = vk_memory;
-	}
-
-	buffer_impl->parent_device = static_cast<VK_DEVICE*>(desc->device);
-	return buffer_impl;
-}
-
-VK_TEXTURE* memory_create_resource_image(const RHI_BUFFER_DESC* const desc) {
+VK_TEXTURE* vk_memory_create_image_resource(const RHI_BUFFER_DESC* const desc) {
 	
 	ASSERT_PTR(desc);	
-	ASSERT_EXPR(desc->usage == buffer_usage_image_1d
-	|| desc->usage == buffer_usage_image_2d
-	|| desc->usage == buffer_usage_image_3d
-	|| desc->usage == buffer_usage_depth_stencil);
+	ASSERT_EXPR(desc->type == buffer_type_image_1d
+	|| desc->type == buffer_type_image_2d
+	|| desc->type == buffer_type_image_3d
+	|| desc->type == buffer_type_depth_stencil);
 	return memory_create_resource_image_vk(desc);
 }
 
-VK_BUFFER* memory_create_resource_buffer(const RHI_BUFFER_DESC* const desc) {
+VK_BUFFER* vk_memory_create_buffer_resource(const RHI_BUFFER_DESC* const desc) {
 
-	ASSERT_EXPR(desc->usage == buffer_usage_raw
-	|| desc->usage == buffer_usage_rt_accel_struct
-	|| desc->usage == buffer_usage_shader_binding_table);
+	ASSERT_EXPR(desc->type == buffer_type_raw
+	|| desc->type == buffer_type_rt_accel_struct
+	|| desc->type == buffer_type_shader_binding_table);
 	return memory_create_resource_buffer_vk(desc);
 }
 
+RHI_MEMORY_POOL* vk_memory_create_pool(const RHI_MEMORY_POOL_DESC* const desc) {
+	
+	ASSERT_PTR(desc);
+	ASSERT_EXPR(desc->max_block_count >= desc->intial_block_count, "Max block count must be greater than or equal to initial block count.");
+	
+	VK_MEMORY_POOL* pool_impl = new VK_MEMORY_POOL();
+	ASSERT_PTR(pool_impl);
+	return pool_impl;
+}

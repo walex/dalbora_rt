@@ -102,13 +102,38 @@ if (MSVC)
 endif()
 
 # Copy HLSL files to output directory/shaders
+# foreach(HLSL_FILE ${HLSL_FILES})
+#     add_custom_command(TARGET api_tests POST_BUILD
+#         COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_FILE_DIR:api_tests>/shaders
+#         COMMAND ${CMAKE_COMMAND} -E copy
+#         "${HLSL_FILE}" $<TARGET_FILE_DIR:api_tests>/shaders
+#     )
+# endforeach()
+
+# Definimos la ruta de salida exacta sin referenciar a 'api_tests' para evitar el ciclo
+set(OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>")
+
+set(COPY_SHADER_COMMANDS
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${OUTPUT_DIR}/shaders"
+)
+
 foreach(HLSL_FILE ${HLSL_FILES})
-    add_custom_command(TARGET api_tests POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_FILE_DIR:api_tests>/shaders
-        COMMAND ${CMAKE_COMMAND} -E copy
-        "${HLSL_FILE}" $<TARGET_FILE_DIR:api_tests>/shaders
+    list(APPEND COPY_SHADER_COMMANDS
+        COMMAND ${CMAKE_COMMAND} -E copy "${HLSL_FILE}" "${OUTPUT_DIR}/shaders"
     )
 endforeach()
+
+# 1. Creamos el target independiente (sin usar TARGET_FILE_DIR)
+add_custom_target(copy_api_tests_shaders ALL
+    ${COPY_SHADER_COMMANDS}
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/../dxc/bin/x64/dxcompiler.dll"
+        "${OUTPUT_DIR}"
+    COMMENT "Copiando shaders HLSL y DLLs al directorio de salida..."
+)
+
+# 2. Ahora SÍ podemos hacer que api_tests dependa de él sin error de ciclo
+add_dependencies(api_tests copy_api_tests_shaders)
 
 
 # Copy test_3d_models folder to rtrender output directory

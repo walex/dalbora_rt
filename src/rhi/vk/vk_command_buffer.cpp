@@ -29,21 +29,6 @@ RHI_COMMAND_BUFFER* vk_command_buffer_create(const RHI_COMMAND_BUFFER_DESC* cons
 	return result;
 }
 
-void vk_command_buffer_record(RHI_COMMAND_BUFFER* const command_buffer, fptr_command_buffer_on_record callback) {
-
-    VkCommandBufferBeginInfo beginInfo{};
-    beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-
-    VK_COMMAND_BUFFER* vk_command_buffer = static_cast<VK_COMMAND_BUFFER*>(command_buffer);
-    if (vkBeginCommandBuffer(*vk_command_buffer, &beginInfo) == VK_SUCCESS) {
-
-        if (callback)
-            callback(command_buffer);
-
-        vkEndCommandBuffer(*vk_command_buffer);
-    }
-}
-
 void vk_command_buffer_draw_triangle_list(RHI_COMMAND_BUFFER* const command_buffer, RHI_BUFFER* const vb,
 	RHI_BUFFER* const ib) {
 
@@ -164,4 +149,24 @@ void vk_command_buffer_copy_texture(RHI_COMMAND_BUFFER* const command_buffer, RH
     vkCmdCopyImage(*command_buffer_impl, src_image->handle, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
         dest_image->handle, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, static_cast<uint32_t>(regions.size()), regions.data());
 
+}
+
+bool vk_command_buffer_open(RHI_COMMAND_BUFFER* const command_buffer) {
+	ASSERT_PTR(command_buffer);
+	VK_COMMAND_BUFFER* cmd_buffer_impl = static_cast<VK_COMMAND_BUFFER*>(command_buffer);
+    ASSERT_PTR(cmd_buffer_impl);
+    ASSERT_PTR(static_cast<VkCommandBuffer>(*cmd_buffer_impl));
+	VkCommandBufferBeginInfo beginInfo{};
+	beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+	beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+	return vkBeginCommandBuffer(*cmd_buffer_impl, &beginInfo) == VK_SUCCESS;
+}
+
+void vk_command_buffer_close(RHI_COMMAND_BUFFER* const command_buffer) {
+ 
+    ASSERT_PTR(command_buffer);
+    VK_COMMAND_BUFFER* cmd_buffer_impl = static_cast<VK_COMMAND_BUFFER*>(command_buffer);
+    ASSERT_PTR(cmd_buffer_impl);
+    ASSERT_PTR(static_cast<VkCommandBuffer>(*cmd_buffer_impl));
+    vkEndCommandBuffer(*cmd_buffer_impl);
 }

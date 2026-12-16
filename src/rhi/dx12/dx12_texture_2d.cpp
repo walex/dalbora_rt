@@ -15,7 +15,7 @@ RHI_TEXTURE* dx12_texture_2d_create(const RHI_TEXTURE_2D_DESC* const desc)
 	buff_desc.width = desc->width;
 	buff_desc.height = desc->height;
 	buff_desc.mips = desc->mips;
-	buff_desc.usage = buffer_usage_image_2d;
+	buff_desc.type = buffer_type_image_2d;
 	buff_desc.resource_flags = desc->resource_flags;
 	std::unique_ptr<RHI_BUFFER> buffer;
 	buffer.reset(dx12_buffers_create_2d(&buff_desc));
