@@ -110,13 +110,5 @@ RHI_APP_INSTANCE dx12_rhi_get_app_instance() {
 }
 
 DX_BUFFER::~DX_BUFFER() {
-	com_ptr.Reset();
 	dx12_buffers_destroy_buffer(this);
-}
-
-void DX_BUFFER::take_resource(DX_BUFFER& source) {
-	ASSERT_EXPR(allocation == nullptr && com_ptr.Get() == nullptr);
-	set_handle(source.com_ptr.Detach());
-	allocation = source.allocation;
-	source.allocation = nullptr;
 }

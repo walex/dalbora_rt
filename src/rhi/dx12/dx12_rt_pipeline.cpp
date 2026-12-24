@@ -382,7 +382,12 @@ RHI_SBT_TABLE* dx12_rt_pipeline_create_sbt(const RHI_DEVICE* const device, const
 
 	DX_SBT_TABLE* result = new DX_SBT_TABLE();
 	ASSERT_PTR(result);
-	result->take_resource(*static_cast<DX_BUFFER*>(shared_buffer.get()));
+
+	DX_BUFFER* dx_buffer = static_cast<DX_BUFFER*>(shared_buffer.get());
+	result->set_handle(dx_buffer->com_ptr.Detach());
+	result->allocation = dx_buffer->allocation;
+	dx_buffer->allocation = nullptr;
+
 	result->ray_gen_offset = ray_gen_offset;
 	result->miss_offset = miss_offset;
 	result->hit_group_offset = hit_group_offset;

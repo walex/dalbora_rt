@@ -217,7 +217,12 @@ RHI_BUFFER* dx12_rt_bvh_build_geometry_instances(const RHI_RT_BVH_GEOMETRY_DESC*
 
 	DX_BVH_BUFFER* result = new DX_BVH_BUFFER();
 	ASSERT_PTR(result);
-	result->take_resource(*static_cast<DX_BUFFER*>(tlas_buffer_impl.get()));
+	
+	DX_BUFFER* dx_buffer = static_cast<DX_BUFFER*>(tlas_buffer_impl.get());
+	result->set_handle(dx_buffer->com_ptr.Detach());
+	result->allocation = dx_buffer->allocation;
+	dx_buffer->allocation = nullptr;
+
 	result->scratch_buffer = std::move(scratch_buffer_impl);
 	result->inputs_buffer = std::move(tlas_inputs_buffer_impl);
 	result->length = offset;

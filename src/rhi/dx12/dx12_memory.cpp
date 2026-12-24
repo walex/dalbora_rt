@@ -548,7 +548,6 @@ static void dx12_memory_destroy_vma_resource(RHI_BUFFER* const buffer) {
 
     ASSERT_PTR(buffer);
     DX_BUFFER* buffer_impl = static_cast<DX_BUFFER*>(buffer);
-    ID3D12Resource* resource = *buffer_impl;
     auto* alloc = static_cast<D3D12MA::Allocation*>(buffer_impl->allocation);
     if (alloc) alloc->Release();
 }

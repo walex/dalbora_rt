@@ -129,7 +129,6 @@ struct DX_BUFFER
 	: public RHI_BUFFER
 	, public DX_RESOURCE {
 	virtual ~DX_BUFFER();
-	void take_resource(DX_BUFFER& source);
 	D3D12MA::Allocation* allocation = nullptr;
 };
 
@@ -176,7 +175,6 @@ struct DX_RT_PIPELINE
 struct DX_RT_BVH
 	: public RHI_RT_BVH
 	, public DX_RESOURCE {
-	~DX_RT_BVH() { com_ptr.Reset(); }
 	std::unique_ptr<RHI_BUFFER> buffer;
 	std::unique_ptr<RHI_BUFFER> scratch_buffer;
 };
