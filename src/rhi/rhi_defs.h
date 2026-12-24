@@ -64,7 +64,7 @@ IMPLEMENT_ENUM_CLASS_LOGICAL_OPERATIONS(memory_pool_usage)
 
 enum buffer_type
 {
-	buffer_type_raw = 0,
+	buffer_type_linear = 0,
 	buffer_type_rt_accel_struct,
 	buffer_type_shader_binding_table,
 	// image buffers

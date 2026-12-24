@@ -66,12 +66,12 @@ protected:
 		const RhiSharedBufferUpload& src_buffer, const size_t src_buffer_offset, 
 		const size_t length, const size_t stride, 
 		const resource_format format, const resource_flags flags, 
-		buffer_type usage);
+		buffer_type buffer_type);
 	std::unique_ptr<RhiGPUBuffer> upload_data_to_shared_gpu_buffer(const RhiDevice& device,
 		const uint8_t* src_buffer, const size_t src_buffer_offset,
 		const size_t length, const size_t stride,
 		const resource_format format, const resource_flags flags,
-		buffer_type usage);
+		buffer_type buffer_type);
 private:
 	size_t m_material_id;
 	std::unique_ptr<RhiGPUBuffer> vertex_buffer;

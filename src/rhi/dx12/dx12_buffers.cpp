@@ -81,7 +81,7 @@ static T* buffers_create_2d_dx12(const RHI_BUFFER_DESC* const desc)
 	buffer_impl->length = desc->length;
 	buffer_impl->format = desc->format;
 	buffer_impl->stride = desc->stride;
-	buffer_impl->usage = desc->type;
+	buffer_impl->type = desc->type;
 	buffer_impl->memory_type = desc->memory_type;
 	buffer_impl->set_handle(i_resource);
 

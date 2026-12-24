@@ -20,7 +20,7 @@ void RhiDepthBuffer::create(const RhiDevice& device, const size_t width,
 
 void RhiDepthBuffer::create(const RhiDevice& device, const size_t width,
 	const size_t height, resource_format format, const resource_flags flags,
-	buffer_type usage, RhiGPUMemoryPool* const pool) {
+	buffer_type type, RhiGPUMemoryPool* const pool) {
 }
 
 void RhiDepthBuffer::upload(const RhiCommandBuffer& command_buffer, const RhiSharedBufferUpload& sb) {

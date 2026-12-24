@@ -405,7 +405,7 @@ RHI_BUFFER* vk_buffers_create_indices(const RHI_INDEX_BUFFER_DESC* const desc) {
 	ib_desc.device = desc->device;
 	ib_desc.length = desc->count * desc->stride;
 	ib_desc.memory_type = desc->memory_type;
-	ib_desc.type = buffer_type_raw;
+	ib_desc.type = buffer_type_linear;
 	ib_desc.format = desc->format;
 	ib_desc.mips = 1;
 	ib_desc.stride = desc->stride;
@@ -422,7 +422,7 @@ RHI_BUFFER* vk_buffers_create_vertices(const RHI_VERTEX_BUFFER_DESC* const desc)
 	vb_desc.device = desc->device;
 	vb_desc.length = desc->count * desc->stride;
 	vb_desc.memory_type = desc->memory_type;
-	vb_desc.type = buffer_type_raw;
+	vb_desc.type = buffer_type_linear;
 	vb_desc.format = desc->format;
 	vb_desc.mips = 1;
 	vb_desc.stride = desc->stride;

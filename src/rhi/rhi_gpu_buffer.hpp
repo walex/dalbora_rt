@@ -22,7 +22,7 @@ public:
 
 	virtual void create(const RhiDevice& device, const size_t length,
 		const size_t stride, const resource_format format,
-		const resource_flags resource_flags = resource_flags_none, const buffer_type usage = buffer_type_raw,
+		const resource_flags resource_flags = resource_flags_none, const buffer_type type = buffer_type_linear,
 		RhiGPUMemoryPool* const pool = nullptr);
 
 	virtual void upload(const RhiCommandBuffer& command_buffer, const RhiSharedBufferUpload& sb) = 0;

@@ -185,7 +185,7 @@ void Scene::on_new_material(const std::string& name, const BaseMaterialInfo& mat
 			default_material_buffer_size, mi->get_data_lenght(),
 			resource_format_none,
 			resource_flags_none,
-			buffer_type_raw);		
+			buffer_type_linear);		
 	}
 
 	// check if we can upload data directly to gpu memory or we need to use a shared buffer

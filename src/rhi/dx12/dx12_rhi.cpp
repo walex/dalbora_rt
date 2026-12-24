@@ -30,8 +30,8 @@ void dx12_rhi_init()
 	rhi_device_destroy = &dx12_device_destroy;
 
 	// heap
-	rhi_memory_resource_create_descriptor_table = &dx12_memory_resource_create;
-	rhi_memory_resource_get_descriptor_table_slot = &dx12_memory_resource_get_descriptor;
+	rhi_memory_resource_create_descriptor_table = &dx12_memory_create_descriptor_table;
+	rhi_memory_resource_get_descriptor_table_slot = &dx12_memory_get_descriptor_table_slot;
 
 	// command allocator
 	rhi_command_allocator_create = &dx12_command_allocator_create;

@@ -70,7 +70,7 @@ static RHI_MEMORY_DESCRIPTOR_TABLE* heap_create_descriptor_table_dx12(const DX_D
 	return result;
 }
 
-RHI_MEMORY_DESCRIPTOR_TABLE* dx12_memory_resource_create(const RHI_MEMORY_DESCRIPTOR_TABLE_DESC* const desc) {
+RHI_MEMORY_DESCRIPTOR_TABLE* dx12_memory_create_descriptor_table(const RHI_MEMORY_DESCRIPTOR_TABLE_DESC* const desc) {
 
 	ASSERT_PTR(desc);
 	ASSERT_PTR(desc->device);
@@ -79,7 +79,7 @@ RHI_MEMORY_DESCRIPTOR_TABLE* dx12_memory_resource_create(const RHI_MEMORY_DESCRI
 		desc->descriptor_desc.count, desc->descriptor_desc.shader_visible);
 }
 
-RHI_MEMORY_DESCRIPTOR_SLOT* dx12_memory_resource_get_descriptor(const RHI_MEMORY_DESCRIPTOR_TABLE* const heap, const size_t index) {
+RHI_MEMORY_DESCRIPTOR_SLOT* dx12_memory_get_descriptor_table_slot(const RHI_MEMORY_DESCRIPTOR_TABLE* const heap, const size_t index) {
 
 	ASSERT_EXPR(index < heap->descriptor_count);
 	ASSERT_PTR(heap);

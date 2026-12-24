@@ -2,11 +2,11 @@
 #include "vk_buffers.hpp"
 #include "vk_memory.hpp"
 
-static std::unique_ptr<RHI_BUFFER> create_bvh_buffer_vk(RHI_DEVICE* device, buffer_type usage,
+static std::unique_ptr<RHI_BUFFER> create_bvh_buffer_vk(RHI_DEVICE* device, buffer_type type,
 	buffer_memory_type memory_type, VkDeviceSize size) {
 	RHI_BUFFER_DESC desc;
 	desc.device = device;
-	desc.type = usage;
+	desc.type = type;
 	desc.memory_type = memory_type;
 	desc.length = static_cast<size_t>(size);
 	desc.mips = 1;
@@ -163,7 +163,7 @@ RHI_RT_BVH* vk_rt_bvh_create(const RHI_RT_BVH_DESC* const desc) {
 	result->parent_device = device;
 	result->storage = create_bvh_buffer_vk(desc->device, buffer_type_rt_accel_struct, buffer_memory_type_gpu, sizes.accelerationStructureSize);
 	const VkDeviceSize alignment = scratch_alignment_vk(device);
-	result->scratch = create_bvh_buffer_vk(desc->device, buffer_type_raw, buffer_memory_type_gpu, sizes.buildScratchSize + alignment - 1);
+	result->scratch = create_bvh_buffer_vk(desc->device, buffer_type_linear, buffer_memory_type_gpu, sizes.buildScratchSize + alignment - 1);
 	result->set_handle(create_acceleration_structure_vk(device, result->storage.get(), build.type, sizes.accelerationStructureSize));
 	build.dstAccelerationStructure = *result;
 	build.scratchData.deviceAddress = scratch_address_vk(device, result->scratch.get(), alignment);
@@ -182,11 +182,11 @@ RHI_BUFFER* vk_rt_bvh_build_geometry_instances(const RHI_RT_BVH_GEOMETRY_DESC* c
 	VkCommandBuffer command_buffer = *static_cast<VK_COMMAND_BUFFER*>(desc->command_buffer);
 	auto result = std::make_unique<VK_BVH_BUFFER>();
 	result->parent_device = device;
-	result->usage = buffer_type_rt_accel_struct;
+	result->type = buffer_type_rt_accel_struct;
 	result->instance_count = static_cast<uint32_t>(desc->total_instances);
 	result->allow_update = !desc->read_only;
 	result->length = desc->total_instances * sizeof(VkAccelerationStructureInstanceKHR);
-	result->inputs = create_bvh_buffer_vk(desc->device, buffer_type_raw, buffer_memory_type_cpu_to_gpu, result->length);
+	result->inputs = create_bvh_buffer_vk(desc->device, buffer_type_linear, buffer_memory_type_cpu_to_gpu, result->length);
 	result->memory_type = buffer_memory_type_cpu_to_gpu;
 	write_instances_vk(desc, result.get(), false);
 	VkAccelerationStructureGeometryKHR geometry{};
@@ -209,7 +209,7 @@ RHI_BUFFER* vk_rt_bvh_build_geometry_instances(const RHI_RT_BVH_GEOMETRY_DESC* c
 	result->storage = create_bvh_buffer_vk(desc->device, buffer_type_rt_accel_struct, buffer_memory_type_gpu, sizes.accelerationStructureSize);
 	const VkDeviceSize alignment = scratch_alignment_vk(device);
 	const VkDeviceSize scratch_size = sizes.buildScratchSize > sizes.updateScratchSize ? sizes.buildScratchSize : sizes.updateScratchSize;
-	result->scratch = create_bvh_buffer_vk(desc->device, buffer_type_raw, buffer_memory_type_gpu, scratch_size + alignment - 1);
+	result->scratch = create_bvh_buffer_vk(desc->device, buffer_type_linear, buffer_memory_type_gpu, scratch_size + alignment - 1);
 	result->set_handle(create_acceleration_structure_vk(device, result->storage.get(), build.type, sizes.accelerationStructureSize));
 	build.dstAccelerationStructure = *result;
 	build.scratchData.deviceAddress = scratch_address_vk(device, result->scratch.get(), alignment);

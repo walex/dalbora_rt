@@ -5,7 +5,7 @@
 
 static VmaAllocator g_memory_allocator = VK_NULL_HANDLE;
 
-void memory_set_alllocator_create_info_vk(VmaAllocatorCreateInfo& outInfo, VkPhysicalDevice physical_device,
+static void memory_set_alllocator_create_info_vk(VmaAllocatorCreateInfo& outInfo, VkPhysicalDevice physical_device,
 	VkDevice device, VkInstance instance)
 {
 	outInfo = {};
@@ -96,7 +96,7 @@ static VK_BUFFER* memory_create_resource_buffer_vk(const RHI_BUFFER_DESC* const 
 	case buffer_type_rt_accel_struct:
 		usage_flags |= VK_BUFFER_USAGE_ACCELERATION_STRUCTURE_STORAGE_BIT_KHR;
 		break;
-	case buffer_type_raw:
+	case buffer_type_linear:
 		usage_flags |= VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT |
 			VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_2_UNIFORM_TEXEL_BUFFER_BIT;
 		break;
@@ -141,7 +141,7 @@ static VK_BUFFER* memory_create_resource_buffer_vk(const RHI_BUFFER_DESC* const 
 	buffer_impl->length = desc->length;
 	buffer_impl->format = desc->format;
 	buffer_impl->stride = desc->stride;
-	buffer_impl->usage = desc->type;
+	buffer_impl->type = desc->type;
 	buffer_impl->allocation = buffer_alloc;
 	buffer_impl->set_handle(vk_buffer);
 	buffer_impl->parent_device = vk_device_wrapper;
@@ -253,7 +253,7 @@ static VK_TEXTURE* memory_create_resource_image_vk(const RHI_BUFFER_DESC* const 
 	buffer_impl->length = desc->length;
 	buffer_impl->format = desc->format;
 	buffer_impl->stride = desc->stride;
-	buffer_impl->usage = desc->type;
+	buffer_impl->type = desc->type;
 	buffer_impl->allocation = image_alloc;
 	buffer_impl->set_handle(vk_image);
 	buffer_impl->parent_device = vk_device_wrapper;
@@ -361,7 +361,7 @@ int32_t vk_memory_find_device_memory_type(VkPhysicalDevice physical_device, uint
 	return -1;
 }
 
-RHI_MEMORY_DESCRIPTOR_TABLE* memory_resource_descriptor_table_vk(const VK_DEVICE* const device_impl,
+static RHI_MEMORY_DESCRIPTOR_TABLE* memory_resource_descriptor_table_vk(const VK_DEVICE* const device_impl,
 	const memory_descriptor_type heap_type,
 	const size_t slots_count) {
 
@@ -790,7 +790,7 @@ VK_TEXTURE* vk_memory_create_image_resource(const RHI_BUFFER_DESC* const desc) {
 
 VK_BUFFER* vk_memory_create_buffer_resource(const RHI_BUFFER_DESC* const desc) {
 
-	ASSERT_EXPR(desc->type == buffer_type_raw
+	ASSERT_EXPR(desc->type == buffer_type_linear
 	|| desc->type == buffer_type_rt_accel_struct
 	|| desc->type == buffer_type_shader_binding_table);
 	return memory_create_resource_buffer_vk(desc);

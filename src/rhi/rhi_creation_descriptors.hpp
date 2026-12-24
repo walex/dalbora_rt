@@ -40,7 +40,7 @@ struct RHI_BUFFER_DESC  {
 	size_t height = 0;
 	size_t depth = 1;
 	buffer_memory_type memory_type = buffer_memory_type_gpu;
-	buffer_type type = buffer_type_raw;
+	buffer_type type = buffer_type_linear;
 	resource_format format = resource_format_none;
 	uint32_t resource_flags = resource_flags_none;
 };

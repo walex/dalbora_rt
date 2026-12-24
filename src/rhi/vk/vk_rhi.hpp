@@ -171,7 +171,6 @@ struct VK_SWAP_CHAIN
 
 struct VK_MEMORY_POOL
 	: public RHI_MEMORY_POOL {
-	virtual ~VK_MEMORY_POOL() = default;
 };
 
 struct VK_FENCE

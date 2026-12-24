@@ -14,7 +14,7 @@ public:
 
 	virtual ~RhiBuffer() = default;
 	resource_format get_format() const  { return static_cast<RHI_BUFFER*>(*this)->format; }
-	buffer_type get_usage() const { return static_cast<RHI_BUFFER*>(*this)->usage; }
+	buffer_type get_usage() const { return static_cast<RHI_BUFFER*>(*this)->type; }
 	size_t get_length() const { return static_cast<RHI_BUFFER*>(*this)->length; }
 	size_t get_stride() const  { return static_cast<RHI_BUFFER*>(*this)->stride; }
 	virtual RhiView new_view(const RhiDevice& device, const shader_view_type shader_type,

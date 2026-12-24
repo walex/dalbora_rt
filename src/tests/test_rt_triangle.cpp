@@ -220,7 +220,7 @@ void test_rt_triangle(int timeout) {
 			vb_desc.stride = vb_desc.length / vb_desc.count;
 			vb_desc.format = resource_format_float3;
 			vb_desc.memory_type = buffer_memory_type_gpu;
-			vb_desc.type = buffer_type_raw;
+			vb_desc.type = buffer_type_linear;
 			vb_desc.resource_flags |= resource_flags_acceletarion_structure_binding;
 			vertex_buffer.reset(rhi_buffers_create_vertices(&vb_desc));
 
@@ -231,7 +231,7 @@ void test_rt_triangle(int timeout) {
 			ib_desc.stride = ib_desc.length / ib_desc.count;
 			ib_desc.format = resource_format_uint16;
 			ib_desc.memory_type = buffer_memory_type_gpu;
-			ib_desc.type = buffer_type_raw;
+			ib_desc.type = buffer_type_linear;
 			ib_desc.resource_flags |= resource_flags_acceletarion_structure_binding;
 			index_buffer.reset(rhi_buffers_create_indices(&ib_desc));
 
@@ -240,7 +240,7 @@ void test_rt_triangle(int timeout) {
 			shared_camera_buffer_desc.device = device.get();
 			shared_camera_buffer_desc.length = sizeof(CameraCBRT);
 			shared_camera_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
-			shared_camera_buffer_desc.type = buffer_type_raw;
+			shared_camera_buffer_desc.type = buffer_type_linear;
 			shared_camera_buffer_desc.mips = 1;
 			shared_camera_constant_buffer.reset(rhi_buffers_create_constant(&shared_camera_buffer_desc));
 
@@ -305,7 +305,7 @@ void test_rt_triangle(int timeout) {
 							shared_buffer_desc.device = device.get();
 							shared_buffer_desc.length = vb_desc.length;
 							shared_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
-							shared_buffer_desc.type = buffer_type_raw;
+							shared_buffer_desc.type = buffer_type_linear;
 							shared_buffer_desc.mips = 1;
 							shared_vertex_buffer.reset(rhi_buffers_create_linear(&shared_buffer_desc));
 							rhi_buffers_map_write(shared_vertex_buffer.get(), vertices_ptr, 0, shared_buffer_desc.length);
@@ -318,7 +318,7 @@ void test_rt_triangle(int timeout) {
 							shared_buffer_desc.device = device.get();
 							shared_buffer_desc.length = ib_desc.length;
 							shared_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
-							shared_buffer_desc.type = buffer_type_raw;
+							shared_buffer_desc.type = buffer_type_linear;
 							shared_buffer_desc.mips = 1;
 							shared_index_buffer.reset(rhi_buffers_create_linear(&shared_buffer_desc));
 							rhi_buffers_map_write(shared_index_buffer.get(), get_triangle_indices(), 0, shared_buffer_desc.length);
