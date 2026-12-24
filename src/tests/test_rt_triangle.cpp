@@ -23,7 +23,7 @@ void test_rt_triangle(int timeout) {
 		std::unique_ptr<RHI_COMMAND_BUFFER> command_buffer;
 		std::unique_ptr<RHI_RENDER_PASS> render_pass;
 		std::vector<std::unique_ptr<RHI_VIEW>> views;
-		std::vector<std::unique_ptr<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT>> views_slots;
+		std::vector<std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT>> views_slots;
 		RHI_COMMAND_ALLOCATOR_POOL* command_allocator_pool[queue_type_count];
 
 		std::unique_ptr<RHI_BUFFER> vertex_buffer;
@@ -39,9 +39,9 @@ void test_rt_triangle(int timeout) {
 		std::unique_ptr<RHI_RT_PIPELINE> pipeline;
 		std::unique_ptr<RHI_BUFFER> shared_camera_constant_buffer;
 		std::unique_ptr<RHI_VIEW> camera_constant_buffer_view;
-		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT> bvh_descriptor_slot;
-		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT> render_target_descriptor_slot;
-		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT> camera_constant_buffer_descriptor_slot;
+		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT> bvh_descriptor_slot;
+		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT> render_target_descriptor_slot;
+		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT> camera_constant_buffer_descriptor_slot;
 		RHI_VOID_PTR camera_constant_buffer_ptr;
 		float4x4 rotation_matrix = float4x4::Identity();
 
@@ -307,7 +307,7 @@ void test_rt_triangle(int timeout) {
 							shared_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
 							shared_buffer_desc.type = buffer_type_raw;
 							shared_buffer_desc.mips = 1;
-							shared_vertex_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));
+							shared_vertex_buffer.reset(rhi_buffers_create_linear(&shared_buffer_desc));
 							rhi_buffers_map_write(shared_vertex_buffer.get(), vertices_ptr, 0, shared_buffer_desc.length);
 							rhi_buffers_gpu_upload(command_buffer.get(), shared_vertex_buffer.get(), vertex_buffer.get());
 						}
@@ -320,7 +320,7 @@ void test_rt_triangle(int timeout) {
 							shared_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
 							shared_buffer_desc.type = buffer_type_raw;
 							shared_buffer_desc.mips = 1;
-							shared_index_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));
+							shared_index_buffer.reset(rhi_buffers_create_linear(&shared_buffer_desc));
 							rhi_buffers_map_write(shared_index_buffer.get(), get_triangle_indices(), 0, shared_buffer_desc.length);
 							rhi_buffers_gpu_upload(command_buffer.get(), shared_index_buffer.get(), index_buffer.get());
 						}
@@ -363,12 +363,12 @@ void test_rt_triangle(int timeout) {
 			bvh_instances_view_desc.buffer = bvh_instances.get();
 			bvh_instances_view_desc.type = shader_view_type_bvh_buffer;
 
-			RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* slot = nullptr;
+			RHI_MEMORY_DESCRIPTOR_SLOT* slot = nullptr;
 			resources_memory_descriptor.next_descriptor_ptr(&slot);
 			ASSERT_PTR(slot);
 			bvh_descriptor_slot.reset(slot);
 
-			bvh_instances_view_desc.memory_descriptor = bvh_descriptor_slot.get();
+			bvh_instances_view_desc.memory_descriptor_slot = bvh_descriptor_slot.get();
 			bvh_instances_view.reset(rhi_buffers_create_view(&bvh_instances_view_desc));
 
 			// view render_target (GPU read write)
@@ -383,7 +383,7 @@ void test_rt_triangle(int timeout) {
 			ASSERT_PTR(slot);
 			render_target_descriptor_slot.reset(slot);
 
-			rt_instances_view_desc.memory_descriptor = render_target_descriptor_slot.get();
+			rt_instances_view_desc.memory_descriptor_slot = render_target_descriptor_slot.get();
 			render_target_view.reset(rhi_buffers_create_view(&rt_instances_view_desc));
 
 			// view camera (constant buffer)
@@ -398,7 +398,7 @@ void test_rt_triangle(int timeout) {
 			ASSERT_PTR(slot);
 			camera_constant_buffer_descriptor_slot.reset(slot);
 
-			cb_instances_view_desc.memory_descriptor = camera_constant_buffer_descriptor_slot.get();
+			cb_instances_view_desc.memory_descriptor_slot = camera_constant_buffer_descriptor_slot.get();
 			camera_constant_buffer_view.reset(rhi_buffers_create_view(&cb_instances_view_desc));
 
 			// create render pass

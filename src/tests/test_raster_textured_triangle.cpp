@@ -33,7 +33,7 @@ void test_raster_textured_triangle(int timeout) {
 		std::unique_ptr<RHI_SWAP_CHAIN> swap_chain;
 		std::unique_ptr<RHI_RENDER_PASS> render_pass;
 		std::vector<std::unique_ptr<RHI_VIEW>> views;
-		std::vector<std::unique_ptr<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT>> views_slots;
+		std::vector<std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT>> views_slots;
 		
 		std::unique_ptr<RHI_RASTER_PIPELINE> pipeline;
 		std::unique_ptr<RHI_BUFFER> depth_buffer;
@@ -49,9 +49,9 @@ void test_raster_textured_triangle(int timeout) {
 		RHI_VOID_PTR camera_constant_buffer_ptr;
 		RHI_VOID_PTR object_constant_buffer_ptr;
 
-		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT> camera_descriptor_slot;
-		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT> object_descriptor_slot;
-		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT> depth_descriptor_slot;
+		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT> camera_descriptor_slot;
+		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT> object_descriptor_slot;
+		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT> depth_descriptor_slot;
 
 		const std::filesystem::path texture_folder = get_executable_folder("test_3d_models");
 		const std::filesystem::path texture_file = texture_folder / "test_texture.dds";
@@ -72,8 +72,8 @@ void test_raster_textured_triangle(int timeout) {
 		std::unique_ptr<RHI_VIEW> texture_view;
 		std::unique_ptr<RHI_SAMPLER> sampler;
 		std::unique_ptr<RHI_BUFFER> shared_texture_buffer;
-		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT> sampler_memory_descriptor_slot;
-		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT> tview_memory_descriptor_slot;
+		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT> sampler_memory_descriptor_slot;
+		std::unique_ptr<RHI_MEMORY_DESCRIPTOR_SLOT> tview_memory_descriptor_slot;
 
 		std::unique_ptr<RHI_BARRIER_GROUP> upload_texture_barrier_sync_before, upload_texture_barrier_sync_after;
 		std::unique_ptr<RHI_BARRIER_GROUP> render_target_barrier_sync_before, render_target_barrier_sync_after;
@@ -236,12 +236,12 @@ void test_raster_textured_triangle(int timeout) {
 			camera_cb_view_desc.buffer = shared_camera_constant_buffer.get();
 			camera_cb_view_desc.type = shader_view_type_constant_buffer;
 
-			RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* slot = nullptr;
+			RHI_MEMORY_DESCRIPTOR_SLOT* slot = nullptr;
 			get_buffers_memory_descriptors().next_descriptor_ptr(&slot);
 			ASSERT_PTR(slot);
 			camera_descriptor_slot.reset(slot);
 
-			camera_cb_view_desc.memory_descriptor = camera_descriptor_slot.get();
+			camera_cb_view_desc.memory_descriptor_slot = camera_descriptor_slot.get();
 			camera_constant_buffer_view.reset(rhi_buffers_create_view(&camera_cb_view_desc));
 
 			// create shared memory for object transforms
@@ -264,7 +264,7 @@ void test_raster_textured_triangle(int timeout) {
 			ASSERT_PTR(slot);
 			object_descriptor_slot.reset(slot);
 
-			object_cb_view_desc.memory_descriptor = object_descriptor_slot.get();
+			object_cb_view_desc.memory_descriptor_slot = object_descriptor_slot.get();
 			object_constant_buffer_view.reset(rhi_buffers_create_view(&object_cb_view_desc));
 
 			camera_constant_buffer_ptr = rhi_buffers_map_open(shared_camera_constant_buffer.get(), 0, sizeof(CameraCB));
@@ -302,7 +302,7 @@ void test_raster_textured_triangle(int timeout) {
 			ASSERT_PTR(slot);
 			depth_descriptor_slot.reset(slot);
 
-			db_view_desc.memory_descriptor = depth_descriptor_slot.get();
+			db_view_desc.memory_descriptor_slot = depth_descriptor_slot.get();
 			depth_buffer_view.reset(rhi_buffers_create_view(&db_view_desc));
 
 			// create pipeline
@@ -360,7 +360,7 @@ void test_raster_textured_triangle(int timeout) {
 									shared_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
 									shared_buffer_desc.type = buffer_type_raw;
 									shared_buffer_desc.mips = 1;
-									shared_vertex_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));
+									shared_vertex_buffer.reset(rhi_buffers_create_linear(&shared_buffer_desc));
 									rhi_buffers_map_write(shared_vertex_buffer.get(), vertices_ptr, 0, shared_buffer_desc.length);
 								}
 
@@ -372,7 +372,7 @@ void test_raster_textured_triangle(int timeout) {
 									shared_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
 									shared_buffer_desc.type = buffer_type_raw;
 									shared_buffer_desc.mips = 1;
-									shared_index_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));
+									shared_index_buffer.reset(rhi_buffers_create_linear(&shared_buffer_desc));
 									rhi_buffers_map_write(shared_index_buffer.get(), get_triangle_indices(), 0, shared_buffer_desc.length);
 								}
 
@@ -426,7 +426,7 @@ void test_raster_textured_triangle(int timeout) {
 				ASSERT_PTR(slot);
 				tview_memory_descriptor_slot.reset(slot);
 
-				tex_view_desc.memory_descriptor = tview_memory_descriptor_slot.get();
+				tex_view_desc.memory_descriptor_slot = tview_memory_descriptor_slot.get();
 				texture_view.reset(rhi_buffers_create_view(&tex_view_desc));
 
 				group_texture_barrier_add(upload_texture_barrier_sync_before.get(),
@@ -459,7 +459,7 @@ void test_raster_textured_triangle(int timeout) {
 								shared_buffer_desc.type = buffer_type_raw;
 								shared_buffer_desc.format = texture->hw_format;
 								shared_buffer_desc.mips = texture->mip_maps.size();
-								shared_texture_buffer.reset(rhi_buffers_create_raw(&shared_buffer_desc));
+								shared_texture_buffer.reset(rhi_buffers_create_linear(&shared_buffer_desc));
 								RHI_VOID_PTR buff_ptr = rhi_buffers_map_open(shared_texture_buffer.get(), 0, texture->hw_length);
                             
 								copy_bc1_image_data(dds, *texture.get(), buff_ptr);

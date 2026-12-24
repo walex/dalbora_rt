@@ -2,8 +2,8 @@
 #include "rhi.hpp"
 
 
-void RhiRayTraceGeometrydBufferInstances::create(const RhiDevice& device, const RhiCommandBuffer& command_buffer,
-	const RhiRayTraceGeometryBuffer& geometry_buffer,
+void RhiTLASBuffer::create(const RhiDevice& device, const RhiCommandBuffer& command_buffer,
+	const RhiBLASBuffer& geometry_buffer,
 	const std::vector<float*>& instance_transforms) {
 
 	RHI_RT_BVH_GEOMETRY_DESC desc;
@@ -20,8 +20,8 @@ void RhiRayTraceGeometrydBufferInstances::create(const RhiDevice& device, const 
 	this->set_handle(rhi_rt_bvh_build_geometry_instances(&desc));
 }
 
-void RhiRayTraceGeometrydBufferInstances::create(const RhiDevice& device, const RhiCommandBuffer& command_buffer,
-	const std::vector<RhiRayTraceGeometryBuffer>& geometry_buffer,
+void RhiTLASBuffer::create(const RhiDevice& device, const RhiCommandBuffer& command_buffer,
+	const std::vector<RhiBLASBuffer>& geometry_buffer,
 	const std::vector<std::vector<const float*>>& instance_transforms) {
 
 	RHI_RT_BVH_GEOMETRY_DESC desc;
@@ -43,8 +43,8 @@ void RhiRayTraceGeometrydBufferInstances::create(const RhiDevice& device, const 
 	this->set_handle(rhi_rt_bvh_build_geometry_instances(&desc));
 }
 
-void RhiRayTraceGeometrydBufferInstances::update(const RhiDevice& device, const RhiCommandBuffer& command_buffer,
-	RhiRayTraceGeometryBuffer& geometry_buffer, const std::vector<float*>& instance_transforms) {
+void RhiTLASBuffer::update(const RhiDevice& device, const RhiCommandBuffer& command_buffer,
+	RhiBLASBuffer& geometry_buffer, const std::vector<float*>& instance_transforms) {
 	
 	RHI_RT_BVH_GEOMETRY_INSTANCE_DESC inst_desc;
 	RHI_RT_BVH_GEOMETRY_DESC tlas_desc;
@@ -60,17 +60,17 @@ void RhiRayTraceGeometrydBufferInstances::update(const RhiDevice& device, const 
 	rhi_rt_bvh_update_geometry_instances(&tlas_desc, *this);
 }
 
-RhiView RhiRayTraceGeometrydBufferInstances::new_view(const RhiDevice& device, const RhiMemoryDescriptorSlot* memory_descriptor_slot) {
+RhiView RhiTLASBuffer::new_view(const RhiDevice& device, const RhiMemoryDescriptorSlot* memory_descriptor_slot) {
 	return RhiBuffer::new_view(device, shader_view_type_bvh_buffer, memory_descriptor_slot);
 }
 
-RhiRayTraceGeometrydBufferInstances::RhiRayTraceGeometrydBufferInstances(RHI_BUFFER* handle)
+RhiTLASBuffer::RhiTLASBuffer(RHI_BUFFER* handle)
 	: RhiBuffer(handle) {}
 
-RhiRayTraceGeometryBuffer::RhiRayTraceGeometryBuffer(RHI_RT_BVH* handle)
+RhiBLASBuffer::RhiBLASBuffer(RHI_RT_BVH* handle)
 	: RhiImpl<RHI_RT_BVH>(handle) {}
 
-void RhiRayTraceGeometryBuffer::create(const RhiDevice& device, const RhiCommandBuffer& command_buffer,
+void RhiBLASBuffer::create(const RhiDevice& device, const RhiCommandBuffer& command_buffer,
 	const std::vector<RHI_BUFFER*>& vertex_buffers, const std::vector<RHI_BUFFER*>& index_buffers) {
 	 
 	RHI_RT_BVH_DESC desc;
@@ -82,7 +82,7 @@ void RhiRayTraceGeometryBuffer::create(const RhiDevice& device, const RhiCommand
 	this->set_handle(rhi_rt_bvh_create(&desc));
 }
 
-void RhiRayTraceGeometryBuffer::create(const RhiDevice& device, const RhiCommandBuffer& command_buffer,
+void RhiBLASBuffer::create(const RhiDevice& device, const RhiCommandBuffer& command_buffer,
 	const RhiGPUBuffer& vertex_buffer, const RhiGPUBuffer* index_buffer) {
 
 	RHI_RT_BVH_DESC desc;

@@ -15,7 +15,7 @@ static uint32_t find_memory_type_index_vk(VkPhysicalDevice physical_device, uint
 }
 
 static RHI_VIEW* create_view_from_buffer_view_vk(const RHI_VIEW_DESC* const desc, const VkBufferViewCreateInfo& view_info,
-    const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* const slot) {
+    const RHI_MEMORY_DESCRIPTOR_SLOT* const slot) {
 
 	ASSERT_PTR(desc);
     ASSERT_PTR(desc->device);
@@ -33,13 +33,13 @@ static RHI_VIEW* create_view_from_buffer_view_vk(const RHI_VIEW_DESC* const desc
 	result->type = desc->type;
 	result->format = desc->format;
 	result->mip_map_count = 1;
-	result->memory_descriptor = desc->memory_descriptor;
+	result->memory_descriptor = desc->memory_descriptor_slot;
 
 	return result;
 }
 
 static RHI_VIEW* create_view_from_image_view_vk(const RHI_VIEW_DESC* const desc, const VkImageViewCreateInfo& view_info,
-    const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* const slot, bool read_write) {
+    const RHI_MEMORY_DESCRIPTOR_SLOT* const slot, bool read_write) {
 	
     ASSERT_PTR(desc);
     ASSERT_PTR(desc->device);
@@ -57,14 +57,14 @@ static RHI_VIEW* create_view_from_image_view_vk(const RHI_VIEW_DESC* const desc,
 	result->type = desc->type;
 	result->format = desc->format;
 	result->mip_map_count = desc->mip_maps_count;
-	result->memory_descriptor = desc->memory_descriptor;
+	result->memory_descriptor = desc->memory_descriptor_slot;
 
     vk_memory_write_image_descriptor_slot(static_cast<VK_DEVICE*>(desc->device), slot, &view_info, read_write);
 
 	return result;
 }
 
-static RHI_VIEW* create_view_from_agnostic_buffer_vk(const RHI_VIEW_DESC* const desc, const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* const slot) {
+static RHI_VIEW* create_view_from_agnostic_buffer_vk(const RHI_VIEW_DESC* const desc, const RHI_MEMORY_DESCRIPTOR_SLOT* const slot) {
 
 	VkDescriptorBufferInfo buffer_info{};
 	buffer_info.buffer = *static_cast<const VK_BUFFER*>(desc->buffer);
@@ -85,7 +85,7 @@ static RHI_VIEW* create_view_from_agnostic_buffer_vk(const RHI_VIEW_DESC* const 
 	return result;
 }
 
-static RHI_VIEW* create_view_from_tlas_vk(const RHI_VIEW_DESC* const desc, const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* const slot) {
+static RHI_VIEW* create_view_from_tlas_vk(const RHI_VIEW_DESC* const desc, const RHI_MEMORY_DESCRIPTOR_SLOT* const slot) {
 
 	ASSERT_PTR(desc);
 	ASSERT_PTR(desc->device);
@@ -128,7 +128,7 @@ static RHI_VIEW* buffers_create_dsv_from_handle_vk(
     const RHI_BUFFER* const buffer,
     const resource_format format,
 	const shader_view_type type,
-    const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* const slot) {
+    const RHI_MEMORY_DESCRIPTOR_SLOT* const slot) {
 
 	ASSERT_PTR(device_impl);
     ASSERT_PTR(slot);
@@ -156,7 +156,7 @@ static RHI_VIEW* buffers_create_dsv_from_handle_vk(
 	desc.format = format;
 	desc.mip_maps_count = 1;
 	desc.device = const_cast<VK_DEVICE*>(device_impl);
-	desc.memory_descriptor = slot;
+	desc.memory_descriptor_slot = slot;
 	desc.buffer = const_cast<RHI_BUFFER*>(buffer);
 
 	return create_view_from_image_view_vk(&desc, view_info, slot, false);
@@ -166,13 +166,13 @@ static RHI_VIEW* buffers_create_dsv_vk(const RHI_VIEW_DESC* const desc) {
     ASSERT_PTR(desc);
     ASSERT_PTR(desc->device);
     ASSERT_PTR(desc->buffer);
-    ASSERT_PTR(desc->memory_descriptor);
+    ASSERT_PTR(desc->memory_descriptor_slot);
 
     VK_TEXTURE_VIEW* result = new VK_TEXTURE_VIEW();
     ASSERT_PTR(result);
 
     return buffers_create_dsv_from_handle_vk(static_cast<VK_DEVICE*>(desc->device), desc->buffer,
-        desc->format, desc->type, desc->memory_descriptor);
+        desc->format, desc->type, desc->memory_descriptor_slot);
 }
 
 // --- RTV (Render Target View) ---
@@ -182,7 +182,7 @@ static RHI_VIEW* buffers_create_rtv_from_handle_vk(
     const RHI_BUFFER* const buffer,
     const resource_format format,
     const shader_view_type type,
-    const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* const slot) {
+    const RHI_MEMORY_DESCRIPTOR_SLOT* const slot) {
 
     VkImageViewCreateInfo view_info{};
     view_info.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
@@ -200,7 +200,7 @@ static RHI_VIEW* buffers_create_rtv_from_handle_vk(
 	desc.format = format;
 	desc.mip_maps_count = 1;
 	desc.device = const_cast<VK_DEVICE*>(device_impl);
-	desc.memory_descriptor = slot;
+	desc.memory_descriptor_slot = slot;
 	desc.buffer = const_cast<RHI_BUFFER*>(buffer);
 	return create_view_from_image_view_vk(&desc, view_info, slot, false);
 }
@@ -209,13 +209,13 @@ static RHI_VIEW* buffers_create_rtv_vk(const RHI_VIEW_DESC* const desc) {
     ASSERT_PTR(desc);
     ASSERT_PTR(desc->device);
     ASSERT_PTR(desc->buffer);
-    ASSERT_PTR(desc->memory_descriptor);
+    ASSERT_PTR(desc->memory_descriptor_slot);
 
     VK_TEXTURE_VIEW* result = new VK_TEXTURE_VIEW();
     ASSERT_PTR(result);
 
     return  buffers_create_rtv_from_handle_vk(static_cast<VK_DEVICE*>(desc->device), desc->buffer, 
-        desc->format, desc->type, desc->memory_descriptor);
+        desc->format, desc->type, desc->memory_descriptor_slot);
 }
 
 // --- CBV / SRV / UAV ---
@@ -227,7 +227,7 @@ static RHI_VIEW* buffers_create_cbv_srv_uav_from_handle_vk(
     const size_t buffer_length,
     const resource_format format,
     const size_t mip_maps_count,
-    const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* const slot) {
+    const RHI_MEMORY_DESCRIPTOR_SLOT* const slot) {
 
     RHI_VIEW* result = nullptr;
 
@@ -238,7 +238,7 @@ static RHI_VIEW* buffers_create_cbv_srv_uav_from_handle_vk(
 		desc.format = format;
 		desc.mip_maps_count = mip_maps_count;
 		desc.device = const_cast<VK_DEVICE*>(device_impl);
-		desc.memory_descriptor = slot;
+		desc.memory_descriptor_slot = slot;
 		desc.buffer = const_cast<RHI_BUFFER*>(buffer);
 		result = create_view_from_agnostic_buffer_vk(&desc, slot);
     }
@@ -258,7 +258,7 @@ static RHI_VIEW* buffers_create_cbv_srv_uav_from_handle_vk(
 			desc.format = format;
 			desc.mip_maps_count = mip_maps_count;
 			desc.device = const_cast<VK_DEVICE*>(device_impl);
-			desc.memory_descriptor = slot;
+			desc.memory_descriptor_slot = slot;
 			desc.buffer = const_cast<RHI_BUFFER*>(buffer);
 			result = create_view_from_buffer_view_vk(&desc, view_info, slot);            
         }
@@ -268,7 +268,7 @@ static RHI_VIEW* buffers_create_cbv_srv_uav_from_handle_vk(
 			desc.format = format;
 			desc.mip_maps_count = mip_maps_count;
 			desc.device = const_cast<VK_DEVICE*>(device_impl);
-			desc.memory_descriptor = slot;
+			desc.memory_descriptor_slot = slot;
 			desc.buffer = const_cast<RHI_BUFFER*>(buffer);
 			result = create_view_from_agnostic_buffer_vk(&desc, slot);
         }
@@ -289,7 +289,7 @@ static RHI_VIEW* buffers_create_cbv_srv_uav_from_handle_vk(
 			desc.format = format;
 			desc.mip_maps_count = mip_maps_count;
 			desc.device = const_cast<VK_DEVICE*>(device_impl);
-			desc.memory_descriptor = slot;
+			desc.memory_descriptor_slot = slot;
 			desc.buffer = const_cast<RHI_BUFFER*>(buffer);
 
             result = create_view_from_buffer_view_vk(&desc, view_info, slot);
@@ -300,7 +300,7 @@ static RHI_VIEW* buffers_create_cbv_srv_uav_from_handle_vk(
 			desc.format = format;
 			desc.mip_maps_count = mip_maps_count;
 			desc.device = const_cast<VK_DEVICE*>(device_impl);
-			desc.memory_descriptor = slot;
+			desc.memory_descriptor_slot = slot;
 			desc.buffer = const_cast<RHI_BUFFER*>(buffer);
 			result = create_view_from_agnostic_buffer_vk(&desc, slot);
         }
@@ -323,7 +323,7 @@ static RHI_VIEW* buffers_create_cbv_srv_uav_from_handle_vk(
 		desc.format = format;
 		desc.mip_maps_count = mip_maps_count;
 		desc.device = const_cast<VK_DEVICE*>(device_impl);
-		desc.memory_descriptor = slot;
+		desc.memory_descriptor_slot = slot;
 		desc.buffer = const_cast<RHI_BUFFER*>(buffer);
         result = create_view_from_image_view_vk(&desc, view_info, slot, false);
     }
@@ -345,7 +345,7 @@ static RHI_VIEW* buffers_create_cbv_srv_uav_from_handle_vk(
 		desc.format = format;
 		desc.mip_maps_count = mip_maps_count;
 		desc.device = const_cast<VK_DEVICE*>(device_impl);
-		desc.memory_descriptor = slot;
+		desc.memory_descriptor_slot = slot;
 		desc.buffer = const_cast<RHI_BUFFER*>(buffer);
         result = create_view_from_image_view_vk(&desc, view_info, slot, true);
     }
@@ -356,7 +356,7 @@ static RHI_VIEW* buffers_create_cbv_srv_uav_from_handle_vk(
 		desc.format = format;
 		desc.mip_maps_count = mip_maps_count;
 		desc.device = const_cast<VK_DEVICE*>(device_impl);
-		desc.memory_descriptor = slot;
+		desc.memory_descriptor_slot = slot;
 		desc.buffer = const_cast<RHI_BUFFER*>(buffer);
 		result = create_view_from_tlas_vk(&desc, slot);
     }
@@ -369,7 +369,7 @@ static RHI_VIEW* buffers_create_cbv_srv_uav_vk(const RHI_VIEW_DESC* const desc) 
     ASSERT_PTR(desc);
     ASSERT_PTR(desc->device);
     ASSERT_PTR(desc->buffer);
-    ASSERT_PTR(desc->memory_descriptor);
+    ASSERT_PTR(desc->memory_descriptor_slot);
 
     return buffers_create_cbv_srv_uav_from_handle_vk(
         static_cast<VK_DEVICE*>(desc->device),
@@ -378,7 +378,7 @@ static RHI_VIEW* buffers_create_cbv_srv_uav_vk(const RHI_VIEW_DESC* const desc) 
         desc->buffer->length,
         desc->format,
         desc->mip_maps_count,
-        desc->memory_descriptor
+        desc->memory_descriptor_slot
     );
 }
 

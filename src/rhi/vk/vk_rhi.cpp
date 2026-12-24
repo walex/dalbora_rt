@@ -70,8 +70,8 @@ void vk_rhi_init() {
     rhi_device_destroy = &vk_device_destroy;
 
     // heap
-    rhi_memory_resource_create = &vk_memory_create_descriptor_table;
-    rhi_memory_resource_get_descriptor = &vk_memory_get_descriptor_table_slot;
+    rhi_memory_resource_create_descriptor_table = &vk_memory_create_descriptor_table;
+    rhi_memory_resource_get_descriptor_table_slot = &vk_memory_get_descriptor_table_slot;
 
     // command allocator
     rhi_command_allocator_create = &vk_command_allocator_create;
@@ -105,7 +105,7 @@ void vk_rhi_init() {
 	rhi_raster_pipeline_create = &vk_raster_pipeline_create;
 
     // buffers
-    rhi_buffers_create_raw = &vk_buffers_create_linear;
+    rhi_buffers_create_linear = &vk_buffers_create_linear;
     rhi_buffers_create_vertices = &vk_buffers_create_vertices;
     rhi_buffers_create_indices = &vk_buffers_create_indices;
     rhi_buffers_create_depth = &vk_buffers_create_depth;
@@ -153,7 +153,7 @@ RHI_APP_INSTANCE vk_rhi_get_app_instance() {
 
 uint32_t vk_rhi_get_vulkan_api_version() {
     
-    return vk_memory_get_vulkan_api_version();
+    return vk_memory_get_api_version();
 }
 
 VK_BUFFER::~VK_BUFFER() {

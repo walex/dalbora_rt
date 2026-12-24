@@ -22,7 +22,7 @@ inline void (*rhi_device_destroy)(const RHI_DEVICE* const device);
 // swap chain api
 inline RHI_SWAP_CHAIN* (*rhi_swap_chain_create)(const RHI_SWAP_CHAIN_DESC* const swpc_desc);
 inline RHI_VIEW* (*rhi_swap_chain_create_view)(const RHI_DEVICE* const device, const RHI_SWAP_CHAIN* const swap_chain,
-	const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* memory_descriptor, resource_format format,
+	const RHI_MEMORY_DESCRIPTOR_SLOT* memory_descriptor, resource_format format,
 	const size_t buffer_id);
 inline void (*rhi_swap_chain_present)(const RHI_SWAP_CHAIN* const);
 inline uint32_t (*rhi_swap_chain_get_current_buffer_id)(const RHI_SWAP_CHAIN* const swap_chain);
@@ -48,7 +48,7 @@ inline void (*rhi_command_buffer_copy_texture)(RHI_COMMAND_BUFFER* const command
 	const RHI_TEXTURE* const src_texture);
 
 // buffers
-inline RHI_BUFFER* (*rhi_buffers_create_raw)(const RHI_BUFFER_DESC* const desc);
+inline RHI_BUFFER* (*rhi_buffers_create_linear)(const RHI_BUFFER_DESC* const desc);
 inline RHI_BUFFER* (*rhi_buffers_create_vertices)(const RHI_VERTEX_BUFFER_DESC* const desc);
 inline RHI_BUFFER* (*rhi_buffers_create_indices)(const RHI_INDEX_BUFFER_DESC* const desc);
 inline RHI_BUFFER* (*rhi_buffers_create_depth)(const RHI_BUFFER_DESC* const desc);
@@ -105,8 +105,8 @@ inline void (*rhi_rt_bvh_update_geometry_instances)(const RHI_RT_BVH_GEOMETRY_DE
 	RHI_BUFFER* const buffer);
 
 // memory
-inline RHI_MEMORY_DESCRIPTOR_TABLE* (*rhi_memory_resource_create)(const RHI_MEMORY_DESCRIPTOR_TABLE_DESC* const desc);
-inline RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* (*rhi_memory_resource_get_descriptor)(const RHI_MEMORY_DESCRIPTOR_TABLE* const heap, const size_t index);
+inline RHI_MEMORY_DESCRIPTOR_TABLE* (*rhi_memory_resource_create_descriptor_table)(const RHI_MEMORY_DESCRIPTOR_TABLE_DESC* const desc);
+inline RHI_MEMORY_DESCRIPTOR_SLOT* (*rhi_memory_resource_get_descriptor_table_slot)(const RHI_MEMORY_DESCRIPTOR_TABLE* const heap, const size_t index);
 
 // barriers
 inline RHI_BARRIER_GROUP* (*rhi_barrier_group_create)(barrier_type type, const size_t max_elements);

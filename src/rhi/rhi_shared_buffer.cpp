@@ -26,7 +26,7 @@ void RhiSharedBuffer::create(const RhiDevice& device, const size_t length,
 	desc.mips = 1;
 	desc.resource_flags = resource_flags;
 	//desc.memory_pool = pool;
-	this->set_handle(rhi_buffers_create_raw(&desc));
+	this->set_handle(rhi_buffers_create_linear(&desc));
 }
 
 RhiSharedBufferMap RhiSharedBuffer::map(const size_t offset, const size_t length) {

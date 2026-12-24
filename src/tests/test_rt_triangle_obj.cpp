@@ -30,8 +30,8 @@ void test_rt_triangle_obj(int timeout) {
 		RhiShaderProgramHLSL closest_hit_shader;
 		RhiGPUBufferDevice vertex_buffer;
 		RhiGPUBufferDevice index_buffer;
-		std::vector<RhiRayTraceGeometryBuffer> geometry_buffers;
-		RhiRayTraceGeometrydBufferInstances geometry_instances;
+		std::vector<RhiBLASBuffer> geometry_buffers;
+		RhiTLASBuffer geometry_instances;
 		RhiView geometry_instances_views;
 		RhiSharedBufferUpload camera_transforms;
 		RhiView camera_transform_view;

@@ -1,6 +1,6 @@
 #include "dx12_rhi.hpp"
 #include "dx12_device.hpp"
-#include "dx12_heap.hpp"
+#include "dx12_memory.hpp"
 #include "dx12_command_queue.hpp"
 #include "dx12_command_allocator.hpp"
 #include "dx12_command_buffer.hpp"
@@ -30,8 +30,8 @@ void dx12_rhi_init()
 	rhi_device_destroy = &dx12_device_destroy;
 
 	// heap
-	rhi_memory_resource_create = &dx12_memory_resource_create;
-	rhi_memory_resource_get_descriptor = &dx12_memory_resource_get_descriptor;
+	rhi_memory_resource_create_descriptor_table = &dx12_memory_resource_create;
+	rhi_memory_resource_get_descriptor_table_slot = &dx12_memory_resource_get_descriptor;
 
 	// command allocator
 	rhi_command_allocator_create = &dx12_command_allocator_create;
@@ -65,7 +65,7 @@ void dx12_rhi_init()
 	rhi_raster_pipeline_create = &dx12_raster_pipeline_create;
 	
 	// buffers
-	rhi_buffers_create_raw = &dx12_buffers_create_linear;
+	rhi_buffers_create_linear = &dx12_buffers_create_linear;
 	rhi_buffers_create_vertices = &dx12_buffers_create_vertices;
 	rhi_buffers_create_indices = &dx12_buffers_create_indices;
 	rhi_buffers_create_depth = &dx12_buffers_create_depth;

@@ -1,6 +1,6 @@
 #include "dx12_buffers.hpp"
 #include "dx12_command_buffer.hpp"
-#include "dx12_heap.hpp"
+#include "dx12_memory.hpp"
 
 template <typename T>
 static T* buffers_create_2d_dx12(const RHI_BUFFER_DESC* const desc)
@@ -126,7 +126,7 @@ static RHI_VIEW* buffers_create_dsv_dx12(const RHI_VIEW_DESC* const desc) {
 	ASSERT_PTR(desc);
 	ASSERT_PTR(desc->device);
 	ASSERT_PTR(desc->buffer);
-	ASSERT_PTR(desc->memory_descriptor);
+	ASSERT_PTR(desc->memory_descriptor_slot);
 
 	ID3D12Device* i_device = *static_cast<DX_DEVICE*>(desc->device);
 	ASSERT_PTR(i_device);
@@ -138,13 +138,13 @@ static RHI_VIEW* buffers_create_dsv_dx12(const RHI_VIEW_DESC* const desc) {
 	ASSERT_PTR(result);
 
 	buffers_create_dsv_from_handle_dx12(i_device, i_resource, desc->format,
-		{ static_cast<const DX_MEMORY_DESCRIPTOR_SLOT*>(desc->memory_descriptor)->cpu_handle });
+		{ static_cast<const DX_MEMORY_DESCRIPTOR_SLOT*>(desc->memory_descriptor_slot)->cpu_handle });
 
 	result->buffer = desc->buffer;
 	result->type = desc->type;
 	result->format = desc->format;
 	result->mip_map_count = 1;
-	result->memory_descriptor = desc->memory_descriptor;
+	result->memory_descriptor = desc->memory_descriptor_slot;
 	return result;
 }
 
@@ -164,7 +164,7 @@ static RHI_VIEW* buffers_create_rtv_dx12(const RHI_VIEW_DESC* const desc) {
 	ASSERT_PTR(desc);
 	ASSERT_PTR(desc->device);
 	ASSERT_PTR(desc->buffer);
-	ASSERT_PTR(desc->memory_descriptor);
+	ASSERT_PTR(desc->memory_descriptor_slot);
 
 	ID3D12Device* i_device = *static_cast<DX_DEVICE*>(desc->device);
 	ASSERT_PTR(i_device);
@@ -176,12 +176,12 @@ static RHI_VIEW* buffers_create_rtv_dx12(const RHI_VIEW_DESC* const desc) {
 	ASSERT_PTR(result);
 
 	buffers_create_rtv_from_handle_dx12(i_device, i_resource,
-		desc->format, { static_cast<const DX_MEMORY_DESCRIPTOR_SLOT*>(desc->memory_descriptor)->cpu_handle });
+		desc->format, { static_cast<const DX_MEMORY_DESCRIPTOR_SLOT*>(desc->memory_descriptor_slot)->cpu_handle });
 	result->buffer = desc->buffer;
 	result->type = desc->type;
 	result->format = desc->format;
 	result->mip_map_count = 1;
-	result->memory_descriptor = desc->memory_descriptor;
+	result->memory_descriptor = desc->memory_descriptor_slot;
 	return result;
 }
 
@@ -281,7 +281,7 @@ static RHI_VIEW* buffers_create_cbv_srv_uav_dx12(const RHI_VIEW_DESC* const desc
 		desc->buffer->stride,
 		desc->format,
 		desc->mip_maps_count,
-		{ static_cast<const DX_MEMORY_DESCRIPTOR_SLOT*>(desc->memory_descriptor)->cpu_handle });
+		{ static_cast<const DX_MEMORY_DESCRIPTOR_SLOT*>(desc->memory_descriptor_slot)->cpu_handle });
 
 	DX_VIEW* result = new DX_VIEW();
 	ASSERT_PTR(result);
@@ -289,7 +289,7 @@ static RHI_VIEW* buffers_create_cbv_srv_uav_dx12(const RHI_VIEW_DESC* const desc
 	result->type = desc->type;
 	result->format = desc->format;
 	result->mip_map_count = desc->mip_maps_count;
-	result->memory_descriptor = desc->memory_descriptor;
+	result->memory_descriptor = desc->memory_descriptor_slot;
 	return result;
 }
 

@@ -1,6 +1,6 @@
 #include "dx12_device.hpp"
 #include "dx12_factory.hpp"
-#include "dx12_heap.hpp"
+#include "dx12_memory.hpp"
 
 static bool check_device_rt_support_dx12(ID3D12Device* device) {
 	D3D12_FEATURE_DATA_D3D12_OPTIONS5 featureData = {};

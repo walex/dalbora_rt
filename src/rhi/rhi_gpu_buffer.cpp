@@ -26,7 +26,7 @@ void RhiGPUBuffer::create(const RhiDevice& device, const size_t length,
 	desc.stride = stride;
 	desc.resource_flags = resource_flags;
 	//desc.memory_pool = pool;
-	this->set_handle(rhi_buffers_create_raw(&desc));
+	this->set_handle(rhi_buffers_create_linear(&desc));
 }
 
 RhiGPUBufferDevice::RhiGPUBufferDevice(RHI_BUFFER* handle)

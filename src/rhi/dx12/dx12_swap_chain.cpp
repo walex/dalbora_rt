@@ -140,7 +140,7 @@ RHI_SWAP_CHAIN* dx12_swap_chain_create(const RHI_SWAP_CHAIN_DESC* const desc) {
 }
 
 RHI_VIEW* dx12_swap_chain_create_view(const RHI_DEVICE* const device, const RHI_SWAP_CHAIN* const swap_chain, 
-	const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* memory_descriptor, resource_format format,
+	const RHI_MEMORY_DESCRIPTOR_SLOT* memory_descriptor, resource_format format,
 	const size_t buffer_id) {
 
 	const DX_DEVICE* device_impl = static_cast<const DX_DEVICE*>(device);
@@ -204,7 +204,7 @@ RHI_VIEW* dx12_swap_chain_create_view(const RHI_DEVICE* const device, const RHI_
 	view_desc.type = shader_view_type_render_target;
 	view_desc.device = const_cast<RHI_DEVICE*>(device);
 	view_desc.format = format;
-	view_desc.memory_descriptor = memory_descriptor;
+	view_desc.memory_descriptor_slot = memory_descriptor;
 	view_desc.buffer = texture;
 	RHI_VIEW* view = dx12_buffers_create_view(&view_desc);
 	view->buffer = make_releseable_observer_ptr<RHI_BUFFER>(texture);

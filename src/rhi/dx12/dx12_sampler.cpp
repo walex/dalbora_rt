@@ -1,5 +1,5 @@
 #include "dx12_sampler.hpp"
-#include "dx12_heap.hpp"
+#include "dx12_memory.hpp"
 
 RHI_SAMPLER* dx12_sampler_create(const RHI_SAMPLER_DESC* const desc) {
 

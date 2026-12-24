@@ -43,10 +43,10 @@ void RhiMemoryDescriptors::create(const RhiDevice& device, const memory_descript
 	desc.descriptor_desc.type = type;
 	desc.descriptor_desc.count = descriptors_count;
 	desc.descriptor_desc.shader_visible = true;
-	this->set_handle(rhi_memory_resource_create(&desc));
+	this->set_handle(rhi_memory_resource_create_descriptor_table(&desc));
 }
 
-void RhiMemoryDescriptors::next_descriptor_ptr(RHI_MEMORY_DESCRIPTOR_TABLE_SLOT** slot, const size_t group_index) {
+void RhiMemoryDescriptors::next_descriptor_ptr(RHI_MEMORY_DESCRIPTOR_SLOT** slot, const size_t group_index) {
 	ASSERT_EXPR(group_index < m_descriptor_group_offsets.size(), "Invalid group index");
 	{
 		std::lock_guard<std::mutex> lock(m_descriptor_group_mutex);
@@ -54,13 +54,13 @@ void RhiMemoryDescriptors::next_descriptor_ptr(RHI_MEMORY_DESCRIPTOR_TABLE_SLOT*
 		ASSERT_EXPR(group_queue.size() > 0, "No more descriptors available in the group");
 		size_t idx = group_queue.front();
 		group_queue.pop();
-		*slot = rhi_memory_resource_get_descriptor(*this, idx);
+		*slot = rhi_memory_resource_get_descriptor_table_slot(*this, idx);
 	}
 }
 
 RhiMemoryDescriptorSlot* RhiMemoryDescriptors::next_descriptor_ptr(const size_t group_index) {
 
-	RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* slot = nullptr;
+	RHI_MEMORY_DESCRIPTOR_SLOT* slot = nullptr;
 	this->next_descriptor_ptr(&slot, group_index);
 	ASSERT_PTR(slot, "Failed to get next descriptor slot");
 	return new RhiMemoryDescriptorSlot(slot, *this, group_index);

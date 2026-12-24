@@ -26,7 +26,7 @@ void RhiView::create(const RhiDevice& device, const RhiBuffer& buffer,
 	desc.type = type;
 	desc.format = format;
 	desc.mip_maps_count = mip_maps_count;
-	desc.memory_descriptor = *memory_descriptor_slot;
+	desc.memory_descriptor_slot = *memory_descriptor_slot;
 	this->set_handle(rhi_buffers_create_view(&desc));
 	m_memory_descriptor.reset(memory_descriptor_slot);
 }

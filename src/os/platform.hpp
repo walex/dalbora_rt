@@ -239,6 +239,7 @@ namespace cv
 #include <thread>
 #include <algorithm>
 #include <memory>
+#include <utility>
 #include <exception>
 #include <map>
 #include <unordered_map>
@@ -351,8 +352,14 @@ struct observer_ptr_deleter {
 template<typename T, typename D = observer_ptr_deleter<T>>
 struct observer_ptr : std::unique_ptr<T, D> {
 	observer_ptr(T* p = nullptr, observer_ptr_deleter<T> f = nullptr) : std::unique_ptr<T, D>(p, D(f)) {}
+	observer_ptr(observer_ptr& other) noexcept
+		: std::unique_ptr<T, D>(other.release(), other.get_deleter()) {}
 	operator T* () const { return this->get(); }
 	observer_ptr& operator=(T* p) { this->reset(p); return *this; }
+	observer_ptr& operator=(observer_ptr&& other) noexcept {
+		std::unique_ptr<T, D>::operator=(std::move(other));
+		return *this;
+	}
 };
 
 template <typename T, typename U>

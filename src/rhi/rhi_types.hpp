@@ -49,8 +49,8 @@ struct RHI_MEMORY_DESCRIPTOR_TABLE {
 	uint64_t gpu_handle = 0;
 };
 
-struct RHI_MEMORY_DESCRIPTOR_TABLE_SLOT {
-	virtual ~RHI_MEMORY_DESCRIPTOR_TABLE_SLOT() = default;
+struct RHI_MEMORY_DESCRIPTOR_SLOT {
+	virtual ~RHI_MEMORY_DESCRIPTOR_SLOT() = default;
 	size_t slot_id = 0;
 	size_t descriptor_count = 0;
 	size_t descriptor_size = 0;
@@ -140,7 +140,7 @@ struct RHI_VIEW {
 	shader_view_type type = shader_view_type_none;
 	resource_format format = resource_format_none;
 	size_t mip_map_count = 0;
-	const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* memory_descriptor = nullptr;
+	const RHI_MEMORY_DESCRIPTOR_SLOT* memory_descriptor = nullptr;
 };
 
 struct RHI_COMPILED_SHADER_BUFFER {

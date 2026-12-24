@@ -355,7 +355,7 @@ uint32_t vk_swap_chain_get_current_buffer_id(const RHI_SWAP_CHAIN* const swap_ch
 }
 
 RHI_VIEW* vk_swap_chain_create_view(const RHI_DEVICE* const device, const RHI_SWAP_CHAIN* const swap_chain, 
-	const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* memory_descriptor,
+	const RHI_MEMORY_DESCRIPTOR_SLOT* memory_descriptor,
 	resource_format format, const size_t buffer_id) {
 
     ASSERT_PTR(swap_chain);
@@ -434,12 +434,12 @@ RHI_VIEW* vk_swap_chain_create_view(const RHI_DEVICE* const device, const RHI_SW
     view_desc.type = shader_view_type_render_target;
     view_desc.device = const_cast<RHI_DEVICE*>(device);
     view_desc.format = format;
-    view_desc.memory_descriptor = memory_descriptor;
+    view_desc.memory_descriptor_slot = memory_descriptor;
     view_desc.buffer = texture;
     VK_TEXTURE_VIEW* result = new VK_TEXTURE_VIEW();
     result->set_handle(image_view);
     result->buffer = make_releseable_observer_ptr<RHI_BUFFER>(texture);
-    result->memory_descriptor = const_cast<RHI_MEMORY_DESCRIPTOR_TABLE_SLOT*>(memory_descriptor);
+    result->memory_descriptor = const_cast<RHI_MEMORY_DESCRIPTOR_SLOT*>(memory_descriptor);
 	result->parent_device = device_impl;
     return result;
 }

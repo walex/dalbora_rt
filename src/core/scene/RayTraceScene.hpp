@@ -61,9 +61,9 @@ private:
 	void setup_pipeline_layout(resource_format surface_format);
 	void setup_pipeline(resource_format surface_format);
 private:
-	std::vector<RhiRayTraceGeometryBuffer> m_blas_buffers;
+	std::vector<RhiBLASBuffer> m_blas_buffers;
 	std::vector<std::vector<const float*>> m_tlas_transforms;
-	RhiRayTraceGeometrydBufferInstances m_tlas_buffers;
+	RhiTLASBuffer m_tlas_buffers;
 	RhiView m_tlas_view;
 	RhiShaderProgramHLSL m_ray_gen_shader, m_miss_shader, m_closest_hit_shader;
 	RhiRayTracePipeline m_pipeline;

@@ -7,35 +7,35 @@ class RhiDevice;
 class RhiView;
 class RhiCommandBuffer;
 class RhiGPUBuffer;
-class RhiRayTraceGeometryBuffer;
+class RhiBLASBuffer;
 class RhiMemoryDescriptorSlot;
-class RhiRayTraceGeometrydBufferInstances
+class RhiTLASBuffer
 	: public RhiBuffer {
 public:
-	IMPLEMENT_MOVABLE_CLASS(RhiRayTraceGeometrydBufferInstances);
+	IMPLEMENT_MOVABLE_CLASS(RhiTLASBuffer);
 
-	RhiRayTraceGeometrydBufferInstances(RHI_BUFFER* buffer = nullptr);
+	RhiTLASBuffer(RHI_BUFFER* buffer = nullptr);
 	void create(const RhiDevice& device, const RhiCommandBuffer& command_buffer,
-		const RhiRayTraceGeometryBuffer& geometry_buffer,
+		const RhiBLASBuffer& geometry_buffer,
 		const std::vector<float*>& instance_transforms);
 	void create(const RhiDevice& device, const RhiCommandBuffer& command_buffer,
-		const std::vector<RhiRayTraceGeometryBuffer>& geometry_buffer,
+		const std::vector<RhiBLASBuffer>& geometry_buffer,
 		const std::vector<std::vector<const float*>>& instance_transforms);
 	void update(const RhiDevice& device, const RhiCommandBuffer& command_buffer,
-		RhiRayTraceGeometryBuffer& geometry_buffer, const std::vector<float*>& instance_transforms);
+		RhiBLASBuffer& geometry_buffer, const std::vector<float*>& instance_transforms);
 	RhiView new_view(const RhiDevice& device, const RhiMemoryDescriptorSlot* memory_descriptor_slot);
 };
 
-class RhiRayTraceGeometryBuffer 
+class RhiBLASBuffer 
 
 	: public RhiImpl<RHI_RT_BVH>
 	, public ICreateRhiObject<const RhiDevice&, const RhiCommandBuffer&,
 	const RhiGPUBuffer&, const RhiGPUBuffer*> {
 
 public:
-	IMPLEMENT_MOVABLE_CLASS(RhiRayTraceGeometryBuffer);
-	RhiRayTraceGeometryBuffer(RHI_RT_BVH* handle = nullptr);
-	virtual ~RhiRayTraceGeometryBuffer() = default;
+	IMPLEMENT_MOVABLE_CLASS(RhiBLASBuffer);
+	RhiBLASBuffer(RHI_RT_BVH* handle = nullptr);
+	virtual ~RhiBLASBuffer() = default;
 	void create(const RhiDevice& device, const RhiCommandBuffer& command_buffer,
 		const RhiGPUBuffer& vertex_buffer, const RhiGPUBuffer* index_buffer = nullptr);
 	void create(const RhiDevice& device, const RhiCommandBuffer& command_buffer,

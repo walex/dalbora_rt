@@ -13,7 +13,7 @@ void memory_set_alllocator_create_info_vk(VmaAllocatorCreateInfo& outInfo, VkPhy
 	outInfo.physicalDevice = physical_device;
 	outInfo.device = device;
 	outInfo.instance = instance;
-	outInfo.vulkanApiVersion = vk_memory_get_vulkan_api_version();
+	outInfo.vulkanApiVersion = vk_memory_get_api_version();
 
 	//outInfo.flags |= VMA_ALLOCATOR_CREATE_KHR_DEDICATED_ALLOCATION_BIT;
 	//outInfo.flags |= VMA_ALLOCATOR_CREATE_KHR_BIND_MEMORY2_BIT;
@@ -262,7 +262,7 @@ static VK_TEXTURE* memory_create_resource_image_vk(const RHI_BUFFER_DESC* const 
 }
 
 
-uint32_t vk_memory_get_vulkan_api_version()
+uint32_t vk_memory_get_api_version()
 {
 #if VMA_VULKAN_VERSION == 1004000
 	return VK_API_VERSION_1_4;
@@ -463,7 +463,7 @@ RHI_MEMORY_DESCRIPTOR_TABLE* vk_memory_create_descriptor_table(const RHI_MEMORY_
 		desc->descriptor_desc.count);
 }
 
-RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* vk_memory_get_descriptor_table_slot(const RHI_MEMORY_DESCRIPTOR_TABLE* const heap, const size_t index) {
+RHI_MEMORY_DESCRIPTOR_SLOT* vk_memory_get_descriptor_table_slot(const RHI_MEMORY_DESCRIPTOR_TABLE* const heap, const size_t index) {
 
 	ASSERT_EXPR(index < heap->descriptor_count);
 	ASSERT_PTR(heap);
@@ -483,7 +483,7 @@ RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* vk_memory_get_descriptor_table_slot(const RHI_
 	return result;
 }
 
-void vk_memory_write_image_descriptor_slot(const VK_DEVICE* const device_impl, const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* const slot,
+void vk_memory_write_image_descriptor_slot(const VK_DEVICE* const device_impl, const RHI_MEMORY_DESCRIPTOR_SLOT* const slot,
 	const VkImageViewCreateInfo* const image_view_info, bool read_write) {
 
 	ASSERT_PTR(device_impl);
@@ -543,7 +543,7 @@ void vk_memory_write_image_descriptor_slot(const VK_DEVICE* const device_impl, c
 
 void vk_memory_write_buffer_descriptor_slot(
 	const VK_DEVICE* const device_impl,
-	const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* const slot,
+	const RHI_MEMORY_DESCRIPTOR_SLOT* const slot,
 	const VkBufferViewCreateInfo* const buffer_view_info
 ) {
 	ASSERT_PTR(device_impl);
@@ -600,7 +600,7 @@ void vk_memory_write_buffer_descriptor_slot(
 	}
 }
 
-void vk_memory_write_uniform_buffer_descriptor_slot(const VK_DEVICE* const device_impl,	const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* const slot,
+void vk_memory_write_uniform_buffer_descriptor_slot(const VK_DEVICE* const device_impl,	const RHI_MEMORY_DESCRIPTOR_SLOT* const slot,
 	const VkDescriptorBufferInfo* const buffer_info) {
 	ASSERT_PTR(device_impl);
 	ASSERT_PTR(slot);
@@ -643,7 +643,7 @@ void vk_memory_write_uniform_buffer_descriptor_slot(const VK_DEVICE* const devic
 	}
 }
 
-void vk_memory_write_constant_buffer_descriptor_slot(const VK_DEVICE* const device_impl, const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* const slot,
+void vk_memory_write_constant_buffer_descriptor_slot(const VK_DEVICE* const device_impl, const RHI_MEMORY_DESCRIPTOR_SLOT* const slot,
 	const VkDescriptorBufferInfo* const cbv_view_info, const VkDescriptorType descriptor_type) {
 	ASSERT_PTR(device_impl);
 	ASSERT_PTR(slot);
@@ -683,7 +683,7 @@ void vk_memory_write_constant_buffer_descriptor_slot(const VK_DEVICE* const devi
 	}
 }
 
-void vk_memory_write_acceleration_structure_descriptor_slot(const VK_DEVICE* const device_impl,	const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* const slot,
+void vk_memory_write_acceleration_structure_descriptor_slot(const VK_DEVICE* const device_impl,	const RHI_MEMORY_DESCRIPTOR_SLOT* const slot,
 	const VkAccelerationStructureKHR acceleration_structure) {
 	ASSERT_PTR(device_impl);
 	ASSERT_PTR(slot);

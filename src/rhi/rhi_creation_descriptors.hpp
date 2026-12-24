@@ -209,7 +209,7 @@ struct RHI_RENDER_PASS_DESC  {
 
 struct RHI_SAMPLER_DESC {
 	RHI_DEVICE* device = nullptr;
-	RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* memory_descriptor_slot = nullptr;
+	RHI_MEMORY_DESCRIPTOR_SLOT* memory_descriptor_slot = nullptr;
 };
 
 #define MAX_SBT_RAY_GEN_ENTRIES 8
@@ -222,7 +222,7 @@ struct RHI_RT_SBT_DESC {
 	size_t miss_shader_count = 0;
 	const char* hit_group_ids[MAX_SBT_GROUPS_ENTRIES];
 	size_t hit_group_count = 0;
-	RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* memory_descriptor = nullptr;
+	RHI_MEMORY_DESCRIPTOR_SLOT* memory_descriptor = nullptr;
 };
 
 struct RHI_VIEW_DESC  {
@@ -231,7 +231,7 @@ struct RHI_VIEW_DESC  {
 	size_t mip_maps_count  = 0;
 	RHI_DEVICE* device = nullptr;
 	RHI_BUFFER* buffer = nullptr;
-	const RHI_MEMORY_DESCRIPTOR_TABLE_SLOT* memory_descriptor = nullptr;
+	const RHI_MEMORY_DESCRIPTOR_SLOT* memory_descriptor_slot = nullptr;
 };
 
 struct RHI_BARRIER_DESC {
