@@ -16,7 +16,7 @@ static bool check_device_mappeable_gpu_memory_dx12(ID3D12Device* device) {
 	DX_DEVICE device_impl;
 	device_impl.set_handle(device);
 	device->AddRef();
-	return dx12_memory_resource_check_type(&device_impl, buffer_memory_type_gpu_upload);
+	return dx12_memory_find_device_memory_type(&device_impl, buffer_memory_type_gpu_upload);
 }
 
 static void check_device_features_dx12(ID3D12Device* i_device, const __int64 features, hlsl_shader_model shader_model) {

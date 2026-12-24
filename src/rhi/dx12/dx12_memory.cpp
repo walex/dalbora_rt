@@ -106,7 +106,7 @@ RHI_MEMORY_DESCRIPTOR_SLOT* dx12_memory_get_descriptor_table_slot(const RHI_MEMO
 	return result;
 }
 
-bool dx12_memory_resource_check_type(const DX_DEVICE* const device_impl, const buffer_memory_type memory_type) {
+bool dx12_memory_find_device_memory_type(const DX_DEVICE* const device_impl, const buffer_memory_type memory_type) {
 
 	switch (memory_type) {
 	case buffer_memory_type_gpu:
