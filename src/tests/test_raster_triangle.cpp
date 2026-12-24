@@ -230,7 +230,7 @@ void test_raster_triangle(int timeout) {
 
 			camera_constant_buffer_ptr = rhi_buffers_map_open(shared_camera_constant_buffer.get(), 0, sizeof(CameraCB));
 			object_constant_buffer_ptr = rhi_buffers_map_open(shared_object_constant_buffer.get(), 0, sizeof(ObjectCB));
-
+			
 			constants_buffer_array = { shared_camera_constant_buffer.get(), shared_object_constant_buffer.get() };
 
 			// create copy command queue and buffer
@@ -404,6 +404,9 @@ void test_raster_triangle(int timeout) {
 
 		// release objects in order
 
+		rhi_buffers_map_close(shared_camera_constant_buffer.get(), 0, sizeof(CameraCB));
+		rhi_buffers_map_close(shared_object_constant_buffer.get(), 0, sizeof(ObjectCB));
+
 		rhi_command_allocator_pool_release(command_allocator_pool[command_queue->type], command_buffer->command_allocator);
 		rhi_command_allocator_pool_release(command_allocator_pool[copy_command_queue->type], copy_command_buffer->command_allocator);
 
@@ -421,7 +424,5 @@ void test_raster_triangle(int timeout) {
 	delete command_allocator_pool[queue_type_compute];
 	delete command_allocator_pool[queue_type_copy];
 	memory_descriptors_end();
-
-	rhi_device_destroy(device.get());
 }
 

@@ -534,6 +534,9 @@ void test_raster_textured_triangle(int timeout) {
 		// main loop
 		rhi_window_main_loop(window.get(), timeout);
 
+		rhi_buffers_map_close(shared_camera_constant_buffer.get(), 0, sizeof(CameraCB));
+		rhi_buffers_map_close(shared_object_constant_buffer.get(), 0, sizeof(ObjectCB));
+
 		// release objects in order
 
 		rhi_command_allocator_pool_release(command_allocator_pool[command_queue->type], command_buffer->command_allocator);
@@ -553,7 +556,5 @@ void test_raster_textured_triangle(int timeout) {
 	delete command_allocator_pool[queue_type_compute];
 	delete command_allocator_pool[queue_type_copy];
 	memory_descriptors_end();
-
-	rhi_device_destroy(device.get());
 }
 

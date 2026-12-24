@@ -471,7 +471,7 @@ void test_rt_triangle(int timeout) {
 			});
 
 		callbacks.get()->on_end = ([&](const RHI_WINDOW* UNUSED_PARAM(window)) {
-			rhi_buffers_map_close(shared_camera_constant_buffer.get(), 0, sizeof(CameraCBRT));
+			
 			});
 
 		// setup window
@@ -489,6 +489,8 @@ void test_rt_triangle(int timeout) {
 		// main loop
 		rhi_window_main_loop(window.get(), timeout);
 
+		rhi_buffers_map_close(shared_camera_constant_buffer.get(), 0, sizeof(CameraCBRT));
+		
 		// release objects in order
 		RHI_COMMAND_ALLOCATOR* command_allocator = command_buffer->command_allocator;
 
@@ -506,7 +508,5 @@ void test_rt_triangle(int timeout) {
 		swap_chain.reset();
 	}
 	memory_descriptors_end();
-
-	rhi_device_destroy(device.get());
 }
 
