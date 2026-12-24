@@ -2,94 +2,17 @@
 #include "dx12_command_buffer.hpp"
 #include "dx12_memory.hpp"
 
-template <typename T>
-static T* buffers_create_2d_dx12(const RHI_BUFFER_DESC* const desc)
+RHI_BUFFER* buffers_create_2d_dx12(const RHI_BUFFER_DESC* const desc)
 {
 	ASSERT_PTR(desc);
-	ASSERT_PTR(desc->device);
 
-	D3D12_RESOURCE_FLAGS flags = D3D12_RESOURCE_FLAG_NONE;
-	D3D12_BARRIER_LAYOUT initial_state = D3D12_BARRIER_LAYOUT_UNDEFINED;
-	std::unique_ptr<D3D12_CLEAR_VALUE> clear_value;
-	buffer_type buffer_usage = desc->type;
-	if (buffer_usage == buffer_type_depth_stencil) {
-		flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
-		clear_value = std::make_unique<D3D12_CLEAR_VALUE>();
-		clear_value->Format = dx12_resource_format_type[desc->format];
-		clear_value->DepthStencil.Depth = 1.0f;
-		clear_value->DepthStencil.Stencil = 0;
-		buffer_usage = buffer_type_image_2d;
-		initial_state = D3D12_BARRIER_LAYOUT_DEPTH_STENCIL_WRITE;
-	}
-	else if (buffer_usage == buffer_type_rt_accel_struct) {
-		flags = D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS | D3D12_RESOURCE_FLAG_RAYTRACING_ACCELERATION_STRUCTURE;
-	}
-	if ((desc->resource_flags & resource_flags_shader_read_write
-		) == resource_flags_shader_read_write) {
-		flags |= D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
-	}
-	if ((desc->resource_flags & resource_flags_render_target) == resource_flags_render_target) {
-		flags |= D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
-	}
-
-	D3D12_HEAP_PROPERTIES heapProps = {};
-	heapProps.Type = dx12_heap_type[desc->memory_type];
-	heapProps.CPUPageProperty = D3D12_CPU_PAGE_PROPERTY_UNKNOWN;
-	heapProps.MemoryPoolPreference = D3D12_MEMORY_POOL_UNKNOWN;
-	heapProps.CreationNodeMask = 1;
-	heapProps.VisibleNodeMask = 1;
-
-	D3D12_RESOURCE_DESC1 bufferDesc = {};
-	bufferDesc.Dimension = dx12_buffer_type[buffer_usage];
-	bufferDesc.Alignment = 0;
-	bufferDesc.Width = static_cast<UINT>(desc->width);
-	bufferDesc.Height = static_cast<UINT>(desc->height);
-	bufferDesc.DepthOrArraySize = 1;
-	bufferDesc.MipLevels = static_cast<UINT16>(desc->mips);
-	bufferDesc.SampleDesc.Count = 1;
-	bufferDesc.SampleDesc.Quality = 0;
-	if (bufferDesc.Dimension == D3D12_RESOURCE_DIMENSION_BUFFER)
-		bufferDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
-	else
-		bufferDesc.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN;
-	bufferDesc.Flags = flags;
-	bufferDesc.Format = (bufferDesc.Dimension != D3D12_RESOURCE_DIMENSION_BUFFER)
-		? dx12_resource_format_type[desc->format]
-		: DXGI_FORMAT_UNKNOWN;
-	ID3D12Resource* i_resource = nullptr;
-	ID3D12Device* i_device = *static_cast<DX_DEVICE*>(desc->device);
-	ASSERT_PTR(i_device);
-	Microsoft::WRL::ComPtr<ID3D12Device10> i_device5;
-	ASSERT_HRESULT_SUCCESS(i_device->QueryInterface(IID_PPV_ARGS(&i_device5)));
-	ASSERT_PTR(i_device5);
-	HRESULT hr = i_device5->CreateCommittedResource3(
-		&heapProps,
-		D3D12_HEAP_FLAG_NONE,
-		&bufferDesc,
-		initial_state,
-		clear_value.get(),
-		nullptr,
-		0,
-		nullptr,
-		IID_PPV_ARGS(&i_resource));
-
-	ASSERT_HRESULT_SUCCESS(hr);
-	ASSERT_PTR(i_resource);
-
-	T* buffer_impl = new T();
-	ASSERT_PTR(buffer_impl);
-	buffer_impl->length = desc->length;
-	buffer_impl->format = desc->format;
-	buffer_impl->stride = desc->stride;
-	buffer_impl->type = desc->type;
-	buffer_impl->memory_type = desc->memory_type;
-	buffer_impl->set_handle(i_resource);
-
-	return buffer_impl;
+	bool is_image = desc->type >= buffer_type_image_1d;
+	if (is_image)
+		return dx12_memory_create_image_resource(desc);
+	return dx12_memory_create_buffer_resource(desc);
 }
 
-template <typename T>
-static T* buffers_create_dx12(const RHI_BUFFER_DESC* const desc) {
+RHI_BUFFER* buffers_create_dx12(const RHI_BUFFER_DESC* const desc) {
 
 	ASSERT_PTR(desc);
 	ASSERT_PTR(desc->device);
@@ -105,7 +28,8 @@ static T* buffers_create_dx12(const RHI_BUFFER_DESC* const desc) {
 	desc_2d.height = 1;
 	desc_2d.stride = desc->stride;
 	desc_2d.resource_flags = desc->resource_flags;
-	return buffers_create_2d_dx12<T>(&desc_2d);
+	desc_2d.memory_pool = desc->memory_pool;
+	return buffers_create_2d_dx12(&desc_2d);
 }
 
 static void buffers_create_dsv_from_handle_dx12(ID3D12Device* const i_device,
@@ -185,20 +109,34 @@ static RHI_VIEW* buffers_create_rtv_dx12(const RHI_VIEW_DESC* const desc) {
 	return result;
 }
 
-static void buffers_create_cbv_srv_uav_from_handle_dx12(ID3D12Device* const i_device,
-	ID3D12Resource* const i_resource,
+static void buffers_create_cbv_srv_uav_from_handle_dx12(
+	RHI_DEVICE* const device,
+	RHI_BUFFER* const buffer,
 	shader_view_type type,
 	size_t buffer_length,
 	size_t buffer_stride,
 	resource_format format,
 	size_t mip_maps_count,
-	D3D12_CPU_DESCRIPTOR_HANDLE handle) {
+	const RHI_MEMORY_DESCRIPTOR_SLOT* const slot,
+	bool& is_texture) {
+
+	ASSERT_PTR(device);
+	ASSERT_PTR(buffer);
+	ASSERT_PTR(slot);
+
+	ID3D12Device* i_device = *static_cast<DX_DEVICE*>(device);
+	ASSERT_PTR(i_device);
+
+	ID3D12Resource* i_resource = *static_cast<DX_BUFFER*>(buffer);
+	ASSERT_PTR(i_resource);
+
+	is_texture = false;
 
 	if (type == shader_view_type_constant_buffer) {
 		D3D12_CONSTANT_BUFFER_VIEW_DESC cbv_desc = {};
 		cbv_desc.BufferLocation = i_resource->GetGPUVirtualAddress();
 		cbv_desc.SizeInBytes = static_cast<UINT>(buffer_length); // MUST BE ALIGNED
-		i_device->CreateConstantBufferView(&cbv_desc, handle);
+		dx12_memory_write_constant_buffer_descriptor_slot(i_device, slot, &cbv_desc);
 	}
 	else if (type == shader_view_type_rw_buffer) {
 		D3D12_UNORDERED_ACCESS_VIEW_DESC uav_desc = {};
@@ -208,7 +146,7 @@ static void buffers_create_cbv_srv_uav_from_handle_dx12(ID3D12Device* const i_de
 		uav_desc.Buffer.NumElements = static_cast<UINT>(buffer_length / buffer_stride);
 		uav_desc.Buffer.StructureByteStride = 0;
 		uav_desc.Buffer.Flags = D3D12_BUFFER_UAV_FLAG_NONE;
-		i_device->CreateUnorderedAccessView(i_resource, nullptr, &uav_desc, handle);
+		dx12_memory_write_buffer_descriptor_slot(i_device, i_resource, slot, &uav_desc);
 	}
 	else if (type == shader_view_type_read_only_buffer) {
 		D3D12_SHADER_RESOURCE_VIEW_DESC srv_desc = {};
@@ -220,7 +158,7 @@ static void buffers_create_cbv_srv_uav_from_handle_dx12(ID3D12Device* const i_de
 		srv_desc.Buffer.NumElements = static_cast<UINT>(buffer_length / buffer_stride);
 		srv_desc.Buffer.StructureByteStride = (srv_desc.Format == DXGI_FORMAT_UNKNOWN) ? static_cast<UINT>(buffer_stride) : 0;
 		srv_desc.Buffer.Flags = D3D12_BUFFER_SRV_FLAG_NONE;
-		i_device->CreateShaderResourceView(i_resource, &srv_desc, handle);
+		dx12_write_memory_read_only_buffer_descriptor_slot(i_device, i_resource, slot, &srv_desc);
 	}
 	else if (type == shader_view_type_rw_texture_buffer) {
 		D3D12_UNORDERED_ACCESS_VIEW_DESC uav_desc = {};
@@ -230,7 +168,9 @@ static void buffers_create_cbv_srv_uav_from_handle_dx12(ID3D12Device* const i_de
 		//	uav_desc.Buffer.NumElements = static_cast<UINT>(buffer_length);
 		//	uav_desc.Buffer.StructureByteStride = 0;
 		//	uav_desc.Buffer.Flags = D3D12_BUFFER_UAV_FLAG_NONE;
-		i_device->CreateUnorderedAccessView(i_resource, nullptr, &uav_desc, handle);
+		dx12_memory_write_image_descriptor_slot(i_device, i_resource, slot, &uav_desc);
+
+		is_texture = true;
 	}
 	else if (type == shader_view_type_read_only_texture_buffer) {
 		D3D12_SHADER_RESOURCE_VIEW_DESC srv_desc = {};
@@ -240,50 +180,41 @@ static void buffers_create_cbv_srv_uav_from_handle_dx12(ID3D12Device* const i_de
 			D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
 		srv_desc.Texture2D.MipLevels = static_cast<UINT>(mip_maps_count);
 		srv_desc.Texture1D.MostDetailedMip = 0;
-		i_device->CreateShaderResourceView(
-			i_resource,
-			&srv_desc,
-			handle);
+		dx12_write_memory_read_only_image_descriptor_slot(i_device, i_resource, slot, &srv_desc);
+
+		is_texture = true;
 	}
 	else if (type == shader_view_type_bvh_buffer) {
-		D3D12_SHADER_RESOURCE_VIEW_DESC srv = {};
-		srv.ViewDimension =
+		D3D12_SHADER_RESOURCE_VIEW_DESC srv_desc = {};
+		srv_desc.ViewDimension =
 			D3D12_SRV_DIMENSION_RAYTRACING_ACCELERATION_STRUCTURE;
-		srv.Shader4ComponentMapping =
+		srv_desc.Shader4ComponentMapping =
 			D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
-		srv.RaytracingAccelerationStructure.Location =
+		srv_desc.RaytracingAccelerationStructure.Location =
 			i_resource->GetGPUVirtualAddress();
-		i_device->CreateShaderResourceView(
-			nullptr,
-			&srv,
-			handle
-		);
+		dx12_memory_write_acceleration_structure_descriptor_slot(i_device, slot, &srv_desc);
 	}
 }
 
 static RHI_VIEW* buffers_create_cbv_srv_uav_dx12(const RHI_VIEW_DESC* const desc) {
 
 	ASSERT_PTR(desc);
-	ASSERT_PTR(desc->device);
-	ASSERT_PTR(desc->buffer);
 
-	ID3D12Device* i_device = *static_cast<DX_DEVICE*>(desc->device);
-	ASSERT_PTR(i_device);
-
-	ID3D12Resource* i_resource = *static_cast<DX_BUFFER*>(desc->buffer);
-	ASSERT_PTR(i_resource);
-
-
-	buffers_create_cbv_srv_uav_from_handle_dx12(i_device,
-		i_resource,
+	bool is_texture;
+	buffers_create_cbv_srv_uav_from_handle_dx12(desc->device,
+		desc->buffer,
 		desc->type,
 		desc->buffer->length,
 		desc->buffer->stride,
 		desc->format,
 		desc->mip_maps_count,
-		{ static_cast<const DX_MEMORY_DESCRIPTOR_SLOT*>(desc->memory_descriptor_slot)->cpu_handle });
+		desc->memory_descriptor_slot,
+		is_texture);
 
-	DX_VIEW* result = new DX_VIEW();
+	DX_VIEW* result = (is_texture) 
+		? result = new DX_TEXTURE_VIEW()
+		: result = new DX_BUFFER_VIEW();
+
 	ASSERT_PTR(result);
 	result->buffer = desc->buffer;
 	result->type = desc->type;
@@ -297,15 +228,15 @@ RHI_BUFFER* dx12_buffers_create_linear(const RHI_BUFFER_DESC* const desc) {
 	ASSERT_PTR(desc);
 	if (desc->memory_type == buffer_memory_type_gpu_upload && desc->device->mappeable_gpu_memory == false)
 		throw std::runtime_error("[DX12] GPU Upload Heap not supported on this device. Use Staging Buffer instead.");
-	return buffers_create_dx12<DX_BUFFER>(desc);
+	return buffers_create_dx12(desc);
 }
 
 RHI_BUFFER* dx12_buffers_create_2d(const RHI_BUFFER_DESC* const desc) {
-	return buffers_create_2d_dx12<DX_BUFFER>(desc);
+	return buffers_create_2d_dx12(desc);
 }
 
 RHI_BUFFER* dx12_buffers_create_constant(const RHI_BUFFER_DESC* const desc) {
-	return buffers_create_dx12<DX_BUFFER>(desc);
+	return buffers_create_dx12(desc);
 }
 
 RHI_BUFFER* dx12_buffers_create_indices(const RHI_INDEX_BUFFER_DESC* const desc) {
@@ -321,7 +252,8 @@ RHI_BUFFER* dx12_buffers_create_indices(const RHI_INDEX_BUFFER_DESC* const desc)
 	ib_desc.format = desc->format;
 	ib_desc.mips = 1;
 	ib_desc.stride = desc->stride;
-	return buffers_create_dx12<DX_BUFFER>(&ib_desc);
+	ib_desc.memory_pool = desc->memory_pool;
+	return buffers_create_dx12(&ib_desc);
 }
 
 RHI_BUFFER* dx12_buffers_create_vertices(const RHI_VERTEX_BUFFER_DESC* const desc) {
@@ -338,7 +270,8 @@ RHI_BUFFER* dx12_buffers_create_vertices(const RHI_VERTEX_BUFFER_DESC* const des
 	vb_desc.format = desc->format;
 	vb_desc.mips = 1;
 	vb_desc.stride = desc->stride;
-	return buffers_create_dx12<DX_BUFFER>(&vb_desc);
+	vb_desc.memory_pool = desc->memory_pool;
+	return buffers_create_dx12(&vb_desc);
 }
 
 RHI_BUFFER* dx12_buffers_create_depth(const RHI_BUFFER_DESC* const desc)
@@ -355,7 +288,8 @@ RHI_BUFFER* dx12_buffers_create_depth(const RHI_BUFFER_DESC* const desc)
 	db_desc_mutable.width = desc->width;
 	db_desc_mutable.height = desc->height;
 	db_desc_mutable.format = desc->format;
-	return buffers_create_2d_dx12<DX_TEXTURE_2D>(&db_desc_mutable);
+	db_desc_mutable.memory_pool = desc->memory_pool;
+	return buffers_create_2d_dx12(&db_desc_mutable);
 }
 
 void dx12_buffers_copy_buffer_region(RHI_COMMAND_BUFFER* const command_buffer, const RHI_BUFFER* const src_buffer,
@@ -510,4 +444,14 @@ RHI_VIEW* dx12_buffers_create_view(const RHI_VIEW_DESC* const desc) {
 
 	ASSERT_PTR(result);
 	return result;
+}
+
+void dx12_buffers_destroy_buffer(RHI_BUFFER* const buffer) {
+
+	dx12_memory_destroy_buffer_resource(static_cast<DX_BUFFER*>(buffer));
+}
+
+void dx12_buffers_destroy_texture(RHI_TEXTURE* const texture) {
+
+	dx12_memory_destroy_image_resource(static_cast<DX_TEXTURE_2D*>(texture));
 }

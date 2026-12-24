@@ -310,7 +310,6 @@ RHI_SBT_TABLE* dx12_rt_pipeline_create_sbt(const RHI_DEVICE* const device, const
 	ASSERT_PTR(shared_buffer);
 	ID3D12Resource* i_resource = *static_cast<DX_BUFFER*>(shared_buffer.get());
 	ASSERT_PTR(i_resource);
-	i_resource->AddRef();
 
 	// ============================================================
 	// MAP
@@ -383,7 +382,7 @@ RHI_SBT_TABLE* dx12_rt_pipeline_create_sbt(const RHI_DEVICE* const device, const
 
 	DX_SBT_TABLE* result = new DX_SBT_TABLE();
 	ASSERT_PTR(result);
-	result->set_handle(i_resource);
+	result->take_resource(*static_cast<DX_BUFFER*>(shared_buffer.get()));
 	result->ray_gen_offset = ray_gen_offset;
 	result->miss_offset = miss_offset;
 	result->hit_group_offset = hit_group_offset;

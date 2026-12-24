@@ -151,6 +151,9 @@ RHI_DEVICE* dx12_device_create(const RHI_DEVICE_DESC* const desc) {
 	ASSERT_PTR(dx_device);
 	dx_device->set_handle(i_device);
 	dx_device->mappeable_gpu_memory = check_device_mappeable_gpu_memory_dx12(i_device);
+
+	dx12_memory_init_allocators(dx_device);
+
 	return dx_device;
 }
 
@@ -159,4 +162,5 @@ void dx12_device_destroy(const RHI_DEVICE* const device) {
 	DX_DEVICE* dx_device = static_cast<DX_DEVICE*>(const_cast<RHI_DEVICE*>(device));
 	ASSERT_PTR(dx_device);
 
+	dx12_memory_end_allocators();
 }

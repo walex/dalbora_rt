@@ -15,6 +15,8 @@ struct RHI_MEMORY_POOL_DESC {
 	size_t block_size = 0;
 	size_t intial_block_count = 0;
 	size_t max_block_count = SIZE_MAX;
+	resource_flags resource_flags = resource_flags_none;
+	buffer_type buffer_type = buffer_type_linear;
 };
 
 struct RHI_MEMORY_DESCRIPTOR_TABLE_DESC {
@@ -42,7 +44,11 @@ struct RHI_BUFFER_DESC  {
 	buffer_memory_type memory_type = buffer_memory_type_gpu;
 	buffer_type type = buffer_type_linear;
 	resource_format format = resource_format_none;
-	uint32_t resource_flags = resource_flags_none;
+	resource_flags resource_flags = resource_flags_none;
+	RHI_MEMORY_POOL* memory_pool = nullptr;
+	float clear_color[4] = DEFAULT_CLEAR_COLOR;
+	float depth_value = DEFAULT_CLEAR_DEPTH;
+	uint8_t stencil_value = DEFAULT_CLEAR_STENCIL;
 };
 
 struct RHI_VERTEX_BUFFER_DESC : public RHI_BUFFER_DESC {

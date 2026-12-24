@@ -189,7 +189,7 @@ inline void _assert_fail(const char* expr, const char* file, int line, const cha
 #define ASSERT_PTR(expr, ...) ASSERT_EXPR(expr != nullptr, __VA_ARGS__)
 #define ASSERT_NULL(expr, ...) ASSERT_EXPR(expr == nullptr, __VA_ARGS__)
 
-#define ASSERT_HRESULT_SUCCESS(expr) ASSERT_EXPR(expr == S_OK)
+#define ASSERT_HRESULT_SUCCESS(expr, ...) ASSERT_EXPR(expr == S_OK, __VA_ARGS__)
 
 #define UNUSED_PARAM(a)
 

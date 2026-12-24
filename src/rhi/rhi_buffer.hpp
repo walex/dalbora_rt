@@ -18,7 +18,7 @@ public:
 	size_t get_length() const { return static_cast<RHI_BUFFER*>(*this)->length; }
 	size_t get_stride() const  { return static_cast<RHI_BUFFER*>(*this)->stride; }
 	virtual RhiView new_view(const RhiDevice& device, const shader_view_type shader_type,
-		const RhiMemoryDescriptorSlot* descriptor_table);
+		const RhiMemoryDescriptorSlot* descriptor_slot);
 protected:
 	RhiBuffer(buffer_memory_type type, RHI_BUFFER* handle);
 	RhiBuffer(RHI_BUFFER* handle);

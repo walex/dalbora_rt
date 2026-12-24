@@ -110,6 +110,8 @@ enum resource_flags {
 	resource_flags_acceletarion_structure_binding = 0x8
 };
 
+IMPLEMENT_ENUM_CLASS_LOGICAL_OPERATIONS(resource_flags)
+
 enum fence_flags
 {
 	fence_flags_none = 0,

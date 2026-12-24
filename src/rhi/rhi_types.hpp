@@ -5,6 +5,10 @@
 #include "queue.hpp"
 #include "rhi_defs.h"
 
+#define DEFAULT_CLEAR_COLOR { 0.1f, 0.2f, 0.4f, 1.0f }
+inline constexpr float DEFAULT_CLEAR_DEPTH = 1.0f;
+inline constexpr uint8_t DEFAULT_CLEAR_STENCIL = 0;
+
 struct RHI_WINDOW;
 struct RHI_COMMAND_BUFFER;
 typedef void* RHI_VOID_PTR;
@@ -47,6 +51,7 @@ struct RHI_MEMORY_DESCRIPTOR_TABLE {
 	size_t descriptor_alignment = 0;
 	uint64_t cpu_handle = 0;
 	uint64_t gpu_handle = 0;
+	memory_descriptor_type type;
 };
 
 struct RHI_MEMORY_DESCRIPTOR_SLOT {
@@ -212,6 +217,9 @@ struct RHI_RENDER_PASS {
 	observer_ptr<RHI_VIEW> depth_buffer_view = nullptr;
 	observer_ptr<RHI_PIPELINE> pipeline = nullptr;
 	RHI_VIEWPORT view_port = {};
+	float clear_color[4] = DEFAULT_CLEAR_COLOR;
+	float depth_value = DEFAULT_CLEAR_DEPTH;
+	uint8_t stencil_value = DEFAULT_CLEAR_STENCIL;
 };
 
 struct RHI_WINDOW {

@@ -23,7 +23,6 @@ RHI_TEXTURE* dx12_texture_2d_create(const RHI_TEXTURE_2D_DESC* const desc)
 	ID3D12Resource *i_texture = *static_cast<DX_BUFFER*>(buffer.get());
 	ASSERT_PTR(i_texture);
 
-	i_texture->AddRef();
 	const UINT16 mip_count = static_cast<UINT16>(desc->mips);
 	std::vector<D3D12_PLACED_SUBRESOURCE_FOOTPRINT>
 		layouts(mip_count);
@@ -65,9 +64,8 @@ RHI_TEXTURE* dx12_texture_2d_create(const RHI_TEXTURE_2D_DESC* const desc)
 		mips[i].format = dx12_helpers_resource_format_from_dxgi_format(layouts[i].Footprint.Format);
 	}
 
-	DX_TEXTURE_2D* result = new DX_TEXTURE_2D();
+	DX_TEXTURE_2D* result = static_cast<DX_TEXTURE_2D*>(buffer.release());
 	ASSERT_PTR(result);
-	result->set_handle(i_texture);
 	result->format = desc->format;
 	result->width = desc->width;
 	result->height = desc->height;

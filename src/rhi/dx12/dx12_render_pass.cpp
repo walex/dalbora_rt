@@ -129,8 +129,6 @@ void dx12_render_pass_execute_raster_mode(const RHI_RENDER_PASS* const render_pa
 			}
 			i_command_buffer->SetDescriptorHeaps(heap_count, command_buffer_impl->heaps);
 
-			static float clearColor[] = { 0.1f, 0.2f, 0.4f, 1.0f };
-
 			const DX_MEMORY_DESCRIPTOR_SLOT* rtv_slot = static_cast<const DX_MEMORY_DESCRIPTOR_SLOT*>(render_target_view_impl->memory_descriptor);
 			const D3D12_CPU_DESCRIPTOR_HANDLE rtv_handle = { rtv_slot->cpu_handle };
 			i_command_buffer->RSSetViewports(1, &dx_vp);
@@ -138,7 +136,7 @@ void dx12_render_pass_execute_raster_mode(const RHI_RENDER_PASS* const render_pa
 			i_command_buffer->OMSetRenderTargets(1, &rtv_handle, FALSE, dsv_handle_ptr);
 			i_command_buffer->ClearRenderTargetView(
 				rtv_handle,
-				clearColor,
+				render_pass->clear_color,
 				0,
 				nullptr
 			);
@@ -146,9 +144,9 @@ void dx12_render_pass_execute_raster_mode(const RHI_RENDER_PASS* const render_pa
 			if (dsv_handle_ptr != nullptr) {
 				i_command_buffer->ClearDepthStencilView(
 					*dsv_handle_ptr,                         // D3D12_CPU_DESCRIPTOR_HANDLE
-					D3D12_CLEAR_FLAG_DEPTH,            // qué limpiar
-					1.0f,                              // depth clear value
-					0,                                 // stencil clear value
+					D3D12_CLEAR_FLAG_DEPTH | D3D12_CLEAR_FLAG_STENCIL,            // qué limpiar
+					render_pass->depth_value,                              // depth clear value
+					render_pass->stencil_value,                                 // stencil clear value
 					0,                                 // num rects
 					nullptr                            // rects
 				);

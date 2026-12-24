@@ -3,6 +3,13 @@
 
 #include "rhi.hpp"
 #include "dx12_helpers.hpp"
+#include "dx12_buffers.hpp"
+
+namespace D3D12MA {
+	class Allocator;
+	class Allocation;
+
+}
 
 void dx12_rhi_init();
 void dx12_rhi_end();
@@ -29,11 +36,17 @@ struct DX_HANDLE
 
 struct DX_RESOURCE
 	: public DX_HANDLE<ID3D12Resource> {
+
+	virtual ~DX_RESOURCE() = default;
 };
 
 struct DX_DEVICE 
 	: public RHI_DEVICE
 	, public DX_HANDLE<ID3D12Device> {
+
+	~DX_DEVICE() {
+		rhi_device_destroy(this);
+	}
 };
 
 struct DX_MEMORY_DESCRIPTOR 
@@ -104,9 +117,20 @@ struct DX_VIEW
 
 };
 
+struct DX_BUFFER_VIEW
+	: public DX_VIEW {
+};
+
+struct DX_TEXTURE_VIEW
+	: public DX_VIEW {
+};
+
 struct DX_BUFFER
 	: public RHI_BUFFER
 	, public DX_RESOURCE {
+	virtual ~DX_BUFFER();
+	void take_resource(DX_BUFFER& source);
+	D3D12MA::Allocation* allocation = nullptr;
 };
 
 struct DX_TEXTURE_2D
@@ -127,11 +151,10 @@ struct DX_COMMAND_ALLOCATOR
 	, public DX_HANDLE<ID3D12CommandAllocator> {
 };
 
-struct DX_BVH_BUFFER 
-	: public RHI_BUFFER,
-	public DX_RESOURCE {
-	DX_HANDLE<ID3D12Resource> scratch_handle;
-	DX_HANDLE<ID3D12Resource> inputs_buffer_handle;
+struct DX_BVH_BUFFER
+	: public DX_BUFFER {
+	std::unique_ptr<RHI_BUFFER> scratch_buffer;
+	std::unique_ptr<RHI_BUFFER> inputs_buffer;
 };
 
 
@@ -150,10 +173,12 @@ struct DX_RT_PIPELINE
 	, public DX_HANDLE<ID3D12StateObject> {
 };
 
-struct DX_RT_BVH 
+struct DX_RT_BVH
 	: public RHI_RT_BVH
 	, public DX_RESOURCE {
-	DX_HANDLE<ID3D12Resource> scratch_handle;
+	~DX_RT_BVH() { com_ptr.Reset(); }
+	std::unique_ptr<RHI_BUFFER> buffer;
+	std::unique_ptr<RHI_BUFFER> scratch_buffer;
 };
 
 struct DX_SBT_TABLE

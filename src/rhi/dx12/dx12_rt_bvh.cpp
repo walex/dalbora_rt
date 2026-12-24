@@ -107,9 +107,9 @@ RHI_RT_BVH* dx12_rt_bvh_create(const RHI_RT_BVH_DESC* const desc)
 	ASSERT_PTR(result);
 	
 	i_blas_buffer->AddRef();
-	i_scratch_buffer->AddRef();
 	result->set_handle(i_blas_buffer);
-	result->scratch_handle.set_handle(i_scratch_buffer);
+	result->buffer = std::move(blas_buffer_impl);
+	result->scratch_buffer = std::move(scratch_buffer_impl);
 
 	///---------------------------------------------------------------
 
@@ -217,12 +217,9 @@ RHI_BUFFER* dx12_rt_bvh_build_geometry_instances(const RHI_RT_BVH_GEOMETRY_DESC*
 
 	DX_BVH_BUFFER* result = new DX_BVH_BUFFER();
 	ASSERT_PTR(result);
-	i_tlas_buffer->AddRef();
-	i_scratch_buffer->AddRef();
-	i_tlas_inputs_buffer->AddRef();
-	result->set_handle(i_tlas_buffer);
-	result->scratch_handle.set_handle(i_scratch_buffer);
-	result->inputs_buffer_handle.set_handle(i_tlas_inputs_buffer);
+	result->take_resource(*static_cast<DX_BUFFER*>(tlas_buffer_impl.get()));
+	result->scratch_buffer = std::move(scratch_buffer_impl);
+	result->inputs_buffer = std::move(tlas_inputs_buffer_impl);
 	result->length = offset;
 	result->type = buffer_type_rt_accel_struct;
 	result->format = resource_format_none;
@@ -246,10 +243,10 @@ void dx12_rt_bvh_update_geometry_instances(const RHI_RT_BVH_GEOMETRY_DESC* const
 	ID3D12Resource* i_tlas_buffer = *buffer_impl;
 	ASSERT_PTR(i_tlas_buffer);
 
-	ID3D12Resource* i_tlas_input_buffer = buffer_impl->inputs_buffer_handle.com_ptr.Get();
+	ID3D12Resource* i_tlas_input_buffer = *static_cast<DX_BUFFER*>(buffer_impl->inputs_buffer.get());
 	ASSERT_PTR(i_tlas_input_buffer);
 
-	ID3D12Resource* i_scratch_buffer = buffer_impl->scratch_handle.com_ptr.Get();
+	ID3D12Resource* i_scratch_buffer = *static_cast<DX_BUFFER*>(buffer_impl->scratch_buffer.get());
 	ASSERT_PTR(i_scratch_buffer);
 
 	for (uint32_t i = 0; i < desc->instance_info_count; ++i) {

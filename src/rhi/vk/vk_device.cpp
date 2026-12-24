@@ -374,6 +374,5 @@ void vk_device_destroy(const RHI_DEVICE* const device) {
 	ASSERT_PTR(device_impl);
 	vk_memory_end_allocators();
     VkDevice i_device = *device_impl;
-    vkDestroyDevice(i_device, nullptr);
-    
+    vkDestroyDevice(i_device, nullptr); 
 }
