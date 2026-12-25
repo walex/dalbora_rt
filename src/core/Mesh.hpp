@@ -13,19 +13,19 @@ public:
 	void set_material_id(size_t id) { m_material_id = id; }
 	const size_t get_material_id() const { return m_material_id; }
 	void upload_vertices_to_gpu_staged(const RhiDevice& device, RhiCommandBuffer& command_buffer,
-		const RhiSharedBufferUpload& data, const size_t data_offset,
+		const RhiStagingBufferUpload& data, const size_t data_offset,
 		const size_t length, const size_t stride,
 		const resource_format format, const resource_flags flags = resource_flags_none);
 	void upload_indices_to_gpu_stagged(const RhiDevice& device, RhiCommandBuffer& command_buffer,
-		const RhiSharedBufferUpload& src_buffer, const size_t data_offset,
+		const RhiStagingBufferUpload& src_buffer, const size_t data_offset,
 		const size_t length, const size_t stride,
 		const resource_format format, const resource_flags flags = resource_flags_none);
 	void upload_normals_to_gpu_staged(const RhiDevice& device, RhiCommandBuffer& command_buffer,
-		const RhiSharedBufferUpload& src_buffer, const size_t data_offset,
+		const RhiStagingBufferUpload& src_buffer, const size_t data_offset,
 		const size_t length, const size_t stride,
 		const resource_format format);
 	void upload_uv_to_gpu_staged(const RhiDevice& device, RhiCommandBuffer& command_buffer,
-		const RhiSharedBufferUpload& src_buffer, const size_t data_offset,
+		const RhiStagingBufferUpload& src_buffer, const size_t data_offset,
 		const size_t length, const size_t stride,
 		const resource_format format);
 
@@ -63,7 +63,7 @@ public:
 	void set_use_gpu_buffer_direct(bool value) { m_use_gpu_buffer_direct = value; }
 protected:
 	std::unique_ptr<RhiGPUBuffer> upload_data_to_gpu_buffer(const RhiDevice& device, RhiCommandBuffer& command_buffer,
-		const RhiSharedBufferUpload& src_buffer, const size_t src_buffer_offset, 
+		const RhiStagingBufferUpload& src_buffer, const size_t src_buffer_offset, 
 		const size_t length, const size_t stride, 
 		const resource_format format, const resource_flags flags, 
 		buffer_type buffer_type);
@@ -160,7 +160,7 @@ public:
 	virtual ~ReadOnlyMesh() = default;
 	void upload(RhiCommandBuffer& command_buffer,
 		uint8_t* vertices, uint8_t* indices = nullptr);
-	void release_shared_buffer() { m_shared_mesh.reset(); }
+	void release_staging_buffer() { m_shared_mesh.reset(); }
 	const RhiBuffer& get_vertices() const override { return m_vertices; }
 	const RhiBuffer& get_indices() const override { return m_indices; }
 private:

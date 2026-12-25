@@ -262,10 +262,10 @@ RHI_SBT_TABLE* vk_rt_pipeline_create_sbt(const RHI_DEVICE* const device, const R
 	buffer_desc.type = buffer_type_shader_binding_table;
 	buffer_desc.mips = 1;
 	buffer_desc.resource_flags |= resource_flags_acceletarion_structure_binding;
-	std::unique_ptr<RHI_BUFFER> shared_buffer;
-	shared_buffer.reset(vk_buffers_create_linear(&buffer_desc));
-	ASSERT_PTR(shared_buffer);
-	VkBuffer vk_buffer = *static_cast<VK_BUFFER*>(shared_buffer.get());
+	std::unique_ptr<RHI_BUFFER> staging_buffer;
+	staging_buffer.reset(vk_buffers_create_linear(&buffer_desc));
+	ASSERT_PTR(staging_buffer);
+	VkBuffer vk_buffer = *static_cast<VK_BUFFER*>(staging_buffer.get());
 	ASSERT_EXPR(vk_buffer != VK_NULL_HANDLE);
 	VkBufferDeviceAddressInfo address_info{};
 	address_info.sType = VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO;
@@ -276,7 +276,7 @@ RHI_SBT_TABLE* vk_rt_pipeline_create_sbt(const RHI_DEVICE* const device, const R
 	const size_t miss_offset = ray_gen_offset + raygen_table_size;
 	const size_t hit_group_offset = miss_offset + miss_table_size;
 
-	uint8_t* mapped = static_cast<uint8_t*>(vk_buffers_map_open(shared_buffer.get(), 0, buffer_desc.length));
+	uint8_t* mapped = static_cast<uint8_t*>(vk_buffers_map_open(staging_buffer.get(), 0, buffer_desc.length));
 	ASSERT_PTR(mapped);
 	memset(mapped, 0, buffer_desc.length);
 
@@ -291,13 +291,13 @@ RHI_SBT_TABLE* vk_rt_pipeline_create_sbt(const RHI_DEVICE* const device, const R
 	for (size_t i = 0; i < hit_group_max_elements; ++i)
 		memcpy(mapped + hit_group_offset + i * record_size, shader_id_map.at(desc->hit_group_ids[i]), shader_id_size);
 
-	vk_buffers_map_close(shared_buffer.get(), 0, buffer_desc.length);
+	vk_buffers_map_close(staging_buffer.get(), 0, buffer_desc.length);
 
 	VK_SBT_TABLE* result = new VK_SBT_TABLE();
 	ASSERT_PTR(result);
 	result->parent_device = const_cast<VK_DEVICE*>(vk_device);
 	result->set_handle(vk_buffer);
-	result->storage = std::move(shared_buffer);
+	result->storage = std::move(staging_buffer);
 	result->ray_gen_offset = ray_gen_offset;
 	result->miss_offset = miss_offset;
 	result->hit_group_offset = hit_group_offset;

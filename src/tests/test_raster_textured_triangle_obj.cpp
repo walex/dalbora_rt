@@ -38,13 +38,13 @@ void test_raster_textured_triangle_obj(int timeout) {
 		RhiGPUBufferDevice vertex_buffer;
 		RhiGPUBufferDevice index_buffer;
 		RhiDepthBuffer depth_buffer;
-		RhiSharedBufferUpload camera_transforms;
-		RhiSharedBufferUpload object_transforms;
+		RhiStagingBufferUpload camera_transforms;
+		RhiStagingBufferUpload object_transforms;
 		RhiView camera_transform_view;
 		RhiView object_transform_view;
 		RhiTextureView depth_buffer_view;
-		std::unique_ptr<RhiSharedBufferMap> camera_constant_buffer_map;
-		std::unique_ptr<RhiSharedBufferMap> object_constant_buffer_map;
+		std::unique_ptr<RhiStagingBufferMap> camera_constant_buffer_map;
+		std::unique_ptr<RhiStagingBufferMap> object_constant_buffer_map;
 
 		CameraCB camera;
 		ObjectCB triangle_transforms;
@@ -65,7 +65,7 @@ void test_raster_textured_triangle_obj(int timeout) {
 		RhiSampler sampler;
 		RhiTexture texture;
 		RhiView texture_view;
-		RhiSharedBufferUpload texture_buffer;
+		RhiStagingBufferUpload texture_buffer;
 
 		RhiTextureBarrierGroup render_target_barrier(1), present_barrier(1);
 		RhiTextureBarrierGroup upload_texture_barrier_before(1), upload_texture_barrier_after(1);
@@ -102,8 +102,8 @@ void test_raster_textured_triangle_obj(int timeout) {
 			command_buffer.set_buffers_memory_descriptor(get_buffers_memory_descriptors());
 			command_buffer.set_sampler_memory_descriptor(get_samplers_memory_descriptors());
 
-			RhiSharedBufferUpload shared_vertex_buffer;
-			RhiSharedBufferUpload shared_index_buffer;
+			RhiStagingBufferUpload shared_vertex_buffer;
+			RhiStagingBufferUpload shared_index_buffer;
 
 			// setup shaders
 			const std::filesystem::path shaders_path = get_executable_folder("shaders");
@@ -232,9 +232,9 @@ void test_raster_textured_triangle_obj(int timeout) {
 				get_buffers_memory_descriptors().next_descriptor_ptr());	// cb reg 1
 
 			// map constant buffers
-			camera_constant_buffer_map = std::make_unique<RhiSharedBufferMap>(camera_transforms, 0,
+			camera_constant_buffer_map = std::make_unique<RhiStagingBufferMap>(camera_transforms, 0,
 				sizeof(CameraCB));
-			object_constant_buffer_map = std::make_unique<RhiSharedBufferMap>(object_transforms, 0,
+			object_constant_buffer_map = std::make_unique<RhiStagingBufferMap>(object_transforms, 0,
 				sizeof(ObjectCB));
 
 			// set depth buffer to render pass

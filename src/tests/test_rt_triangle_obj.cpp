@@ -33,12 +33,12 @@ void test_rt_triangle_obj(int timeout) {
 		std::vector<RhiBLASBuffer> geometry_buffers;
 		RhiTLASBuffer geometry_instances;
 		RhiView geometry_instances_views;
-		RhiSharedBufferUpload camera_transforms;
+		RhiStagingBufferUpload camera_transforms;
 		RhiView camera_transform_view;
 		RhiRayTraceRenderPass rt_render_pass;
 		RhiShaderBindingTable sbt;
 
-		std::unique_ptr<RhiSharedBufferMap> camera_constant_buffer_map;
+		std::unique_ptr<RhiStagingBufferMap> camera_constant_buffer_map;
 		CameraCBRT camera_matrices;
 		camera_matrices.camera_pos =
 			float4(0.0f, 0.0f, -3.0f, 1.0f);
@@ -182,7 +182,7 @@ void test_rt_triangle_obj(int timeout) {
 			camera_transforms.create(device, sizeof(CameraCBRT));
 
 			// copy vertices to cpu visible memory
-			RhiSharedBufferUpload shared_vertex_buffer;
+			RhiStagingBufferUpload shared_vertex_buffer;
 			vertex_buffer.create(device, vertices_size, vertices_stride, resource_format_float3, resource_flags_acceletarion_structure_binding);
 			shared_vertex_buffer.create(device, vertices_size);
 			{
@@ -191,7 +191,7 @@ void test_rt_triangle_obj(int timeout) {
 			}
 
 			// copy indices to cpu visible memory
-			RhiSharedBufferUpload shared_index_buffer;
+			RhiStagingBufferUpload shared_index_buffer;
 			index_buffer.create(device, indices_size, indices_stride, resource_format_uint16, resource_flags_acceletarion_structure_binding);
 			shared_index_buffer.create(device, indices_size);
 			{
@@ -233,7 +233,7 @@ void test_rt_triangle_obj(int timeout) {
 			camera_transform_view = camera_transforms.new_view(device, shader_view_type_constant_buffer, get_buffers_memory_descriptors().next_descriptor_ptr());		// cb reg 0
 
 			// map constant buffers
-			camera_constant_buffer_map = std::make_unique<RhiSharedBufferMap>(camera_transforms, 0, sizeof(CameraCBRT));
+			camera_constant_buffer_map = std::make_unique<RhiStagingBufferMap>(camera_transforms, 0, sizeof(CameraCBRT));
 
 
 			};

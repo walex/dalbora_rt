@@ -46,9 +46,6 @@ RHI_RT_BVH* dx12_rt_bvh_create(const RHI_RT_BVH_DESC* const desc)
 		geom_desc.Triangles.VertexCount = static_cast<UINT>(vb_impl->length / vb_impl->stride);
 		geom_desc.Triangles.VertexFormat = dx12_resource_format_type[vb_impl->format];
 
-		//resources.push_back(vb_impl);
-		//resources_states.push_back(D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
-
 		if (ib_impl)
 		{
 			ID3D12Resource* i_ib = *ib_impl;
@@ -57,8 +54,6 @@ RHI_RT_BVH* dx12_rt_bvh_create(const RHI_RT_BVH_DESC* const desc)
 				i_ib->GetGPUVirtualAddress();
 			geom_desc.Triangles.IndexCount = static_cast<UINT>(ib_impl->length / ib_impl->stride);
 			geom_desc.Triangles.IndexFormat = dx12_resource_format_type[ib_impl->format];
-			//  resources.push_back(ib_impl);
-			// resources_states.push_back(D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
 		}
 	}
 
@@ -110,22 +105,6 @@ RHI_RT_BVH* dx12_rt_bvh_create(const RHI_RT_BVH_DESC* const desc)
 	result->set_handle(i_blas_buffer);
 	result->buffer = std::move(blas_buffer_impl);
 	result->scratch_buffer = std::move(scratch_buffer_impl);
-
-	///---------------------------------------------------------------
-
-	//dx12_command_buffer_resource_barrier_transition_and_restore(*static_cast<DX_COMMAND_BUFFER*>(desc->command_buffer),
-	//	resources,
-	//	resources_states,
-	//	[&]() {
-	//		
-	//	});
-
-	// UAV barrier BLAS
-	//D3D12_RESOURCE_BARRIER blas_barrier = {};
-	//blas_barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
-	//blas_barrier.UAV.pResource = i_blas_buffer;
-
-	//i_command_buffer->ResourceBarrier(1, &blas_barrier);
 
 	return result;
 }
@@ -302,11 +281,5 @@ void dx12_rt_bvh_update_geometry_instances(const RHI_RT_BVH_GEOMETRY_DESC* const
 		&updateDesc,
 		0,
 		nullptr);
-
-	//// UAV barrier TLAS
-	//D3D12_RESOURCE_BARRIER tlas_barrier = {};
-	//tlas_barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
-	//tlas_barrier.UAV.pResource = i_tlas_buffer;
-	//i_command_buffer->ResourceBarrier(1, &tlas_barrier);
 
 }

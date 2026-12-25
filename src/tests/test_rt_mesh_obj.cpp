@@ -72,11 +72,11 @@ void test_rt_mesh_obj(int timeout) {
 		RhiSwapChain swap_chain;
 		RhiRenderTarget rt_render_target;
 		RhiTextureView rt_render_target_view;
-		RhiSharedBufferUpload camera_transforms;
+		RhiStagingBufferUpload camera_transforms;
 		RhiView camera_transform_view;
 		RhiRayTraceRenderPass rt_render_pass;
 		std::unique_ptr<RayTraceScene> scene;
-		std::unique_ptr<RhiSharedBufferMap> camera_constant_buffer_map;
+		std::unique_ptr<RhiStagingBufferMap> camera_constant_buffer_map;
 		_CameraData camera_matrices;
 
 		RhiTextureBarrierGroup copy_render_target_barrier_before(2), copy_render_target_barrier_after(2);
@@ -183,7 +183,7 @@ void test_rt_mesh_obj(int timeout) {
 			rt_render_pass.create(device);
 
 			// map constant buffers
-			camera_constant_buffer_map = std::make_unique<RhiSharedBufferMap>(camera_transforms, 0, sizeof(_CameraData));
+			camera_constant_buffer_map = std::make_unique<RhiStagingBufferMap>(camera_transforms, 0, sizeof(_CameraData));
 
 		};
 

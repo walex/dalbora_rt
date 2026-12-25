@@ -27,7 +27,7 @@ void Material::upload_to_gpu_direct() {
 	buffer->upload(reinterpret_cast<const uint8_t*>(m_data.get()), m_buffer_offset, this->get_data_lenght());
 }
 
-void Material::upload_to_gpu_stagged(RhiCommandBuffer& command_buffer, const RhiSharedBufferUpload& stagged_buffer, 
+void Material::upload_to_gpu_stagged(RhiCommandBuffer& command_buffer, const RhiStagingBufferUpload& stagged_buffer, 
 	const size_t buffer_offset) {
 
 	RhiGPUBufferDeviceShared* buffer = static_cast<RhiGPUBufferDeviceShared*>(&m_buffer);

@@ -11,7 +11,7 @@ inline std::unique_ptr<T>create_gpu_buffer(const RhiDevice& device, const size_t
 }
 
 std::unique_ptr<RhiGPUBuffer> Mesh::upload_data_to_gpu_buffer(const RhiDevice& device, RhiCommandBuffer& command_buffer,
-	const RhiSharedBufferUpload& src_buffer, const size_t src_buffer_offset,
+	const RhiStagingBufferUpload& src_buffer, const size_t src_buffer_offset,
 	const size_t length, const size_t stride, 
 	const resource_format format, const resource_flags flags,
 	buffer_type buffer_type) {
@@ -33,7 +33,7 @@ std::unique_ptr<RhiGPUBuffer> Mesh::upload_data_to_shared_gpu_buffer(const RhiDe
 }
 
 void Mesh::upload_vertices_to_gpu_staged(const RhiDevice& device, RhiCommandBuffer& command_buffer,
-	const RhiSharedBufferUpload& src_buffer, const size_t data_offset,
+	const RhiStagingBufferUpload& src_buffer, const size_t data_offset,
 	const size_t length, const size_t stride,
 	const resource_format format, resource_flags flags) {
 
@@ -45,7 +45,7 @@ void Mesh::upload_vertices_to_gpu_staged(const RhiDevice& device, RhiCommandBuff
 }
 
 void Mesh::upload_indices_to_gpu_stagged(const RhiDevice& device, RhiCommandBuffer& command_buffer,
-	const RhiSharedBufferUpload& src_buffer, const size_t data_offset,
+	const RhiStagingBufferUpload& src_buffer, const size_t data_offset,
 	const size_t length, const size_t stride,
 	const resource_format format, const resource_flags flags) {
 
@@ -57,7 +57,7 @@ void Mesh::upload_indices_to_gpu_stagged(const RhiDevice& device, RhiCommandBuff
 }
 
 void Mesh::upload_normals_to_gpu_staged(const RhiDevice& device, RhiCommandBuffer& command_buffer,
-	const RhiSharedBufferUpload& src_buffer, const size_t data_offset,
+	const RhiStagingBufferUpload& src_buffer, const size_t data_offset,
 	const size_t length, const size_t stride,
 	const resource_format format) {
 
@@ -68,7 +68,7 @@ void Mesh::upload_normals_to_gpu_staged(const RhiDevice& device, RhiCommandBuffe
 }
 
 void Mesh::upload_uv_to_gpu_staged(const RhiDevice& device, RhiCommandBuffer& command_buffer,
-	const RhiSharedBufferUpload& src_buffer, const size_t data_offset,
+	const RhiStagingBufferUpload& src_buffer, const size_t data_offset,
 	const size_t length, const size_t stride,
 	const resource_format format) {
 

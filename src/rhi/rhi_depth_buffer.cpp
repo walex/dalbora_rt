@@ -23,7 +23,7 @@ void RhiDepthBuffer::create(const RhiDevice& device, const size_t width,
 	buffer_type type, RhiGPUMemoryPool* const pool) {
 }
 
-void RhiDepthBuffer::upload(const RhiCommandBuffer& command_buffer, const RhiSharedBufferUpload& sb) {
+void RhiDepthBuffer::upload(const RhiCommandBuffer& command_buffer, const RhiStagingBufferUpload& sb) {
 
 	//rhi_buffers_gpu_upload(command_buffer, sb, *this);
 }

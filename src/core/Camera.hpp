@@ -33,8 +33,8 @@ public:
 	virtual ~BaseCamera();
 	BaseCamera(ResourceManager& rn);
 private:
-	RhiSharedBufferUpload m_transforms;
-	std::unique_ptr<RhiSharedBufferMap> m_buffer_map;
+	RhiStagingBufferUpload m_transforms;
+	std::unique_ptr<RhiStagingBufferMap> m_buffer_map;
 	RhiView m_camera_transform_view;
 };
 

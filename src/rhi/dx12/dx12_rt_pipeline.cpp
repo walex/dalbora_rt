@@ -305,17 +305,17 @@ RHI_SBT_TABLE* dx12_rt_pipeline_create_sbt(const RHI_DEVICE* const device, const
 	buffer_desc.type = buffer_type_shader_binding_table;
 	buffer_desc.mips = 1;
 	buffer_desc.resource_flags |= resource_flags_acceletarion_structure_binding;
-	std::unique_ptr<RHI_BUFFER> shared_buffer;
-	shared_buffer.reset(dx12_buffers_create_linear(&buffer_desc));
-	ASSERT_PTR(shared_buffer);
-	ID3D12Resource* i_resource = *static_cast<DX_BUFFER*>(shared_buffer.get());
+	std::unique_ptr<RHI_BUFFER> staging_buffer;
+	staging_buffer.reset(dx12_buffers_create_linear(&buffer_desc));
+	ASSERT_PTR(staging_buffer);
+	ID3D12Resource* i_resource = *static_cast<DX_BUFFER*>(staging_buffer.get());
 	ASSERT_PTR(i_resource);
 
 	// ============================================================
 	// MAP
 	// ============================================================
 
-	uint8_t* mapped = static_cast<uint8_t*>(dx12_buffers_map_open(shared_buffer.get(), 0, total_size));
+	uint8_t* mapped = static_cast<uint8_t*>(dx12_buffers_map_open(staging_buffer.get(), 0, total_size));
 
 	// ============================================================
 	// COPY RAYGEN RECORDS
@@ -378,12 +378,12 @@ RHI_SBT_TABLE* dx12_rt_pipeline_create_sbt(const RHI_DEVICE* const device, const
 	}
 	size_t hit_group_size = hit_group_max_elements * record_size;
 
-	dx12_buffers_map_close(shared_buffer.get(), 0, total_size);
+	dx12_buffers_map_close(staging_buffer.get(), 0, total_size);
 
 	DX_SBT_TABLE* result = new DX_SBT_TABLE();
 	ASSERT_PTR(result);
 
-	DX_BUFFER* dx_buffer = static_cast<DX_BUFFER*>(shared_buffer.get());
+	DX_BUFFER* dx_buffer = static_cast<DX_BUFFER*>(staging_buffer.get());
 	result->set_handle(dx_buffer->com_ptr.Detach());
 	result->allocation = dx_buffer->allocation;
 	dx_buffer->allocation = nullptr;

@@ -53,10 +53,10 @@ inline RHI_BUFFER* (*rhi_buffers_create_vertices)(const RHI_VERTEX_BUFFER_DESC* 
 inline RHI_BUFFER* (*rhi_buffers_create_indices)(const RHI_INDEX_BUFFER_DESC* const desc);
 inline RHI_BUFFER* (*rhi_buffers_create_depth)(const RHI_BUFFER_DESC* const desc);
 inline RHI_BUFFER* (*rhi_buffers_create_constant)(const RHI_BUFFER_DESC* const desc);
-inline RHI_VOID_PTR (*rhi_buffers_map_open)(RHI_BUFFER* const shared_buffer,
+inline RHI_VOID_PTR (*rhi_buffers_map_open)(RHI_BUFFER* const staging_buffer,
 	const size_t offset,
 	const size_t length);
-inline void (*rhi_buffers_map_close)(RHI_BUFFER* const shared_buffer,
+inline void (*rhi_buffers_map_close)(RHI_BUFFER* const staging_buffer,
 	const size_t offset,
 	const size_t length);
 inline void (*rhi_buffers_gpu_upload_region)(RHI_COMMAND_BUFFER* const command_buffer, const RHI_BUFFER* const src_buffer,
@@ -69,9 +69,9 @@ inline void (*rhi_buffers_gpu_download_region)(RHI_COMMAND_BUFFER* const command
 	const size_t offset_dest, const size_t length);
 inline void (*rhi_buffers_gpu_download)(RHI_COMMAND_BUFFER* const command_buffer, const RHI_BUFFER* const src_buffer,
 	RHI_BUFFER* const dest_buffer);
-inline void (*rhi_buffers_map_write)(RHI_BUFFER* const shared_buffer, RHI_VOID_PTR data,
+inline void (*rhi_buffers_map_write)(RHI_BUFFER* const staging_buffer, RHI_VOID_PTR data,
 									 size_t offset, size_t length);
-inline void (*rhi_buffers_map_read)(RHI_BUFFER* const shared_buffer, RHI_VOID_PTR* const data,
+inline void (*rhi_buffers_map_read)(RHI_BUFFER* const staging_buffer, RHI_VOID_PTR* const data,
 									size_t offset, size_t length);
 inline RHI_VIEW* (*rhi_buffers_create_view)(const RHI_VIEW_DESC* const desc);
 inline void (*rhi_texture_2d_gpu_upload)(RHI_COMMAND_BUFFER* const command_buffer,

@@ -57,6 +57,6 @@ const std::vector<RHI_TEXTURE_MIPS>& RhiTexture::get_mips() const {
     return static_cast<RHI_TEXTURE*>(*this)->mip_maps; ;
 }
 
-void RhiTexture::upload(RhiCommandBuffer& command_buffer, RhiSharedBufferUpload& buffer) {
+void RhiTexture::upload(RhiCommandBuffer& command_buffer, RhiStagingBufferUpload& buffer) {
     rhi_texture_2d_gpu_upload(command_buffer, buffer, *this);
 }

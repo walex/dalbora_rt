@@ -1,17 +1,17 @@
-#ifndef __rhi_shared_buffer_map_hpp__
-#define __rhi_shared_buffer_map_hpp__
+#ifndef __rhi_staging_buffer_map_hpp__
+#define __rhi_staging_buffer_map_hpp__
 
 #include "rhi_impl.hpp"
 
 class RhiBuffer;
-class RhiSharedBufferMap {
+class RhiStagingBufferMap {
 
 public:
-	IMPLEMENT_MOVABLE_CLASS(RhiSharedBufferMap);
+	IMPLEMENT_MOVABLE_CLASS(RhiStagingBufferMap);
 
-	RhiSharedBufferMap() = default;
-	RhiSharedBufferMap(RhiBuffer& buffer, size_t offset, size_t length);
-	virtual ~RhiSharedBufferMap();
+	RhiStagingBufferMap() = default;
+	RhiStagingBufferMap(RhiBuffer& buffer, size_t offset, size_t length);
+	virtual ~RhiStagingBufferMap();
 	size_t get_offset() const { return m_offset; }
 	size_t get_length() const { return m_length; }
 	uint8_t* get_data() const { return m_data; }

@@ -1,7 +1,7 @@
-#include "rhi_shared_buffer_map.hpp"
-#include "rhi_shared_buffer.hpp"
+#include "rhi_staging_buffer_map.hpp"
+#include "rhi_staging_buffer.hpp"
 
-RhiSharedBufferMap::RhiSharedBufferMap(RhiBuffer& buffer, size_t offset, size_t length)
+RhiStagingBufferMap::RhiStagingBufferMap(RhiBuffer& buffer, size_t offset, size_t length)
 	: m_buffer(buffer) {
 
 	m_mapped = false;
@@ -22,14 +22,14 @@ RhiSharedBufferMap::RhiSharedBufferMap(RhiBuffer& buffer, size_t offset, size_t 
 	m_mapped = true;
 }
 
-RhiSharedBufferMap::~RhiSharedBufferMap() {
+RhiStagingBufferMap::~RhiStagingBufferMap() {
 
 	if (m_mapped == true) {
 		rhi_buffers_map_close(m_buffer, m_offset, m_length);
 	}
 }
 
-void RhiSharedBufferMap::copy(const uint8_t* data) {
+void RhiStagingBufferMap::copy(const uint8_t* data) {
 
 	memcpy(this->get_data() + m_offset, data , m_length);
 }

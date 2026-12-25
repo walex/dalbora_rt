@@ -1,5 +1,5 @@
 #include "rhi_gpu_buffer.hpp"
-#include "rhi_shared_buffer.hpp"
+#include "rhi_staging_buffer.hpp"
 #include "rhi.hpp"
 
 RhiGPUBuffer::RhiGPUBuffer(buffer_memory_type type, RHI_BUFFER* handle)
@@ -33,13 +33,13 @@ RhiGPUBufferDevice::RhiGPUBufferDevice(RHI_BUFFER* handle)
 	: RhiGPUBuffer(buffer_memory_type_gpu, handle) {
 }
 
-void RhiGPUBufferDevice::upload(const RhiCommandBuffer& command_buffer, const RhiSharedBufferUpload& sb,
+void RhiGPUBufferDevice::upload(const RhiCommandBuffer& command_buffer, const RhiStagingBufferUpload& sb,
 	const size_t offset_src, const size_t offset_dest, const size_t length) {
 
 	rhi_buffers_gpu_upload_region(command_buffer, sb, *this, offset_src, offset_dest, length);
 }
 
-void RhiGPUBufferDevice::upload(const RhiCommandBuffer& command_buffer, const RhiSharedBufferUpload& sb) {
+void RhiGPUBufferDevice::upload(const RhiCommandBuffer& command_buffer, const RhiStagingBufferUpload& sb) {
 
 	rhi_buffers_gpu_upload(command_buffer, sb, *this);
 }
@@ -61,7 +61,7 @@ void RhiGPUBufferDeviceShared::upload(const uint8_t* buffer,
 	const size_t ofsset_src, const size_t offset_dest,
 	const size_t length) {
 
-	RhiSharedBufferMap map(*this, offset_dest, length);
+	RhiStagingBufferMap map(*this, offset_dest, length);
 	map.copy(buffer + ofsset_src);
 }
 

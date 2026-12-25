@@ -312,26 +312,26 @@ void test_raster_triangle(int timeout) {
 
 								// cpu bridge buffer uploading
 								{
-									RHI_BUFFER_DESC shared_buffer_desc;
-									shared_buffer_desc.device = device.get();
-									shared_buffer_desc.length = vb_desc.length;
-									shared_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
-									shared_buffer_desc.type = buffer_type_linear;
-									shared_buffer_desc.mips = 1;
-									shared_vertex_buffer.reset(rhi_buffers_create_linear(&shared_buffer_desc));
-									rhi_buffers_map_write(shared_vertex_buffer.get(), vertices_ptr, 0, shared_buffer_desc.length);
+									RHI_BUFFER_DESC staging_buffer_desc;
+									staging_buffer_desc.device = device.get();
+									staging_buffer_desc.length = vb_desc.length;
+									staging_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
+									staging_buffer_desc.type = buffer_type_linear;
+									staging_buffer_desc.mips = 1;
+									shared_vertex_buffer.reset(rhi_buffers_create_linear(&staging_buffer_desc));
+									rhi_buffers_map_write(shared_vertex_buffer.get(), vertices_ptr, 0, staging_buffer_desc.length);
 								}
 
 								// cpu bridge buffer uploading
 								{
-									RHI_BUFFER_DESC shared_buffer_desc;
-									shared_buffer_desc.device = device.get();
-									shared_buffer_desc.length = ib_desc.length;
-									shared_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
-									shared_buffer_desc.type = buffer_type_linear;
-									shared_buffer_desc.mips = 1;
-									shared_index_buffer.reset(rhi_buffers_create_linear(&shared_buffer_desc));
-									rhi_buffers_map_write(shared_index_buffer.get(), get_triangle_indices(), 0, shared_buffer_desc.length);
+									RHI_BUFFER_DESC staging_buffer_desc;
+									staging_buffer_desc.device = device.get();
+									staging_buffer_desc.length = ib_desc.length;
+									staging_buffer_desc.memory_type = buffer_memory_type_cpu_to_gpu;
+									staging_buffer_desc.type = buffer_type_linear;
+									staging_buffer_desc.mips = 1;
+									shared_index_buffer.reset(rhi_buffers_create_linear(&staging_buffer_desc));
+									rhi_buffers_map_write(shared_index_buffer.get(), get_triangle_indices(), 0, staging_buffer_desc.length);
 								}
 
 								rhi_buffers_gpu_upload(copy_command_buffer.get(), shared_vertex_buffer.get(), vertex_buffer.get());

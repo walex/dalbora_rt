@@ -73,7 +73,7 @@ public:
 	void set_camera(BaseCamera* camera);
 
 	virtual void draw(Renderer& render, RhiView& surface_view, const RHI_VIEWPORT& viewport);
-	void flush_shared_buffer();
+	void flush_staging_buffer();
 	void flush_command_buffer();
 
 	const std::vector<std::unique_ptr<Mesh>>& get_meshes(const size_t group_id) const override { return m_meshes.at(group_id); }
@@ -82,7 +82,7 @@ protected:
 	resource_flags m_geometry_resource_flags = resource_flags_none;
 	float3 m_bb_min, m_bb_max;
 	SceneNode m_root_node;
-	RhiSharedBufferUpload m_tmp_buffer;
+	RhiStagingBufferUpload m_tmp_buffer;
 	size_t tmp_buffer_offset = 0;
 	std::map<size_t, std::vector<std::unique_ptr<Mesh>>> m_meshes;
 	BaseCamera* m_camera = nullptr;

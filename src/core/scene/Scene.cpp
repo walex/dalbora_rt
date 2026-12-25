@@ -88,7 +88,7 @@ void Scene::on_geometry_attrib_loaded(Mesh& mesh, const std::string& attr,
 	else {
 
 		if (length > m_tmp_buffer.get_length() - tmp_buffer_offset) {
-			this->flush_shared_buffer();			
+			this->flush_staging_buffer();			
 		}
 		ASSERT_EXPR(tmp_buffer_offset + length <= m_tmp_buffer.get_length());
 		// copy vertices from shared memory to gpu read only memory
@@ -127,7 +127,7 @@ void Scene::on_mesh_loaded(std::unique_ptr<Mesh> mesh) {
 
 void Scene::on_geometries_loaded() {
 
-	this->flush_shared_buffer();
+	this->flush_staging_buffer();
 }
 
 // callbak when have new scene node
@@ -196,7 +196,7 @@ void Scene::on_new_material(const std::string& name, const BaseMaterialInfo& mat
 	else {
 
 		if (length > m_tmp_buffer.get_length() - tmp_buffer_offset) {
-			this->flush_shared_buffer();			
+			this->flush_staging_buffer();			
 		}
 		ASSERT_EXPR(tmp_buffer_offset + length <= m_tmp_buffer.get_length());
 		m_tmp_buffer.map(tmp_buffer_offset, length).copy(static_cast<uint8_t*>(mi->get_data()));
@@ -209,7 +209,7 @@ void Scene::on_new_material(const std::string& name, const BaseMaterialInfo& mat
 
 void Scene::on_materials_loaded() {
 
-	this->flush_shared_buffer();
+	this->flush_staging_buffer();
 }
 
 void Scene::draw(Renderer& render, RhiView& surface_view, const RHI_VIEWPORT& viewport) {
@@ -217,7 +217,7 @@ void Scene::draw(Renderer& render, RhiView& surface_view, const RHI_VIEWPORT& vi
 	// TODO: cull here
 }
 
-void Scene::flush_shared_buffer() {
+void Scene::flush_staging_buffer() {
 
 	if (tmp_buffer_offset > 0) {
 		this->flush_command_buffer();

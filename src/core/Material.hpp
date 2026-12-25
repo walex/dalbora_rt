@@ -82,7 +82,7 @@ public:
 	void* get_data() const { return m_data.get(); }
 
     void upload_to_gpu_direct();
-	void upload_to_gpu_stagged(RhiCommandBuffer& command_buffer, const RhiSharedBufferUpload& stagged_buffer,
+	void upload_to_gpu_stagged(RhiCommandBuffer& command_buffer, const RhiStagingBufferUpload& stagged_buffer,
         const size_t buffer_offset);
 protected:
 	std::string m_name;
