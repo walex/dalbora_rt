@@ -1,18 +1,13 @@
-[submodule "./src/third_party/vulkan_mem_alloc"]
-	path = ./src/third_party/vulkan_mem_alloc
-	url = https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator
-[submodule "./src/third_party/dx12_mem_alloc"]
-	path = ./src/third_party/dx12_mem_alloc
-	url = https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator.git
-[submodule "src/third_party/tinyddsloader"]
-	path = src/third_party/tinyddsloader
-	url = https://github.com/benikabocha/tinyddsloader.git
 [submodule "src/third_party/vulkan_mem_alloc"]
 	path = src/third_party/vulkan_mem_alloc
 	url = https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator
 [submodule "src/third_party/dx12_mem_alloc"]
 	path = src/third_party/dx12_mem_alloc
 	url = https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator.git
+[submodule "src/third_party/tinyddsloader"]
+	path = src/third_party/tinyddsloader
+	url = https://github.com/benikabocha/tinyddsloader.git
+	branch = master
 [submodule "src/third_party/tinygltf"]
 	path = src/third_party/tinygltf
 	url = https://github.com/syoyo/tinygltf.git
