@@ -5,5 +5,8 @@ https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator.git src/third_p
 https://github.com/benikabocha/tinyddsloader.git src/third_party/tinyddsloader - master
 
 https://github.com/StandardCyborg/tinygltf.git src/third_party/tinygltf - master
+
+https://github.com/Tencent/rapidjson.git src/third_party/rapidjson v1.1.0 -
+
  
  

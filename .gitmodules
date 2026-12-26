@@ -12,3 +12,6 @@
 	path = src/third_party/tinygltf
 	url = https://github.com/StandardCyborg/tinygltf.git
 	branch = master
+[submodule "src/third_party/rapidjson"]
+	path = src/third_party/rapidjson
+	url = https://github.com/Tencent/rapidjson.git
