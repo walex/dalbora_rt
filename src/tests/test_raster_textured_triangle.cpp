@@ -1,6 +1,6 @@
 #include "rhi.hpp"
 #include "test_api_helpers.hpp"
-#include "tiny_dds_loader.hpp"
+#include "dds_loader.hpp"
 
 void test_raster_textured_triangle(int timeout) {
 

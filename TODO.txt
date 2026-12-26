@@ -1,0 +1,29 @@
+agregar shader_view_type_read_only_texture_buffer y shader_view_type_rw_texture_buffer al heap de dx12 y vulkan
+
++ resolver leaks al terminal dx12 y vulkan
++ dx nuevo sistema de barriers compatible con vulkan y abstraer
++ sacar lambdas en tests
+- manejador de memoria de amd
+  - sacar devicememory en vk
+  - sacar parent device
+  - sacar VK_DEVICE_MEMORY
+ - buscar nomeclatura faltante i_xx xx_impl
+- implementar buffer de gpu de escritura directa
+- cargar materiales
+- escribir shader de ray tracing con materiales y geometrias
+- eliminar rt render pass ?
+- rediseñar sistema
+ - rediseñar distribucion de recursos en memory table
+ - crear memory pool
+ - hacer api C pura o usar C++ ?
+ - uml
+ - manejar spaces en vulkan shaders
+ - usar CreatePlacedResource3 cuando se pasa memmoria desde un pool
+ - encapsular en class RHI_*_DESC
+ - revisar bien los cast types
+ - full screen exclusivo ( si se soporta ) y borderless
+ - registrar el budget de memoria disponible en gpu para cada tipo (upload. gpu upload. etc)
+ - unificar structs de buffer y texture? VK_TEXTURE_2D -> VK_TEXTURE -> VK_BUFFER
+ - revisar ASSERTS y agregar ASSERT_DEBUG y poner mensajes
+ - memory aliasing?
+ - agregar workspaces

@@ -6,8 +6,9 @@
 #define TINYGLTF_IMPLEMENTATION
 #define STB_IMAGE_IMPLEMENTATION
 #define STB_IMAGE_WRITE_IMPLEMENTATION
+#define TINYGLTF_USE_RAPIDJSON
 // #define TINYGLTF_NOEXCEPTION // optional. disable exception handling.
-#include "D:\src\tinygltf\tiny_gltf.h"
+#include "tiny_gltf.h"
 
 void model_3d_from_file(const std::string& filename, tinygltf::Model& model) {
 

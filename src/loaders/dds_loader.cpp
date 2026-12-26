@@ -1,5 +1,5 @@
 #define TINYDDSLOADER_IMPLEMENTATION
-#include "tiny_dds_loader.hpp"
+#include "dds_loader.hpp"
 
 void copy_bc1_image_data_with_mips(tinyddsloader::DDSFile& dds, const RHI_TEXTURE_MIPS* const mips,
     size_t mip_count, RHI_VOID_PTR buff_ptr) {
