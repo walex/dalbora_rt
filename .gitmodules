@@ -1,3 +1,6 @@
+[submodule "src/third_party/tinygltf"]
+	path = src/third_party/tinygltf
+	url = https://github.com/syoyo/tinygltf.git
 [submodule "src/third_party/vulkan_mem_alloc"]
 	path = src/third_party/vulkan_mem_alloc
 	url = https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator
@@ -8,6 +11,3 @@
 	path = src/third_party/tinyddsloader
 	url = https://github.com/benikabocha/tinyddsloader.git
 	branch = master
-[submodule "src/third_party/tinygltf"]
-	path = src/third_party/tinygltf
-	url = https://github.com/syoyo/tinygltf.git

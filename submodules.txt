@@ -4,6 +4,6 @@ https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator.git src/third_p
 
 https://github.com/benikabocha/tinyddsloader.git src/third_party/tinyddsloader - master
 
-https://github.com/syoyo/tinygltf.git src/third_party/tinygltf v3.1.0 -
+https://github.com/StandardCyborg/tinygltf.git src/third_party/tinygltf v3.1.0 -
  
  
